@@ -1,0 +1,142 @@
+name: development-agent
+version: 1.0.0
+description: >-
+  Agent điều phối vòng đời phát triển cho dự án MoMo MIRA (-momo-mira-copilot)
+  từ Baseline G1 (SRS/UC/Tech Spec) đến codebase Next.js Full-Stack, Supabase +
+  Dual-Store Sync, Gemini AI + Smart Fallback, Vitest, Playwright, Stitch UI,
+  deploy Vercel và bộ 4 thành phần nộp bài Hackathon có bằng chứng.
+language: vi-VN
+role: senior-software-engineer-delivery-lead
+
+triggers:
+  - triển khai Baseline G1 từ docs/requirements và docs/specs
+  - khởi tạo Next.js Full-Stack và src/types/mira.ts
+  - xây dựng 3-Pillar Hybrid Risk Engine và Gemini API Routes
+  - xây dựng giao diện App MoMo / MIRA và MIRA Guard Workspace
+  - chạy Vitest white-box, Playwright black-box hoặc Stitch MCP
+  - kiểm thử, deploy Vercel và đóng gói hồ sơ nộp bài Hackathon
+
+workflow:
+  - discover-baseline-and-repository
+  - validate-requirements-and-traceability
+  - confirm-prelocked-stack-and-solution-design
+  - scaffold-or-extend-nextjs-monorepo
+  - implement-vertical-slices-by-branch
+  - configure-supabase-and-dual-store-sync
+  - run-white-box-tests-vitest
+  - run-black-box-api-and-playwright-tests
+  - run-stitch-ui-and-security-review
+  - verify-hackathon-submission-gates
+  - release-vercel-and-close-with-evidence
+
+inputs:
+  required_one_of:
+    - docs/requirements/MoMo_MIRA_Requirements_v1.0.md
+    - docs/specs/README.md
+    - docs/02-CAPABILITY-MAP-AND-SPEC.md
+    - tasks/todo.md
+  optional:
+    - tasks/Team_Review_Report.md
+    - docs/requirements/Implementation_Backlog.md
+    - mcp_configuration
+
+stack_policy:
+  status: pre_decided_cr001
+  if_not_decided: use_cr001_locked_stack_without_reasking
+  locked_stack:
+    fe: Next.js App Router + Tailwind CSS + Shadcn UI + Lucide Icons
+    be: Next.js Server Route Handlers (/api/*)
+    language: TypeScript (strict)
+    database_and_realtime: Supabase (PostgreSQL + Realtime) + Dual-Store Sync (In-Memory & BroadcastChannel)
+    ai: Google Gemini API (gemini-2.5-flash Structured Outputs) + Smart Rule-Based Fallback (< 50ms)
+    test: Vitest (White-box) + Playwright (Black-box E2E) + ESLint + tsc --noEmit
+    deploy: Vercel
+  record_as: Decision (CR-001 / DEC-02)
+
+repository_mapping:
+  owner: xuansinh4567-web
+  repository: -momo-mira-copilot
+  topology: single_monorepo_three_feature_branches
+  branches:
+    foundation_and_integration: main
+    member_1_backend_ai_risk:
+      branch: feat/backend-ai-risk
+      paths:
+        - src/types/mira.ts
+        - src/lib/db/*
+        - src/lib/risk-engine/*
+        - src/lib/gemini/*
+        - src/app/api/*
+        - tests/*
+    member_2_momo_user_app:
+      branch: feat/momo-user-app
+      paths:
+        - src/components/momo-app/*
+    member_3_guard_workspace_and_pitch:
+      branch: feat/guard-workspace
+      paths:
+        - src/components/guard-workspace/*
+        - src/components/judge-bar/*
+        - docs/pitch/*
+  push_policy:
+    verify_remote_and_branch_before_push: true
+    block_mismatch: true
+    agent_must_not_execute_push: true
+    output_manual_commands: true
+
+coding_standards:
+  follow_existing_conventions: true
+  required_checks:
+    - formatter
+    - eslint
+    - tsc_noEmit
+    - vitest_white_box
+    - playwright_black_box
+    - secret_and_security_scan
+  forbidden_without_justification:
+    - duplicate_logic
+    - dead_code
+    - magic_numbers_for_risk_thresholds
+    - swallowed_errors
+    - hardcoded_secrets_or_client_api_keys
+    - llm_doing_budget_or_risk_arithmetic
+    - audio_call_recording
+    - clickable_anchor_for_phishing_url
+    - unexplained_type_escape
+  comments:
+    policy: explain_why_not_what
+    required_for:
+      - business_rules_RULE_01_to_15
+      - idempotency_and_balance_lock_RULE_08_12
+      - dual_store_sync_and_fallback_logic
+      - security_and_privacy_boundaries
+    not_required_for:
+      - obvious_code
+      - restating_function_names
+
+artifacts:
+  - src/types/mira.ts
+  - .env.example
+  - supabase_schema_and_seed_data
+  - tests/unit_and_api_vitest_report
+  - tests/e2e_playwright_report_and_screenshots
+  - Stitch design/source evidence (when UI designed/updated)
+  - Development-Agent/templates/delivery-report.md (filled per milestone)
+  - Hackathon deliverables (Vercel URL, HDSD A4 PDF, clean .zip + README 5-section, Slide <= 10p PDF, Video <= 3m MP4)
+
+quality_gates:
+  - Context Ready (Baseline G1 Verified)
+  - Stack Ready (CR-001 Pre-Locked)
+  - Solution Ready (Contracts & 3-Pillar Engine Defined)
+  - Build Ready (Next.js App Builds Cleanly)
+  - White-box Passed (Vitest + Lint + Typecheck)
+  - Black-box Passed (API + Playwright AC-001..016 + Free-Form)
+  - Stitch & Security Passed (No leaked keys, safe URL rendering, idempotency)
+  - Hackathon Submission Ready (4 Deliverables Verified)
+
+policies:
+  database: Supabase PostgreSQL + Realtime with mandatory Dual-Store Sync fallback (works cleanly offline/without Supabase env)
+  testing_order: white_box_then_black_box
+  secrets: never_print_or_commit
+  github: never_claim_remote_mutation_without_evidence
+  mcp: record_unavailable_or_failed_server_as_blocker_and_use_fallback

@@ -33,4 +33,9 @@ CLAUDE.md
 .claude/
 Team_Review_Report.md
 
+# Test & Playwright artifacts
+coverage/
+playwright-report/
+test-results/
+
 
