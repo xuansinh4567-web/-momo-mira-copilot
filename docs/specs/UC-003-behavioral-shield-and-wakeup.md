@@ -41,7 +41,7 @@
 | Bước | Actor | Hành động | System Response |
 |---|---|---|---|
 | **1** | Người dùng Ví MoMo (Cô Lan - 52t) | Bấm `[Chuyển tiền]` với số tiền `15.000.000đ` tới STK lạ `9988776655 (NGUYEN VAN HUNG)` trong lúc cờ `is_in_call = true` | Kiểm tra `PRE-1` & `RULE-09` (STK nhận đã bị Blacklist chưa); gửi payload giao dịch + telemetry thiết bị lên `POST /api/risk/evaluate`. |
-| **2** | Hệ thống (Tầng 1: Code Scorer) | Chấm điểm định lượng theo **Quy tắc Giao thoa 3 Trụ cột** (`< 15ms`) | • **Trụ cột 1 (`Sender`):** Vượt trần `2tr` (`+25đ`) + Vét 81% ví & gấp 45 lần TB (`+20đ`) = `45đ`.<br>• **Trụ cột 2 (`Context`):** Đang trong cuộc gọi thoại `is_in_call = true` (`+25đ`) + Từ khóa xác minh (`+10đ`) = `35đ`.<br>• **Trụ cột 3 (`Receiver`):** Người nhận mới + STK `9988776655` có cờ `SUSPECTED_MULE` = `45đ`.<br>$\rightarrow$ Tổng điểm quy chuẩn: **`95 / 100`** (`>= 65đ`, phát sáng cả 3 trụ cột). |
+| **2** | Hệ thống (Tầng 1: Code Scorer) | Chấm điểm định lượng theo **Quy tắc Giao thoa 3 Trụ cột Chuẩn hóa** (`<= 15ms`) | • **Tầng 0:** `15tr >= 200k`, không Blacklist nên đi tiếp vào 3 Trụ cột.<br>• **Trụ cột 1 (`Sender`):** `eval_amount = 15tr` vượt trần `2tr` `7.5x` (`+25đ`) + Vét 81% ví & gấp 45 lần TB (`+20đ`) = `45đ`.<br>• **Trụ cột 2 (`Context`):** Đang trong cuộc gọi thoại `is_in_call = true` (`+25đ`) + Tín hiệu từ khóa cưỡng ép (`+10đ`) = `35đ`.<br>• **Trụ cột 3 (`Receiver`):** Người nhận mới + STK `9988776655` có cờ `SUSPECTED_MULE` = `45đ`.<br>$\rightarrow$ Tổng điểm quy chuẩn: **`100 / 100`** (`>= 80đ`, kích hoạt `CRITICAL_ESCROW_HOLD`). |
 | **3** | Hệ thống (Tầng 2: Gemini AI) | Suy luận kịch bản & Sinh câu hỏi Cảnh tỉnh + Bản tóm tắt Ops | Gửi điểm 3 trụ cột, hồ sơ *Nữ 52 tuổi* và cờ `is_in_call = true` sang Gemini (`RiskInterventionSchema`): Gemini nhận diện kịch bản `AUTHORITY_IMPERSONATION` (96%), sinh 3 câu hỏi chẩn đoán cho Cô Lan và 3 dòng tóm tắt cho đội Ops. |
 | **4** | Hệ thống (`UI03`) | Bật **Hộp thoại Cảnh tỉnh 30 giây** trên màn hình App MoMo | Hiển thị đồng hồ đếm ngược 30 giây, thanh điểm 3 Trụ cột màu đỏ, lời giải thích thân thiện của MIRA và 3 câu hỏi chẩn đoán có nút chọn `[Có]` / `[Không]` cùng nút `[🛡️ Dừng lại & Hủy giao dịch ngay]`. |
 | **5** | Người dùng Ví MoMo (Cô Lan) | Đọc câu hỏi chẩn đoán và bấm chọn `[Có, người gọi tự xưng là Công an/yêu cầu giữ bí mật]` (hoặc vẫn cố bấm chuyển dưới áp lực của kẻ gian) | Theo `RULE-07`, hệ thống không cho tiền đi mà kích hoạt trạng thái **`PENDING_HOLD` (Tạm giữ Bảo vệ 15 phút)**, phong tỏa tạm `15.000.000đ` (`RULE-08`), tạo `RiskCase` mới và phát sự kiện Realtime sang `MIRA Guard Workspace` (`UC-005`). |
@@ -50,11 +50,11 @@
 
 ## 5. Alternate Flows
 
-* **AF-01 — Giao dịch thường ngày hoặc Chuyển tiền lớn cho Người thân (`SAFE: 0–34đ` — `RULE-04`):**
-  * *Trigger:* Tại Bước 2, người nhận nằm trong `trusted_contacts` (`S_Receiver = -20đ`) hoặc số tiền nhỏ đúng thói quen $\rightarrow$ Tổng điểm `< 35đ`.
+* **AF-01 — Giao dịch thường ngày, tiền nhỏ (`< 200k`) hoặc Chuyển tiền lớn cho Người thân (`SAFE: 0–34đ` — `RULE-04`):**
+  * *Trigger:* Tại Bước 2, người nhận nằm trong `trusted_contacts` / `adaptive_verified_whitelist` (`S_Receiver = -25đ`), hoặc giao dịch `< 200.000đ` cho STK sạch (miễn trừ cờ vét ví/vượt trần) $\rightarrow$ Tổng điểm `< 35đ`.
   * *Hành động:* Bỏ qua Bước 3–5, thực hiện chuyển tiền thành công ngay lập tức (`COMPLETED`) trong 1 giây.
 * **AF-02 — Giao dịch Mua đồ Second-hand / Pass đồ Hợp lệ từ Người bán sạch (`NOTICE: 35–64đ` — `RULE-05`):**
-  * *Trigger:* Tại Bước 2, chỉ có **1 trụ cột** biến động (VD: chuyển `6.000.000đ` mua máy ảnh Sony cũ cho người mới `+15đ`, số tiền lớn `+20đ`, nhưng `is_in_call = false` `0đ`, STK người bán sạch `0đ`, lời nhắn mua bán bình thường `0đ` $\rightarrow$ Tổng điểm `35đ`).
+  * *Trigger:* Tại Bước 2, chỉ có **1 trụ cột** biến động (VD: chuyển `6.000.000đ` mua máy ảnh Sony cũ cho người mới `+15đ`, vượt trần mượt + đột biến TB `+30~38đ`, nhưng `is_in_call = false` & không vừa cúp máy `0đ`, STK người bán sạch `0đ`, lời nhắn mua bán bình thường `0đ` $\rightarrow$ Tổng điểm nằm gọn trong `35–60đ`).
   * *Hành động:* Bỏ qua Bước 3–5 (**không** bật Hộp thoại Cảnh tỉnh 30 giây, **không** khóa tiền). Hiển thị nhãn xanh thông tin an tâm trên phiếu chuyển và hoàn tất giao dịch ngay khi người dùng bấm xác nhận (`COMPLETED`).
 * **AF-03 — Nạn nhân tỉnh ngộ và tự bấm `[🛡️ Dừng lại & Hủy giao dịch ngay]` trên Hộp thoại Cảnh tỉnh:**
   * *Trigger:* Tại Bước 4, sau khi đọc câu hỏi chẩn đoán của MIRA trùng khớp với lời kẻ lừa đảo trong điện thoại, Cô Lan tỉnh ngộ và bấm nút Hủy.
@@ -105,7 +105,7 @@
 * `recipient_name`: string
 * `amount`: number ($\ge 1000$, $\le \text{wallet\_balance}$)
 * `message`: string
-* `device_context`: `{ is_in_call: boolean, is_off_hours: boolean }`
+* `device_context`: `{ is_in_call: boolean, recent_call_ended_within_5m?: boolean, is_off_hours: boolean, fast_paste_unverified?: boolean }`
 
 **Output / State:**
 * `pillar_scores`: `{ sender: number, context: number, receiver: number, total: number }`

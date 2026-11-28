@@ -43,7 +43,7 @@
 | **2** | Hệ thống (Server) | Phân tích thực thể & Kiểm tra danh bạ | Gọi Gemini Structured Output (hoặc Smart Fallback theo `RULE-11`) để bóc tách `{ recipient: "Đạt Thành", amount: 200000, category: "Ăn uống", note: "Tiền ăn lẩu" }` và ánh xạ với danh bạ quen của Persona (`0903888889`). |
 | **3** | Hệ thống (Server) | Kiểm tra số dư & Tính toán ngân sách bằng Code thuần | Kiểm tra `RULE-01` (`200.000đ <= 2.450.000đ`); tính toán `RULE-02`: `spent_after = 1.850.000 + 200.000 = 2.050.000đ` (vượt hạn mức `2.000.000đ` đúng `50.000đ`). |
 | **4** | Hệ thống (UI02) | Hiển thị phản hồi MIRA & Thẻ Phiếu Chuyển Tiền | Render lời nhắn tư vấn của MIRA kèm Thẻ Phiếu Chuyển Tiền điền sẵn `Đạt Thành (0903888889)`, `200.000đ`, thanh cảnh báo vàng *"Vượt ngân sách Ăn uống 50.000đ"* và nút `[Xác nhận chuyển ngay 200.000đ]`. |
-| **5** | Người dùng Ví MoMo | Bấm nút `[Xác nhận chuyển ngay 200.000đ]` trên thẻ | Gọi Bộ chấm điểm 3 Trụ cột (`FR-07`): do `Đạt Thành` là người quen (`S_Receiver = -20đ`) và số tiền nhỏ, tổng điểm rủi ro `< 35đ` (`SAFE` theo `RULE-04`) $\rightarrow$ Trừ số dư ví còn `2.250.000đ`, cập nhật ngân sách và hiển thị biên lai thành công. |
+| **5** | Người dùng Ví MoMo | Bấm nút `[Xác nhận chuyển ngay 200.000đ]` trên thẻ | Gọi Bộ chấm điểm 3 Trụ cột (`FR-07`): do `Đạt Thành` là người quen (`S_Receiver = -25đ`) và số tiền nhỏ, tổng điểm rủi ro `< 35đ` (`SAFE` theo `RULE-04`) $\rightarrow$ Trừ số dư ví còn `2.250.000đ`, cập nhật ngân sách và hiển thị biên lai thành công. |
 
 ---
 
