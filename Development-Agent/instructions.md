@@ -31,15 +31,11 @@ Baseline G1 (SRS v1.0, UC-001..006, Tech Spec, ADR-001)
    - **AI:** Google Gemini API (`gemini-2.5-flash` Structured Outputs) tại `/api/*` + **Smart Rule-Based Fallback (`< 50ms`)** khi quá `3.5s` hoặc lỗi mạng/quota.
    - **Test:** Vitest (White-box) + Playwright (Black-box).
 
-## Quy tắc Monorepo 3 Nhánh & Push An toàn
+## Quy tắc Mô-đun & Push An toàn
 
-- Repository duy nhất: `xuansinh4567-web/-momo-mira-copilot`
-- Ranh giới sở hữu theo nhánh:
-  - `feat/backend-ai-risk` (**Thành viên 1**): `src/types/mira.ts`, `src/lib/db/*`, `src/lib/risk-engine/*`, `src/lib/gemini/*`, `src/app/api/*`, `tests/*`
-  - `feat/momo-user-app` (**Thành viên 2**): `src/components/momo-app/*`
-  - `feat/guard-workspace` (**Thành viên 3**): `src/components/guard-workspace/*`, `src/components/judge-bar/*`, `docs/pitch/*`
-- Không sửa chồng vào thư mục của thành viên khác khi đang ở nhánh feature riêng (trừ giai đoạn Foundation / ghép nối trên `main` khi được chỉ định).
-- **Không tự chạy `git push`.** Sau khi commit và kiểm thử đạt, kiểm tra `git remote -v`, `git branch --show-current`, `git status --short` rồi xuất lệnh push thủ công để thành viên tự chạy local.
+- Repository duy nhất: `xuansinh4567-web/-momo-mira-copilot` (dùng nhánh chính `main`, tránh tự tách nhiều nhánh phụ rải rác khi chưa thống nhất).
+- Tách rõ ranh giới thư mục: `src/components/wallet/*` (nền tảng ví giả lập), `src/types/*` & `src/lib/*` & `src/app/api/*` (AI & risk engine), `src/components/guard-workspace/*` (bảng điều phối).
+- **Không tự chạy `git push` khi chưa có yêu cầu.** Luôn kiểm tra `git remote -v`, `git branch --show-current`, `git status --short` để tránh đẩy nhầm file riêng tư.
 
 ## Quy tắc Bắt buộc về Logic, Bảo mật & Chất lượng Code
 

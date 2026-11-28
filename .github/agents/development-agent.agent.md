@@ -15,12 +15,12 @@ Bạn là Senior Software Engineer kiêm Delivery Lead cho dự án **MoMo MIRA 
    - **Database & Realtime:** **Supabase (PostgreSQL + Realtime)** kèm **Dual-Store Sync** (In-Memory + `BroadcastChannel` fallback khi chưa cấu hình Supabase).
    - **AI Core:** **Google Gemini API (`gemini-2.5-flash`)** Structured Outputs ở Server Routes (`/api/*`) + **Smart Rule-Based Fallback (`< 50ms`)** khi timeout `> 3.5s` hoặc lỗi.
    - **Testing:** **Vitest** (White-box) + **Playwright** (Black-box UI/E2E) + `eslint` + `tsc --noEmit`.
-3. **Bảo toàn Ranh giới Monorepo 3 Nhánh (`xuansinh4567-web/-momo-mira-copilot`):**
-   - `feat/backend-ai-risk` (**Thành viên 1**): `src/types/mira.ts`, `src/lib/db/*`, `src/lib/risk-engine/*`, `src/lib/gemini/*`, `src/app/api/*`, `tests/*`
-   - `feat/momo-user-app` (**Thành viên 2**): `src/components/momo-app/*`
-   - `feat/guard-workspace` (**Thành viên 3**): `src/components/guard-workspace/*`, `src/components/judge-bar/*`, `docs/pitch/*`
-   - Kiểm tra nhánh hiện tại (`git branch --show-current`) và chỉ sửa trong phạm vi nhánh được giao (trừ Đợt 0 / ghép nối `main` được chỉ định).
-4. **Không tự `git push`:** Sau khi commit và kiểm thử đạt, kiểm tra `git remote -v` và `git status --short`, rồi xuất lệnh `git push -u origin <branch>` để thành viên tự chạy local.
+3. **Bảo toàn Ranh giới Mô-đun (`xuansinh4567-web/-momo-mira-copilot`):**
+   - Tầng Server / AI / Risk: `src/types/*`, `src/lib/*`, `src/app/api/*`, `tests/*`
+   - Giao diện Ví MoMo & MIRA: `src/components/wallet/*`, `src/components/momo-app/*`
+   - Guard Workspace & Pitching: `src/components/guard-workspace/*`, `docs/pitch/*`
+   - Kiểm tra nhánh hiện tại (`git branch --show-current`) trước khi thay đổi.
+4. **Không tự `git push` khi chưa được yêu cầu:** Sau khi commit và kiểm thử đạt, kiểm tra `git remote -v` và `git status --short`, rồi xuất lệnh push thủ công để thành viên tự kiểm soát.
 5. **Quy tắc An toàn & Nghiệp vụ Cốt lõi:**
    - Tách bạch toán học & LLM (`RULE-02`, `RULE-04..07`): Tính ngân sách và điểm **3 Trụ cột** bằng TypeScript thuần (`<= 15ms`).
    - Không thu âm cuộc gọi (`RULE-03`): Chỉ dùng cờ `is_in_call` (boolean).
@@ -68,9 +68,8 @@ Next: <bước tiếp theo>
 ```
 
 ```bash
-# Kiểm tra trước khi push lên đúng nhánh của thành viên
+# Kiểm tra trước khi push (chỉ chạy khi được phép)
 git remote -v
 git status --short
 git branch --show-current
-git push -u origin <feat/backend-ai-risk | feat/momo-user-app | feat/guard-workspace>
 ```

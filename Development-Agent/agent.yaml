@@ -56,28 +56,13 @@ stack_policy:
 repository_mapping:
   owner: xuansinh4567-web
   repository: -momo-mira-copilot
-  topology: single_monorepo_three_feature_branches
+  topology: clean_main_trunk_modular_dirs
   branches:
-    foundation_and_integration: main
-    member_1_backend_ai_risk:
-      branch: feat/backend-ai-risk
-      paths:
-        - src/types/mira.ts
-        - src/lib/db/*
-        - src/lib/risk-engine/*
-        - src/lib/gemini/*
-        - src/app/api/*
-        - tests/*
-    member_2_momo_user_app:
-      branch: feat/momo-user-app
-      paths:
-        - src/components/momo-app/*
-    member_3_guard_workspace_and_pitch:
-      branch: feat/guard-workspace
-      paths:
-        - src/components/guard-workspace/*
-        - src/components/judge-bar/*
-        - docs/pitch/*
+    primary: main
+    paths:
+      wallet_foundation: src/components/wallet/*
+      backend_ai_risk: src/lib/*, src/app/api/*, tests/*
+      momo_and_guard_ui: src/components/momo-app/*, src/components/guard-workspace/*
   push_policy:
     verify_remote_and_branch_before_push: true
     block_mismatch: true

@@ -21,24 +21,21 @@ Khác với repo khởi tạo từ số 0, **MoMo MIRA đã hoàn tất giai đo
 - Quyết định kiến trúc: `docs/decisions/ADR-001-architecture-and-moni-integration.md`
 - Kế hoạch & Checklist triển khai: `docs/requirements/Implementation_Backlog.md`, `tasks/plan.md`, `tasks/todo.md`
 
-## 3. Tech Stack Đã Khóa (`CR-001` / `DEC-02`)
+## 3. Tech Stack & Định hướng Triển khai Hiện tại
 
 Stack đã được Product Owner phê duyệt — **không cần hỏi lại để chọn stack từ đầu**:
 
 - **Full-Stack Framework:** Next.js (App Router, TypeScript), triển khai 1 khối trên **Vercel**.
-- **UI & Styling:** Tailwind CSS + Shadcn UI + Lucide Icons (Dual-View Split-Screen: App MoMo `#A50064` bên trái, MIRA Guard Workspace Dark Slate bên phải, Judge's Zero-Friction Bar phía trên).
-- **Database & Realtime:** Supabase (PostgreSQL + Supabase Realtime) kết hợp **Dual-Store Sync** (In-Memory / `BroadcastChannel` fallback khi chạy local không có cấu hình Supabase).
+- **UI & Styling:** Tailwind CSS + Lucide Icons / Shadcn UI. Đội đang dựng **nền tảng App Ví MoMo giả lập** (tỷ lệ iPhone 17 Pro Max, giao diện MoMo sáng hiện đại, nút chat AI tròn **MIRA** kéo thả phong cách Apple Siri có micro thoại) làm móng trước khi tích hợp **MIRA Risk Engine** và **Guard Workspace**.
+- **Database & Realtime:** Supabase (PostgreSQL + Supabase Realtime) kết hợp **Dual-Store Sync** (`localStorage` / In-Memory / `BroadcastChannel` fallback khi chạy local).
 - **AI Core:** Google Gemini API (`gemini-2.5-flash`) với **Structured Outputs (JSON Schema)** ở Next.js Server Routes (`/api/*`), kèm **Smart Rule-Based Fallback (`< 50ms`)** khi timeout `> 3.5s` hoặc lỗi mạng/quota.
-- **Testing & Quality:** Vitest (White-box: unit, 3-pillar risk engine, API routes), ESLint + `tsc --noEmit`, Playwright (Black-box: critical user journeys `AC-001`..`AC-016`, responsive Split-Screen, free-form AI input).
+- **Testing & Quality:** ESLint + `tsc --noEmit` + Vitest (White-box: unit, 3-pillar risk engine, API routes) + Playwright (Black-box E2E).
 
-## 4. Quy ước Monorepo & 3 Nhánh Git (Zero Merge Conflict)
+## 4. Quy ước Git & Đẩy code An toàn
 
-- **Repository duy nhất:** `xuansinh4567-web/-momo-mira-copilot`
-- **Phân chia ranh giới nhánh & thư mục:**
-  - `feat/backend-ai-risk` (**Thành viên 1**): `src/types/mira.ts`, `src/lib/db/*`, `src/lib/risk-engine/*`, `src/lib/gemini/*`, `src/app/api/*`, `tests/*`
-  - `feat/momo-user-app` (**Thành viên 2**): `src/components/momo-app/*`
-  - `feat/guard-workspace` (**Thành viên 3**): `src/components/guard-workspace/*`, `src/components/judge-bar/*`, `docs/pitch/*`
-- **Chính sách Push:** Agent **không tự chạy `git push`**. Sau khi commit và chạy validation đạt, Agent kiểm tra `git remote -v` và `git status --short`, rồi xuất lệnh `git push -u origin <branch>` để thành viên tự chạy local.
+- **Repository duy nhất:** `xuansinh4567-web/-momo-mira-copilot` (dùng nhánh chính `main`, tránh tự tạo nhiều nhánh phụ `feat/*` rải rác khi chưa thống nhất).
+- **Ranh giới mô-đun logic:** tách rõ giao diện Ví (`src/components/wallet/*`), tầng hợp đồng/AI/rủi ro (`src/types/*`, `src/lib/*`, `src/app/api/*`) và bảng điều phối (`src/components/guard-workspace/*`).
+- **Chính sách Push:** Agent **không tự chạy `git push`** khi chưa có yêu cầu trực tiếp của chủ repo; luôn kiểm tra `git status --short` để không đẩy nhầm file riêng tư (`CLAUDE.md`, `Team_Review_Report.md`, `.env*`).
 
 ## 5. Quy tắc Bảo vệ (Guardrails)
 
