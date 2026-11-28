@@ -42,6 +42,8 @@ export type WalletTxCategory =
   | 'Thanh toán QR'
   | 'Túi Thần Tài';
 
+export type WalletTxStatus = 'Thành công' | 'Tạm giữ 15 phút' | 'Bị chặn';
+
 export interface WalletTransaction {
   id: string;
   title: string;
@@ -54,8 +56,11 @@ export interface WalletTransaction {
   discount_applied?: number;
   note: string;
   source_label: string;
-  status: 'Thành công';
+  status: WalletTxStatus;
   created_at: string;
+  risk_score?: number;
+  action_tier?: 'SAFE' | 'NOTICE' | 'WAKE_UP_PROMPT' | 'CRITICAL_ESCROW_HOLD' | 'BLOCKED_BLACKLIST';
+  risk_flags?: string[];
 }
 
 export interface ServiceBill {
@@ -88,12 +93,23 @@ export interface WalletUserProfile {
   tier_label: string;
 }
 
+export interface WalletBehavioralBaseline {
+  avg_tx_amount: number;
+  max_historical_tx: number;
+  historical_tx_count: number;
+  active_hours_range: string;
+}
+
 export interface WalletState {
   profile: WalletUserProfile;
   wallet_balance: number;
+  held_balance?: number;
   lucky_bag_balance: number;
   linked_banks: LinkedBank[];
   recent_contacts: RecentContact[];
+  trusted_account_numbers?: string[];
+  adaptive_whitelisted_accounts?: string[];
+  behavioral_baseline?: WalletBehavioralBaseline;
   transactions: WalletTransaction[];
   pending_bills: ServiceBill[];
   vouchers: VoucherItem[];

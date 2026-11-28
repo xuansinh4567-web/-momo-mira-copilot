@@ -10,10 +10,10 @@
 **Spec ref:** UC-003 §4 Bước 2, §7 `RULE-03..09`; Requirement chính §5.1.
 
 - [ ] Hiện thực hàm `evaluateThreePillars(persona, txInput, deviceContext, muleIntel)` trong `src/lib/risk-engine/three-pillars.ts`:
-  - **Tầng 0 Hard Gates & Escalation Floors:** `BLACKLISTED` $\rightarrow$ chặn thẳng `100đ`; `SUSPECTED_MULE` $\rightarrow$ nâng sàn tối thiểu `80đ` (`PENDING_HOLD`); `(is_in_call || recent_call_ended_within_5m)` tới người lạ với `eval_amount >= 200k` $\rightarrow$ nâng sàn tối thiểu `65đ`; miễn trừ tiền nhỏ chỉ áp dụng khi `eval_amount < 200k` (`max(amount, rolling_60m)`) & `< 3` lệnh/30p & STK `CLEAN`.
-  - Tính `Sender_Anomaly_Score` (`0..45đ`) trên `eval_amount`: đường cong vượt trần mượt (`+10/+18/+25đ`), đột biến TB / vét ví có điều kiện `>= 500k` (`+12/+20đ`), nhồi lệnh/chia nhỏ $\ge 3$ lần trong 30p (`+25đ`).
+  - **Tầng 0 Hard Gates & Escalation Floors:** `BLACKLISTED` $\rightarrow$ chặn thẳng `100đ`; `SUSPECTED_MULE` $\rightarrow$ nâng sàn tối thiểu `80đ` (`PENDING_HOLD`); `(is_in_call || recent_call_ended_within_5m)` tới người lạ với `eval_amount >= 200k` $\rightarrow$ nâng sàn tối thiểu `65đ`; đặt `eval_amount = amount + prior_60m_untrusted_sum` & `eval_velocity_30m = prior_30m_untrusted_count + 1` (luôn tính cả lệnh đang xét); miễn trừ tiền nhỏ chỉ áp dụng khi `eval_amount < 200k` & `eval_velocity_30m < 3` & STK `CLEAN` (nếu có cờ bối cảnh mạnh mà `< 200k` giữ ở `SAFE`/`NOTICE`, không popup 30s).
+  - Tính `Sender_Anomaly_Score` (`0..45đ`) trên `eval_amount`: đường cong vượt trần mượt (`1.0 < ratio <= 1.5` `+10đ`, `1.5 < ratio <= 3.0` `+18đ`, `ratio > 3.0` `+25đ`), đột biến TB / vét ví có điều kiện `>= 500k` (`+12/+20đ`), nhồi lệnh/chia nhỏ `eval_velocity_30m >= 3` (`+25đ`).
   - Tính `Context_Manipulation_Score` (`0..35đ`): `is_in_call` (`+25đ`) hoặc vừa cúp máy `<= 5p` (`+20đ`), ngoài giờ (`+15đ`), copy-paste vội/phishing (`+10đ`), từ khóa cưỡng ép (`+10đ`).
-  - Tính `Receiver_Graph_Score` (`-25..45đ`): người quen / Ops whitelist (`-25đ`), người mới sạch (`+15đ`), STK `SUSPECTED_MULE` (`+35đ`, tối đa `45đ` + sàn `>= 80đ`).
+  - Tính `Receiver_Graph_Score` (`-25..45đ`): người quen / Ops whitelist (`-25đ`), người mới sạch (`+15đ`), STK `SUSPECTED_MULE` (`min(45, (15 nếu người mới) + 35)` + sàn `>= 80đ`).
 - [ ] Phân loại chính xác vào 4 ngưỡng `SAFE (0-34)`, `NOTICE (35-64)`, `WAKE_UP_PROMPT (65-79)`, `CRITICAL_ESCROW_HOLD (80-100)` + `BLOCKED_BLACKLIST (100)`.
 - [ ] Kiểm tra `RULE-09` (`EX-01`): nếu STK đích đã `BLACKLISTED`, trả ngay điểm `100/100` và chặn giao dịch.
 

@@ -16,7 +16,7 @@
 | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
 | **`MIRA-FOUND-01`** | `[ ]` | 0 | **TV1** (`src/types/*`, `src/components/wallet/*`) | Khởi tạo Next.js, `src/types/mira.ts`, Seed 30 ngày, `001_init_mira.sql`, nền tảng Ví MoMo giả lập (iPhone 17 Pro Max + nút MIRA kiểu Siri) & `src/app/page.tsx` | — | [Card](cards/MIRA-FOUND-01.md) |
 | **`MIRA-DB-01`** | `[ ]` | 1 | **TV1** (`src/lib/db/*`, `src/app/api/demo/*`) | Cài Vitest + Supabase Server Client + Dual-Store Sync + `/api/demo/state` & `/api/demo/reset` | `MIRA-FOUND-01` | [Card](cards/MIRA-DB-01.md) |
-| **`MIRA-RISK-01`** | `[ ]` | 1 | **TV1** (`src/lib/risk-engine/*`) | Thuật toán Quy tắc Giao thoa 3 Trụ cột (`<= 15ms`) + Quét Phishing Typosquatting & Mule + Unit Tests | `MIRA-FOUND-01` | [Card](cards/MIRA-RISK-01.md) |
+| **`MIRA-RISK-01`** | `[x]` | 1 | **TV1** (`src/lib/risk-engine/*`) | Thuật toán Quy tắc Giao thoa 3 Trụ cột (`<= 15ms`) + Quét Phishing Typosquatting & Mule + Unit Tests | `MIRA-FOUND-01` | [Card](cards/MIRA-RISK-01.md) |
 | **`MIRA-AI-01`** | `[ ]` | 1 | **TV1** (`src/lib/gemini/*`) | Gemini Structured Outputs (`gemini-2.5-flash`) + Smart Rule-Based Fallback (`< 50ms`) + Tests | `MIRA-RISK-01` | [Card](cards/MIRA-AI-01.md) |
 | **`MIRA-API-01`** | `[ ]` | 1 | **TV1** (`src/app/api/mira/*`) | API `/api/mira/chat` (Agentic Payment, Ngân sách, Free-Form NLP, Phishing Scan) & `/api/mira/report-phishing` | `MIRA-DB-01`, `MIRA-AI-01` | [Card](cards/MIRA-API-01.md) |
 | **`MIRA-API-02`** | `[ ]` | 1 | **TV1** (`src/app/api/risk/*`, `src/app/api/ops/*`) | API `/api/risk/evaluate`, `/api/risk/confirm-wakeup` & `/api/ops/decision` (Idempotency + Hoàn tiền) | `MIRA-DB-01`, `MIRA-AI-01` | [Card](cards/MIRA-API-02.md) |

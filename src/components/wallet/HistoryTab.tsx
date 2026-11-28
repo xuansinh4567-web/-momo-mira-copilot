@@ -55,7 +55,7 @@ export function HistoryTab({
   }, [transactions, filter, query]);
 
   const totalOut = transactions
-    .filter((t) => t.direction === 'out')
+    .filter((t) => t.direction === 'out' && t.status !== 'Bị chặn')
     .reduce((acc, t) => acc + t.amount, 0);
   const totalIn = transactions
     .filter((t) => t.direction === 'in')
@@ -190,6 +190,8 @@ export function HistoryTab({
             <div className="divide-y divide-slate-100">
               {filtered.map((tx) => {
                 const isIn = tx.direction === 'in';
+                const isHeld = tx.status === 'Tạm giữ 15 phút';
+                const isBlocked = tx.status === 'Bị chặn';
                 return (
                   <button
                     key={tx.id}
@@ -201,7 +203,13 @@ export function HistoryTab({
                       <span
                         className={cn(
                           'flex size-9 shrink-0 items-center justify-center rounded-full',
-                          isIn ? 'bg-emerald-50 text-emerald-600' : 'bg-pink-50 text-[#D82D8B]'
+                          isBlocked
+                            ? 'bg-rose-50 text-rose-600'
+                            : isHeld
+                              ? 'bg-amber-50 text-amber-600'
+                              : isIn
+                                ? 'bg-emerald-50 text-emerald-600'
+                                : 'bg-pink-50 text-[#D82D8B]'
                         )}
                       >
                         {isIn ? (
@@ -229,13 +237,30 @@ export function HistoryTab({
                       <p
                         className={cn(
                           'text-xs font-extrabold',
-                          isIn ? 'text-emerald-600' : 'text-slate-900'
+                          isBlocked
+                            ? 'text-rose-600 line-through'
+                            : isHeld
+                              ? 'text-amber-700'
+                              : isIn
+                                ? 'text-emerald-600'
+                                : 'text-slate-900'
                         )}
                       >
                         {isIn ? '+' : '-'}
                         {formatVnd(tx.amount)}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-slate-400">{tx.status}</p>
+                      <p
+                        className={cn(
+                          'mt-0.5 text-[10px]',
+                          isBlocked
+                            ? 'font-bold text-rose-600'
+                            : isHeld
+                              ? 'font-bold text-amber-600'
+                              : 'text-slate-400'
+                        )}
+                      >
+                        {tx.status}
+                      </p>
                     </div>
                   </button>
                 );
