@@ -27,3 +27,8 @@ Thumbs.db
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local personal Claude instructions & config (keep local-only)
+CLAUDE.md
+.claude/
+
