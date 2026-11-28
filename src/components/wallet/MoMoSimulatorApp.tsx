@@ -1,0 +1,770 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  BellOff,
+  Clock,
+  Gift,
+  Home,
+  QrCode,
+  User,
+  Wifi,
+} from 'lucide-react';
+import { createDefaultWalletState } from '@/data/mock-wallet';
+import { loadWalletState, resetWalletState, saveWalletState } from '@/lib/wallet-storage';
+import { cn } from '@/lib/utils';
+import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
+import { HomeTab } from './HomeTab';
+import { OffersTab } from './OffersTab';
+import { HistoryTab } from './HistoryTab';
+import { ProfileTab } from './ProfileTab';
+import { WalletFlowModal } from './WalletFlowModal';
+import { MiraOrbIcon } from './MiraOrbIcon';
+import { MiraChatModal, MiraMessage } from './MiraChatModal';
+import { IosVirtualKeyboard, VirtualKeyboardMode } from './IosVirtualKeyboard';
+
+// Tỷ lệ iPhone 17 Pro Max (~440 x 956 -> 19.5:9)
+const PHONE_SCREEN_W = 406;
+const PHONE_BODY_H = 837; // Phần màn hình bên dưới thanh trạng thái 45px
+const PHONE_OUTER_W = 422;
+const PHONE_OUTER_H = 898;
+const ORB_SIZE = 58;
+
+const DEFAULT_ORB_POS = {
+  x: PHONE_SCREEN_W - ORB_SIZE - 14,
+  y: PHONE_BODY_H - 96 - ORB_SIZE - 12,
+};
+
+function clampOrbPos(pos: { x: number; y: number }, maxW: number, maxH: number) {
+  return {
+    x: Math.min(Math.max(10, pos.x), Math.max(10, maxW - ORB_SIZE - 10)),
+    y: Math.min(Math.max(10, pos.y), Math.max(10, maxH - ORB_SIZE - 26)),
+  };
+}
+
+function isEditableInput(el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement {
+  if (el instanceof HTMLTextAreaElement) {
+    return !el.disabled && !el.readOnly;
+  }
+  if (el instanceof HTMLInputElement) {
+    if (el.disabled || el.readOnly) return false;
+    const nonText = ['button', 'submit', 'reset', 'checkbox', 'radio', 'file', 'range', 'color', 'hidden'];
+    return !nonText.includes(el.type);
+  }
+  return false;
+}
+
+function setNativeInputValue(input: HTMLInputElement | HTMLTextAreaElement, nextValue: string) {
+  const proto =
+    input instanceof HTMLTextAreaElement
+      ? window.HTMLTextAreaElement.prototype
+      : window.HTMLInputElement.prototype;
+  const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+  descriptor?.set?.call(input, nextValue);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+export function MoMoSimulatorApp() {
+  const [wallet, setWallet] = useState<WalletState>(() => createDefaultWalletState());
+  const [activeTab, setActiveTab] = useState<WalletTab>('home');
+  const [lang, setLang] = useState<AppLang>('vi');
+  const [hideBalance, setHideBalance] = useState(false);
+  const [activeFlow, setActiveFlow] = useState<ActiveFlowModal>(null);
+
+  // Trợ thủ AI - MIRA
+  const [miraOpen, setMiraOpen] = useState(false);
+  const [miraClosing, setMiraClosing] = useState(false);
+  const [miraOrigin, setMiraOrigin] = useState<'orb' | 'header'>('orb');
+  const [miraMessages, setMiraMessages] = useState<MiraMessage[]>([]);
+
+  // Kích thước responsive giữ chuẩn tỷ lệ iPhone 17 Pro Max trên desktop
+  const [viewport, setViewport] = useState({ isMobile: false, scale: 1 });
+
+  // Vị trí & trạng thái kéo thả nút tròn MIRA
+  const [orbPos, setOrbPos] = useState(DEFAULT_ORB_POS);
+  const [isDraggingOrb, setIsDraggingOrb] = useState(false);
+
+  // Bàn phím ảo iOS khi bấm nhập liệu trên desktop
+  const [keyboardMode, setKeyboardMode] = useState<VirtualKeyboardMode | null>(null);
+  const [keyboardEnterLabel, setKeyboardEnterLabel] = useState<string | undefined>(undefined);
+
+  const appBodyRef = useRef<HTMLDivElement | null>(null);
+  const activeInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const blurTimerRef = useRef<number | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startClientX: number;
+    startClientY: number;
+    startPosX: number;
+    startPosY: number;
+    scaleX: number;
+    scaleY: number;
+    maxW: number;
+    maxH: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const hydrateTimer = window.setTimeout(() => {
+      setWallet(loadWalletState());
+    }, 0);
+
+    const updateMetrics = () => {
+      const mobile = window.innerWidth < 640;
+      const availH = window.innerHeight - 44;
+      const availW = window.innerWidth - 28;
+      const nextScale = mobile
+        ? 1
+        : Math.max(0.58, Math.min(1, availH / PHONE_OUTER_H, availW / PHONE_OUTER_W));
+      setViewport({ isMobile: mobile, scale: nextScale });
+
+      const bodyEl = appBodyRef.current;
+      if (bodyEl) {
+        const w = mobile ? bodyEl.offsetWidth : PHONE_SCREEN_W;
+        const h = mobile ? bodyEl.offsetHeight : PHONE_BODY_H;
+        setOrbPos((prev) => clampOrbPos(prev, w, h));
+      }
+      if (mobile) {
+        setKeyboardMode(null);
+      }
+    };
+
+    const metricTimer = window.setTimeout(updateMetrics, 0);
+    window.addEventListener('resize', updateMetrics);
+
+    return () => {
+      window.clearTimeout(hydrateTimer);
+      window.clearTimeout(metricTimer);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+      window.removeEventListener('resize', updateMetrics);
+    };
+  }, []);
+
+  useEffect(() => {
+    const bodyEl = appBodyRef.current;
+    if (!bodyEl) return;
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (window.innerWidth < 640) return;
+      if (!isEditableInput(e.target)) return;
+
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+        blurTimerRef.current = null;
+      }
+
+      const target = e.target;
+      activeInputRef.current = target;
+      const mode: VirtualKeyboardMode =
+        target.inputMode === 'numeric' || target.type === 'number' ? 'numeric' : 'qwerty';
+      setKeyboardMode(mode);
+      setKeyboardEnterLabel(target.dataset.enterLabel);
+
+      window.setTimeout(() => {
+        target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 80);
+    };
+
+    const handleFocusOut = () => {
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+      blurTimerRef.current = window.setTimeout(() => {
+        const active = document.activeElement;
+        if (!isEditableInput(active) || !bodyEl.contains(active)) {
+          activeInputRef.current = null;
+          setKeyboardMode(null);
+          setKeyboardEnterLabel(undefined);
+        }
+      }, 10);
+    };
+
+    bodyEl.addEventListener('focusin', handleFocusIn);
+    bodyEl.addEventListener('focusout', handleFocusOut);
+    return () => {
+      bodyEl.removeEventListener('focusin', handleFocusIn);
+      bodyEl.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
+
+  const handleVirtualKeyChar = (char: string) => {
+    const input = activeInputRef.current;
+    if (!input) return;
+
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const nextValue = input.value.slice(0, start) + char + input.value.slice(end);
+    setNativeInputValue(input, nextValue);
+
+    const nextCaret = start + char.length;
+    requestAnimationFrame(() => {
+      try {
+        input.setSelectionRange(nextCaret, nextCaret);
+      } catch {
+        // Ignore on unsupported input types
+      }
+    });
+  };
+
+  const handleVirtualBackspace = () => {
+    const input = activeInputRef.current;
+    if (!input) return;
+
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    if (start === 0 && end === 0) return;
+
+    const nextStart = start !== end ? start : start - 1;
+    const nextValue = input.value.slice(0, nextStart) + input.value.slice(end);
+    setNativeInputValue(input, nextValue);
+
+    requestAnimationFrame(() => {
+      try {
+        input.setSelectionRange(nextStart, nextStart);
+      } catch {
+        // Ignore on unsupported input types
+      }
+    });
+  };
+
+  const handleDismissKeyboard = () => {
+    activeInputRef.current?.blur();
+    activeInputRef.current = null;
+    setKeyboardMode(null);
+    setKeyboardEnterLabel(undefined);
+  };
+
+  const handleVirtualEnter = () => {
+    const input = activeInputRef.current;
+    if (!input) {
+      handleDismissKeyboard();
+      return;
+    }
+    if (input.form) {
+      input.form.requestSubmit();
+      if (!miraOpen) {
+        handleDismissKeyboard();
+      }
+      return;
+    }
+    handleDismissKeyboard();
+  };
+
+  const handleVirtualMic = () => {
+    handleDismissKeyboard();
+    if (miraOpen) {
+      window.dispatchEvent(new CustomEvent('mira-voice-trigger'));
+    }
+  };
+
+  const openMira = (origin: 'orb' | 'header') => {
+    handleDismissKeyboard();
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setMiraOrigin(origin);
+    setMiraClosing(false);
+    setMiraOpen(true);
+  };
+
+  const closeMira = (options?: { immediate?: boolean; targetTab?: WalletTab }) => {
+    handleDismissKeyboard();
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (options?.targetTab) {
+      setActiveTab(options.targetTab);
+    }
+    if (options?.immediate) {
+      setMiraClosing(false);
+      setMiraOpen(false);
+      return;
+    }
+    setMiraClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setMiraOpen(false);
+      setMiraClosing(false);
+      closeTimerRef.current = null;
+    }, 210);
+  };
+
+  const handleUpdateWallet = (updater: (prev: WalletState) => WalletState) => {
+    setWallet((prev) => {
+      const next = updater(prev);
+      saveWalletState(next);
+      return next;
+    });
+  };
+
+  const handleSetDefaultBank = (bankId: string) => {
+    handleUpdateWallet((prev) => ({
+      ...prev,
+      linked_banks: prev.linked_banks.map((bank) => ({
+        ...bank,
+        is_default: bank.id === bankId,
+      })),
+    }));
+  };
+
+  const handleResetWallet = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    const fresh = resetWalletState();
+    setWallet(fresh);
+    setActiveFlow(null);
+    setMiraClosing(false);
+    setMiraOpen(false);
+    setMiraMessages([]);
+    setActiveTab('home');
+  };
+
+  const handleOrbPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const bodyEl = appBodyRef.current;
+    if (!bodyEl) return;
+
+    const rect = bodyEl.getBoundingClientRect();
+    const maxW = bodyEl.offsetWidth || PHONE_SCREEN_W;
+    const maxH = bodyEl.offsetHeight || PHONE_BODY_H;
+    const scaleX = rect.width > 0 ? rect.width / maxW : 1;
+    const scaleY = rect.height > 0 ? rect.height / maxH : 1;
+
+    dragStateRef.current = {
+      active: true,
+      moved: false,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startPosX: orbPos.x,
+      startPosY: orbPos.y,
+      scaleX,
+      scaleY,
+      maxW,
+      maxH,
+    };
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDraggingOrb(true);
+  };
+
+  const handleOrbPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || !drag.active) return;
+
+    const rawDx = e.clientX - drag.startClientX;
+    const rawDy = e.clientY - drag.startClientY;
+
+    if (!drag.moved && Math.hypot(rawDx, rawDy) > 5) {
+      drag.moved = true;
+    }
+
+    if (drag.moved) {
+      const nextPos = clampOrbPos(
+        {
+          x: drag.startPosX + rawDx / drag.scaleX,
+          y: drag.startPosY + rawDy / drag.scaleY,
+        },
+        drag.maxW,
+        drag.maxH
+      );
+      setOrbPos(nextPos);
+    }
+  };
+
+  const handleOrbPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+
+    const wasMoved = drag.moved;
+    dragStateRef.current = null;
+    setIsDraggingOrb(false);
+
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    if (!wasMoved) {
+      openMira('orb');
+    }
+  };
+
+  const unusedVoucherCount = wallet.vouchers.filter((v) => !v.used).length;
+
+  const miraTransformOrigin =
+    miraOrigin === 'header'
+      ? '368px 20px'
+      : `${Math.round(orbPos.x + ORB_SIZE / 2)}px ${Math.round(orbPos.y + ORB_SIZE / 2)}px`;
+
+  const statusBarBg =
+    miraOpen && !miraClosing
+      ? 'bg-[#FDF5FB] text-slate-950'
+      : activeTab === 'home'
+        ? 'bg-[#EAF8D6] text-slate-950'
+        : 'bg-[#FCEBF5] text-slate-950';
+
+  const scaledWidth = Math.round(PHONE_OUTER_W * viewport.scale);
+  const scaledHeight = Math.round(PHONE_OUTER_H * viewport.scale);
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#ECEEF4] sm:px-3 sm:py-4">
+      {/* Hộp giữ kích thước sau khi scale để căn giữa khít theo chiều cao màn hình */}
+      <div
+        className={cn(viewport.isMobile ? 'h-dvh w-full' : 'relative shrink-0')}
+        style={
+          viewport.isMobile
+            ? undefined
+            : {
+                width: `${scaledWidth}px`,
+                height: `${scaledHeight}px`,
+              }
+        }
+      >
+        {/* Khung iPhone 17 Pro Max chuẩn tỷ lệ 19.5:9 */}
+        <div
+          className={cn(
+            'relative flex flex-col bg-[#1A1A1F] origin-top-left',
+            viewport.isMobile
+              ? 'h-dvh w-full bg-[#F5F6FA]'
+              : 'rounded-[54px] p-[8px] shadow-[0_28px_70px_-15px_rgba(15,23,42,0.42)] ring-1 ring-white/20'
+          )}
+          style={
+            viewport.isMobile
+              ? undefined
+              : {
+                  width: `${PHONE_OUTER_W}px`,
+                  height: `${PHONE_OUTER_H}px`,
+                  transform: `scale(${viewport.scale})`,
+                }
+          }
+        >
+          {/* Nút cạnh sườn giả lập iPhone trên desktop */}
+          {!viewport.isMobile && (
+            <>
+              <span
+                aria-hidden="true"
+                className="absolute -left-[3px] top-[148px] h-7 w-[3px] rounded-l-sm bg-slate-700"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -left-[3px] top-[196px] h-12 w-[3px] rounded-l-sm bg-slate-700"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -left-[3px] top-[256px] h-12 w-[3px] rounded-l-sm bg-slate-700"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -right-[3px] top-[220px] h-16 w-[3px] rounded-r-sm bg-slate-700"
+              />
+            </>
+          )}
+
+          {/* Màn hình chính bên trong khung iPhone */}
+          <div
+            className={cn(
+              'relative flex flex-1 flex-col overflow-hidden bg-[#F5F6FA]',
+              viewport.isMobile ? 'h-full w-full' : 'rounded-[46px]'
+            )}
+          >
+            {/* iOS Status Bar + Dynamic Island giống iPhone 17 Pro Max */}
+            <header
+              className={cn(
+                'relative z-20 flex shrink-0 items-center justify-between px-6 pb-2 pt-2.5 text-[12px] font-bold transition-colors',
+                statusBarBg
+              )}
+            >
+              <div className="flex w-20 items-center gap-1">
+                <span>20:52</span>
+                <BellOff className="size-3 text-slate-700" />
+              </div>
+
+              {/* Dynamic Island */}
+              <div
+                aria-hidden="true"
+                className="flex h-[27px] w-[106px] items-center justify-end rounded-full bg-black pr-2.5 shadow-inner"
+              >
+                <span className="size-2.5 rounded-full bg-[#15182B] ring-1 ring-slate-800" />
+              </div>
+
+              {/* Cột sóng + Wifi + Pin 88% kiểu iOS */}
+              <div className="flex w-20 items-center justify-end gap-1.5">
+                <div className="flex items-end gap-[1.5px]" aria-hidden="true">
+                  <span className="h-1.5 w-[2px] rounded-xs bg-slate-900" />
+                  <span className="h-2 w-[2px] rounded-xs bg-slate-900" />
+                  <span className="h-2.5 w-[2px] rounded-xs bg-slate-900" />
+                  <span className="h-3 w-[2px] rounded-xs bg-slate-900" />
+                </div>
+                <Wifi className="size-3.5 text-slate-900" />
+                <span className="rounded-[5px] bg-[#FACC15] px-1.5 py-[1px] text-[10px] font-black leading-tight text-slate-950">
+                  88
+                </span>
+              </div>
+            </header>
+
+            {/* Vùng nội dung ứng dụng + Modal + MIRA Chat (tự co lên khi bàn phím iOS bật) */}
+            <div ref={appBodyRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+              {/* Nội dung 4 Tab chính */}
+              <main className="min-h-0 flex-1 overflow-y-auto">
+                {activeTab === 'home' && (
+                  <HomeTab
+                    lang={lang}
+                    wallet={wallet}
+                    hideBalance={hideBalance}
+                    onToggleHideBalance={() => setHideBalance((prev) => !prev)}
+                    onOpenFlow={setActiveFlow}
+                    onSwitchTab={setActiveTab}
+                    onOpenMira={() => openMira('header')}
+                  />
+                )}
+                {activeTab === 'offers' && (
+                  <OffersTab lang={lang} vouchers={wallet.vouchers} onUseVoucher={setActiveFlow} />
+                )}
+                {activeTab === 'history' && (
+                  <HistoryTab
+                    lang={lang}
+                    transactions={wallet.transactions}
+                    onOpenReceipt={(txId) => setActiveFlow({ type: 'receipt', txId })}
+                    onOpenFlow={setActiveFlow}
+                  />
+                )}
+                {activeTab === 'profile' && (
+                  <ProfileTab
+                    lang={lang}
+                    onChangeLang={setLang}
+                    wallet={wallet}
+                    onSetDefaultBank={handleSetDefaultBank}
+                    onOpenFlow={setActiveFlow}
+                    onSwitchTab={setActiveTab}
+                    onResetWallet={handleResetWallet}
+                  />
+                )}
+              </main>
+
+              {/* Thanh điều hướng dưới cùng (tạm ẩn khi bàn phím iOS đang mở) */}
+              {!keyboardMode && (
+                <nav
+                  aria-label="Điều hướng Ví MoMo"
+                  className="relative z-20 shrink-0 border-t border-slate-200/80 bg-white px-2 pt-1.5"
+                >
+                  <div className="grid grid-cols-5 items-end">
+                    <NavTabButton
+                      label="MoMo"
+                      active={activeTab === 'home'}
+                      onClick={() => setActiveTab('home')}
+                      icon={Home}
+                    />
+                    <NavTabButton
+                      label={lang === 'en' ? 'Offers' : 'Ưu đãi'}
+                      active={activeTab === 'offers'}
+                      hasDot={unusedVoucherCount > 0}
+                      onClick={() => setActiveTab('offers')}
+                      icon={Gift}
+                    />
+
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        onClick={() => setActiveFlow({ type: 'qr' })}
+                        className="-mt-6 flex size-[52px] items-center justify-center rounded-full bg-gradient-to-br from-[#F0369B] to-[#D82D8B] text-white shadow-[0_6px_16px_rgba(216,45,139,0.38)] ring-4 ring-white transition hover:brightness-105 active:scale-95 cursor-pointer"
+                        aria-label={lang === 'en' ? 'MoMo QR Pay' : 'Mã QR MoMo'}
+                      >
+                        <QrCode className="size-6" />
+                      </button>
+                      <span className="mt-1 text-[10px] font-bold text-[#D82D8B]">
+                        {lang === 'en' ? 'Scan QR' : 'Mã QR MoMo'}
+                      </span>
+                    </div>
+
+                    <NavTabButton
+                      label={lang === 'en' ? 'History' : 'Giao dịch'}
+                      active={activeTab === 'history'}
+                      onClick={() => setActiveTab('history')}
+                      icon={Clock}
+                    />
+                    <NavTabButton
+                      label={lang === 'en' ? 'Me' : 'Tôi'}
+                      active={activeTab === 'profile'}
+                      onClick={() => setActiveTab('profile')}
+                      icon={User}
+                    />
+                  </div>
+
+                  {/* Thanh Home Indicator iOS */}
+                  <div className="mt-1.5 pb-1.5" aria-hidden="true">
+                    <div className="mx-auto h-1 w-32 rounded-full bg-slate-900/80" />
+                  </div>
+                </nav>
+              )}
+
+              {/* Icon tròn AI MIRA trong suốt kiểu Siri nổi góc dưới phải, mắt nhìn theo con chuột & kéo thả tự do */}
+              <button
+                type="button"
+                onPointerDown={handleOrbPointerDown}
+                onPointerMove={handleOrbPointerMove}
+                onPointerUp={handleOrbPointerUp}
+                onPointerCancel={handleOrbPointerUp}
+                aria-label="Trợ thủ AI MIRA - chạm để mở hoặc kéo để di chuyển"
+                title="Chạm để mở Trợ thủ MIRA · Kéo để di chuyển vị trí"
+                className={cn(
+                  'absolute z-[35] flex flex-col items-center touch-none select-none transition-all duration-200',
+                  miraOpen && !miraClosing
+                    ? 'pointer-events-none scale-50 opacity-0'
+                    : 'opacity-100',
+                  isDraggingOrb ? 'scale-110 cursor-grabbing' : 'cursor-grab hover:scale-105'
+                )}
+                style={{
+                  left: `${orbPos.x}px`,
+                  top: `${keyboardMode ? Math.min(orbPos.y, 440) : orbPos.y}px`,
+                  width: `${ORB_SIZE}px`,
+                }}
+              >
+                <MiraOrbIcon size="md" trackCursor isActive={isDraggingOrb} />
+                <span className="relative z-20 -mt-2 rounded-full border border-white/80 bg-slate-900/75 px-2.5 py-[1.5px] text-[9px] font-black tracking-wider text-white backdrop-blur-xs shadow-sm">
+                  MIRA
+                </span>
+              </button>
+
+              {/* Modal tác vụ thanh toán / chuyển tiền / hóa đơn / QR */}
+              <WalletFlowModal
+                activeFlow={activeFlow}
+                wallet={wallet}
+                onClose={() => {
+                  handleDismissKeyboard();
+                  setActiveFlow(null);
+                }}
+                onUpdateWallet={handleUpdateWallet}
+                onSwitchFlow={(flow) => {
+                  if (!flow || flow.type === 'receipt') {
+                    handleDismissKeyboard();
+                  }
+                  setActiveFlow(flow);
+                }}
+              />
+
+              {/* Màn hình Trợ thủ AI - MIRA (hiệu ứng bật mở mượt từ vị trí icon MIRA) */}
+              {miraOpen && (
+                <div className="absolute inset-0 z-50 flex flex-col overflow-hidden">
+                  <MiraChatModal
+                    open={miraOpen}
+                    isClosing={miraClosing}
+                    hideHomeIndicator={keyboardMode !== null}
+                    transformOrigin={miraTransformOrigin}
+                    lang={lang}
+                    onChangeLang={setLang}
+                    wallet={wallet}
+                    messages={miraMessages}
+                    onAppendMessages={(newMsgs) =>
+                      setMiraMessages((prev) => [...prev, ...newMsgs])
+                    }
+                    onClearMessages={() => setMiraMessages([])}
+                    onClose={() => closeMira()}
+                    onGoHome={() => closeMira({ targetTab: 'home' })}
+                    onTriggerFlow={(flow) => {
+                      closeMira({ immediate: true });
+                      setActiveFlow(flow);
+                    }}
+                    onSwitchTab={(tab) => closeMira({ targetTab: tab })}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Bàn phím ảo iOS bật tự động khi bấm vào bất kỳ ô nhập liệu nào trên desktop */}
+            {!viewport.isMobile && (
+              <IosVirtualKeyboard
+                mode={keyboardMode}
+                lang={lang}
+                enterLabel={keyboardEnterLabel}
+                onKeyChar={handleVirtualKeyChar}
+                onBackspace={handleVirtualBackspace}
+                onEnter={handleVirtualEnter}
+                onDismiss={handleDismissKeyboard}
+                onToggleLang={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
+                onMicAction={handleVirtualMic}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {!viewport.isMobile && (
+        <div className="mt-2 hidden items-center gap-2.5 text-[11px] font-medium text-slate-500 sm:flex">
+          <span>
+            {lang === 'en'
+              ? 'iPhone 17 Pro Max · Move cursor for MIRA eyes or drag orb anywhere'
+              : 'iPhone 17 Pro Max · Di chuột để MIRA nhìn theo hoặc kéo nút tròn đi bất kỳ đâu'}
+          </span>
+          <div className="flex items-center rounded-full bg-white p-0.5 shadow-xs ring-1 ring-slate-200">
+            <button
+              type="button"
+              onClick={() => setLang('vi')}
+              className={cn(
+                'rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer',
+                lang === 'vi' ? 'bg-[#D82D8B] text-white' : 'text-slate-600 hover:text-slate-900'
+              )}
+            >
+              VI
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={cn(
+                'rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer',
+                lang === 'en' ? 'bg-[#D82D8B] text-white' : 'text-slate-600 hover:text-slate-900'
+              )}
+            >
+              EN
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NavTabButton({
+  label,
+  active,
+  hasDot,
+  onClick,
+  icon: Icon,
+}: {
+  label: string;
+  active: boolean;
+  hasDot?: boolean;
+  onClick: () => void;
+  icon: React.ComponentType<{ className?: string }>;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition cursor-pointer',
+        active ? 'text-[#D82D8B]' : 'text-slate-500 hover:text-slate-700'
+      )}
+    >
+      {active && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-1.5 h-[2.5px] w-8 rounded-full bg-[#D82D8B]"
+        />
+      )}
+      <div className="relative">
+        <Icon className="size-5" />
+        {hasDot && (
+          <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-rose-500 ring-1 ring-white" />
+        )}
+      </div>
+      <span>{label}</span>
+    </button>
+  );
+}
