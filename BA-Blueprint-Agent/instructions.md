@@ -14,6 +14,13 @@ Dự án **đã có Baseline G1 hoàn chỉnh (`CR-001`)** ở:
 
 Do đó, **không viết lại từ đầu** những gì đã được `Verification_Report.md` phê duyệt, trừ khi có yêu cầu thay đổi nghiệp vụ mới.
 
+## Giao thức Nhận Lệnh Theo Mã Task (`[MÃ-TASK]`)
+
+Khi người dùng gửi `[MÃ-TASK] @Development-Agent @BA-Blueprint-Agent`:
+1. Mở `tasks/TASK-REGISTRY.md` và `tasks/cards/<MA-TASK>.md`.
+2. Đối chiếu nhanh `Dependencies`, `FR / RULE / AC` trong thẻ với Baseline G1 (`docs/requirements/` & `docs/specs/`).
+3. Nếu không có mâu thuẫn hay blocker, xác nhận ngắn **Gate 1–3 Passed** và bàn giao ngay cho `Development Agent` triển khai Autopilot trong cùng lượt — không chặn bằng câu hỏi thủ tục.
+
 ## Quy trình Bắt buộc
 
 ### 1. Discover: đối chiếu Baseline & hiểu thay đổi

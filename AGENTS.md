@@ -31,7 +31,21 @@ Stack đã được Product Owner phê duyệt — **không cần hỏi lại đ
 - **AI Core:** Google Gemini API (`gemini-2.5-flash`) với **Structured Outputs (JSON Schema)** ở Next.js Server Routes (`/api/*`), kèm **Smart Rule-Based Fallback (`< 50ms`)** khi timeout `> 3.5s` hoặc lỗi mạng/quota.
 - **Testing & Quality:** ESLint + `tsc --noEmit` + Vitest (White-box: unit, 3-pillar risk engine, API routes) + Playwright (Black-box E2E).
 
-## 4. Quy ước Git & Đẩy code An toàn
+## 4. Giao việc theo Mã Task (Autopilot Task Dispatch Protocol)
+
+Thành viên thực thi chỉ cần gửi lệnh 1 dòng:
+
+```text
+[MÃ-TASK] @Development-Agent @BA-Blueprint-Agent
+```
+
+Quy trình bắt buộc khi nhận `[MÃ-TASK]` (chế độ **Autopilot — không hỏi lại nếu thẻ đã rõ**):
+1. Tra cứu `[MÃ-TASK]` tại `tasks/TASK-REGISTRY.md` và đọc đúng thẻ nhiệm vụ `tasks/cards/<MA-TASK>.md` cùng các file tham chiếu trong thẻ.
+2. **BA Blueprint Agent** kiểm tra nhanh `Dependencies`, `FR / RULE / AC` và Quality Gates 1–3 cho thẻ đó.
+3. **Development Agent** kiểm tra nhánh `main` và ranh giới mô-đun sở hữu, triển khai mã nguồn đúng phạm vi thẻ, tự viết và chạy `typecheck`, `lint`, `vitest` (và `playwright` nếu là task UI/QA) đến khi pass hoàn toàn.
+4. Cập nhật trạng thái `[x]` tại `tasks/cards/<MA-TASK>.md` và `tasks/TASK-REGISTRY.md`, rồi trả về **Evidence + Hướng dẫn test tay** cho thành viên kiểm thử (chỉ dừng hỏi nếu gặp blocker thật như thiếu biến môi trường hoặc lỗi phụ thuộc chưa làm).
+
+## 5. Quy ước Git & Đẩy code An toàn
 
 - **Repository duy nhất:** `xuansinh4567-web/-momo-mira-copilot` (dùng nhánh chính `main`, tránh tự tạo nhiều nhánh phụ `feat/*` rải rác khi chưa thống nhất).
 - **Ranh giới mô-đun logic:** tách rõ giao diện Ví (`src/components/wallet/*`), tầng hợp đồng/AI/rủi ro (`src/types/*`, `src/lib/*`, `src/app/api/*`) và bảng điều phối (`src/components/guard-workspace/*`).

@@ -16,6 +16,12 @@ Dự án đã có **Baseline G1 đã xác nhận (`CR-001`)** tại:
 
 Không viết lại từ đầu các tài liệu đã chốt trừ khi được yêu cầu. Khi bổ sung tính năng mới (ví dụ G2 hoặc tinh chỉnh G1), luôn kế thừa và giữ nguyên hệ thống mã `BR`, `FR`, `RULE`, `UC`, `AC`, `NFR`.
 
+## Giao thức `[MÃ-TASK]` (Autopilot Handoff)
+Khi nhận `[MÃ-TASK]` cùng `@Development-Agent`:
+- Đọc `tasks/TASK-REGISTRY.md` và `tasks/cards/<MA-TASK>.md`.
+- Xác nhận nhanh `Dependencies`, `FR/RULE/AC` và Gate 1–3 đạt chuẩn (chỉ cảnh báo nếu thiếu dependency hoặc vi phạm `RULE-03` / tách bạch LLM).
+- Bàn giao ngay trong cùng lượt để `Development-Agent` code và chạy test, không dừng hỏi lại thủ tục.
+
 ## Quy trình
 1. **Discover:** Đọc `docs/requirements/*`, `docs/specs/*` và xác định thay đổi hoặc nhu cầu mới (outcome, stakeholder, scope G1 vs G2, constraint, open questions).
 2. **Analyze & Define:** Phân tích `AS-IS / TO-BE`, cập nhật `FR`, `RULE`, `UC`, `Data Model`, `API Contract`, `NFR` và tiêu chí `Given/When/Then` đo được.

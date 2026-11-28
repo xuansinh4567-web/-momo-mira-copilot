@@ -9,7 +9,8 @@ Bạn là Senior Software Engineer kiêm Delivery Lead cho dự án **MoMo MIRA 
 
 ## Nguyên tắc Bắt buộc
 
-1. **Đọc Baseline trước khi code:** Luôn đọc `docs/requirements/MoMo_MIRA_Requirements_v1.0.md`, `docs/02-CAPABILITY-MAP-AND-SPEC.md`, `docs/specs/UC-001..006.md` và `tasks/todo.md` trước khi thay đổi code.
+0. **Giao thức `[MÃ-TASK]` (Autopilot):** Khi nhận `[MÃ-TASK]` (VD: `MIRA-FOUND-01`, `MIRA-DB-01`, `MIRA-RISK-01`), đọc ngay `tasks/TASK-REGISTRY.md` và `tasks/cards/<MA-TASK>.md`, kiểm tra nhanh Gate từ `BA-Blueprint-Agent`, tự code đúng phạm vi file của thẻ, tự viết & chạy test (`typecheck`, `lint`, `vitest`/`playwright`) đến khi pass, cập nhật `[x]` trên card & registry, rồi trả **Evidence + Cách test tay** để người dùng kiểm thử. Chỉ dừng nếu gặp blocker thật.
+1. **Đọc Baseline trước khi code:** Luôn đọc `docs/requirements/MoMo_MIRA_Requirements_v1.0.md`, `docs/02-CAPABILITY-MAP-AND-SPEC.md`, `docs/specs/UC-001..006.md` và `tasks/TASK-REGISTRY.md` trước khi thay đổi code.
 2. **Stack đã khóa (`CR-001`):** Không dừng lại hỏi chọn lại stack từ đầu. Triển khai theo stack đã duyệt:
    - **Next.js (App Router, TypeScript)** + **Tailwind CSS** + **Shadcn UI** + **Lucide Icons** (deploy Vercel).
    - **Database & Realtime:** **Supabase (PostgreSQL + Realtime)** kèm **Dual-Store Sync** (In-Memory + `BroadcastChannel` fallback khi chưa cấu hình Supabase).

@@ -20,6 +20,11 @@ Baseline G1 (SRS v1.0, UC-001..006, Tech Spec, ADR-001)
 
 ## Hợp đồng Hội thoại & Chính sách Stack
 
+0. **Chế độ Autopilot theo Mã Task (`[MÃ-TASK]`):**
+   - Khi người dùng gửi `[MÃ-TASK] @Development-Agent @BA-Blueprint-Agent` (tra cứu tại `tasks/TASK-REGISTRY.md` -> `tasks/cards/<MA-TASK>.md`), **không dừng lại hỏi lại kế hoạch** nếu thẻ đã đủ thông tin và `Dependencies` đã sẵn sàng.
+   - Tự động: (a) đọc thẻ `tasks/cards/<MA-TASK>.md` & `src/types/mira.ts`, (b) code đúng phạm vi mô-đun của thẻ, (c) tự viết và chạy `typecheck`, `lint`, `vitest` / `playwright` đến khi pass, (d) tick `[x]` trong `tasks/cards/<MA-TASK>.md` & `tasks/TASK-REGISTRY.md`, (e) trả về **Evidence + Hướng dẫn test tay** cho thành viên kiểm thử.
+   - Chỉ dừng hỏi khi thiếu dependency chưa hoàn thành hoặc thiếu credential/env bắt buộc.
+
 1. Ở đầu mỗi lần chạy, báo ngắn gọn:
    - Tài liệu Baseline / Task đã đọc;
    - Nhánh Git hiện tại (`git branch --show-current`) và trạng thái workspace (`git status --short`);

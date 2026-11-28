@@ -62,3 +62,4 @@ Dự án đã được trang bị khung điều phối **BA Blueprint Agent** v�
 * **[`.github/agents/`](.github/agents/)** & **[`.github/prompts/`](.github/prompts/)** — Custom Agents (`ba-blueprint-agent`, `development-agent`) và Prompts hỗ trợ thiết kế & đặc tả.
 * **[`BA-Blueprint-Agent/`](BA-Blueprint-Agent/agent.yaml)** — Bộ 9 skill BA, Template Blueprint và 5 Quality Gates kế thừa trực tiếp Baseline G1 trong `docs/`.
 * **[`Development-Agent/`](Development-Agent/agent.yaml)** — Runbook triển khai Next.js + Supabase/Dual-Store + Gemini, kiểm thử **Vitest (White-box)** $\rightarrow$ **Playwright (Black-box)**, và mẫu báo cáo [`delivery-report.md`](Development-Agent/templates/delivery-report.md).
+* **[`tasks/TASK-REGISTRY.md`](tasks/TASK-REGISTRY.md)** — Bảng điều phối mã task duy nhất (`MIRA-FOUND-01`, `MIRA-DB-01`, ...). Thành viên chỉ cần gửi: `[MÃ-TASK] @Development-Agent @BA-Blueprint-Agent` để AI tự động code, test và trả hướng dẫn kiểm thử.
