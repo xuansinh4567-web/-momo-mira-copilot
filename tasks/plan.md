@@ -15,20 +15,20 @@ Xây dựng ứng dụng Web Full-Stack **MoMo MIRA** trên nền tảng **Next.
 
 | Thành viên | Nhánh Git (`Branch`) | Thư mục sở hữu chính (Không sửa chồng lên nhau) |
 | :--- | :--- | :--- |
-| **Thành viên 1**<br>*(AI, Risk Engine & Data Lead)* | `feat/backend-ai-risk` | • `src/lib/db/*` (Supabase schema, Seed data 30 ngày)<br>• `src/lib/risk-engine/*` (Công thức 3 Trụ cột & Phishing URL Scanner)<br>• `src/lib/gemini/*` (Gemini Structured Output & Smart Fallback)<br>• `src/app/api/*` (`/api/mira/chat`, `/api/risk/evaluate`, `/api/ops/decision`, `/api/demo/reset`) |
+| **Thành viên 1**<br>*(AI, Risk Engine & Data Lead)* | `feat/backend-ai-risk` | • `src/types/mira.ts` & `src/lib/mock/*` (Hợp đồng dữ liệu & Mock Client Adapter)<br>• `supabase/migrations/*` & `src/lib/db/*` (SQL Migration, Realtime & Seed data 30 ngày)<br>• `src/lib/risk-engine/*` (Công thức 3 Trụ cột & Phishing URL Scanner)<br>• `src/lib/gemini/*` (Gemini Structured Output & Smart Fallback)<br>• `src/app/api/*` (`/api/mira/chat`, `/api/risk/evaluate`, `/api/ops/decision`, `/api/demo/reset`) |
 | **Thành viên 2**<br>*(Frontend Lead: App MoMo & MIRA)* | `feat/momo-user-app` | • `src/components/momo-app/*` (Khung điện thoại MoMo `#A50064`, Thẻ Hồ sơ Hành vi 30 ngày, Khung chat MIRA, Thẻ Chuyển tiền 1 chạm, Hộp thoại Cảnh tỉnh 30 giây, Màn hình nhận hoàn tiền Realtime) |
-| **Thành viên 3**<br>*(Frontend: Guard Workspace & Pitching)* | `feat/guard-workspace` | • `src/components/guard-workspace/*` (Live Triage Queue, Tóm tắt AI 3 dòng, Cảnh báo Mule Account, 3 nút xử lý 1 chạm)<br>• `src/components/judge-bar/*` (Thanh chọn Persona & 4 nút Kịch bản Test 1-Click)<br>• `docs/pitch/*` (Slide 10 trang PDF, HDSD 1 trang A4 PDF, Video 3 phút) |
+| **Thành viên 3**<br>*(Frontend: Guard Workspace, Layout Chính & Pitching)* | `feat/guard-workspace` | • `src/app/page.tsx` (Khung Split-Screen `>= 1280px` & Tab responsive `NFR-07`)<br>• `src/components/guard-workspace/*` (Live Triage Queue, Tóm tắt AI 3 dòng, Cảnh báo Mule Account, 3 nút xử lý 1 chạm)<br>• `src/components/judge-bar/*` (Thanh chọn Persona & 4 nút Kịch bản Test 1-Click)<br>• `docs/pitch/*` (Slide 10 trang PDF, HDSD 1 trang A4 PDF, Video 3 phút) |
 
 ---
 
 ## 3. Lộ trình Triển khai theo Giai đoạn (Phased Roadmap)
 
 ### Giai đoạn 1: Khởi tạo Khung Dự án & Hợp đồng Dữ liệu (Foundation — Cả đội dùng chung)
-* [ ] **Task 1:** Khởi tạo Next.js (TypeScript, Tailwind CSS, Lucide Icons) và định nghĩa toàn bộ TypeScript Interfaces dùng chung tại `src/types/mira.ts` *(Hợp đồng dữ liệu giữa 3 thành viên)*.
-* [ ] **Task 2:** Thiết lập dữ liệu mẫu 30 ngày cho 3 Persona (*Minh, Lan, Hoàng*), ngân sách tháng, danh sách tài khoản Mule Account và kết nối Supabase / Local State Sync.
+* [x] **Task 1:** Khởi tạo Next.js (TypeScript, Tailwind CSS, Lucide Icons), định nghĩa TypeScript Interfaces tại `src/types/mira.ts`, Mock Client Adapter (`src/lib/mock/mira-mock-adapter.ts`) và khung Split-Screen `src/app/page.tsx`.
+* [ ] **Task 2:** Thiết lập dữ liệu mẫu 30 ngày cho 3 Persona (*Minh, Lan, Hoàng*), file SQL Migration (`supabase/migrations/001_init_mira.sql`) *(đã xong)* + kết nối Supabase Server Client & `/api/demo/reset` *(Thành viên 1 làm tiếp ở Đợt 1)*.
 
 ### Checkpoint 1: Foundation Sẵn sàng
-* [ ] `npm run build` thành công, 3 thành viên pull nhánh `main` về và thấy sẵn dữ liệu mẫu 3 Persona.
+* [x] `npm run build` + `eslint` + `tsc` thành công, 3 thành viên pull nhánh `main` về là thấy sẵn giao diện Dual-View Split-Screen & dữ liệu mẫu 3 Persona.
 
 ### Giai đoạn 2: Xây dựng Lõi Hybrid AI & 2 Phân hệ Giao diện (Code Song song 3 Thành viên)
 * [ ] **Task 3 (Thành viên 1):** Viết bộ chấm điểm **Quy tắc 3 Trụ cột (Sender + Context + Receiver)** và bộ quét tên miền Phishing bằng TypeScript thuần (`< 15ms`).
@@ -53,4 +53,4 @@ Xây dựng ứng dụng Web Full-Stack **MoMo MIRA** trên nền tảng **Next.
 | :--- | :--- | :--- |
 | Gemini API bị chậm hoặc vượt Rate Limit khi BGK chấm bài | Cao | Tích hợp sẵn `Smart Fallback Engine`: Nếu Gemini phản hồi quá `3.5 giây` hoặc lỗi quota, tự động trả về JSON chuẩn theo đúng kịch bản từ bộ suy luận nội bộ để UI không bao giờ bị treo. |
 | 3 thành viên sửa chung file gây lỗi Merge Conflict | Trung bình | Khóa cứng hợp đồng dữ liệu tại `src/types/mira.ts` ngay từ Task 1; mỗi thành viên chỉ code trong thư mục component/api của riêng mình. |
-| BGK không cấu hình Supabase khi chấm code `.zip` ở máy local | Trung bình | Hỗ trợ chế độ **Dual-Store (Supabase Realtime + BroadcastChannel / In-Memory Store)**: Nếu chưa điền Supabase Key, ứng dụng vẫn đồng bộ 2 chiều mượt mà ngay trên trình duyệt! |
+| BGK không cấu hình Supabase khi chấm code `.zip` ở máy local (hoặc Vercel Serverless stateless) | Trung bình | **Trên Vercel Online:** Bắt buộc dùng Supabase PostgreSQL + Realtime (vì container Serverless không chia sẻ RAM). **Trên máy local chưa điền key Supabase:** Tự động chuyển sang Client-Side Store (`localStorage` + `BroadcastChannel`) để 2 phân hệ vẫn đồng bộ trên trình duyệt. |

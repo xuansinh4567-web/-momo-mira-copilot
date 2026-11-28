@@ -32,3 +32,4 @@
 - [ ] Kiểm thử `AC-004`: Chạy câu lệnh chuyển `200k` tiền ăn lẩu cho `Đạt Thành` ở hồ sơ Bạn Minh $\rightarrow$ Hiển thị đúng cảnh báo vượt ngân sách `50.000đ`.
 - [ ] Kiểm thử `AC-005`: Bấm `[Xác nhận chuyển ngay]` $\rightarrow$ Số dư ví giảm `200.000đ` và hiện biên lai thành công.
 - [ ] Kiểm thử `AC-006`: Nhập số tiền vượt số dư ví $\rightarrow$ MIRA chặn và thông báo số dư không đủ.
+- [ ] Kiểm thử **Free-Form Input với Gemini API thật**: gõ câu lệnh tự do (số tiền/tên người nhận/danh mục không nằm trong 4 kịch bản mẫu) $\rightarrow$ MIRA vẫn bóc tách đúng thực thể JSON Schema.

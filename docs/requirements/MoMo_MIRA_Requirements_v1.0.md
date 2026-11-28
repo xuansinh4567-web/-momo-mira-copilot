@@ -91,7 +91,7 @@ flowchart LR
 
 ### 2.1. Trong phạm vi G1 (Bản sản phẩm thi MoMo Hackathon)
 * **[CONF — CR-001]** Web App Full-Stack chạy trực tuyến trên Vercel với bố cục **Dual-View Split-Screen**:
-  * **Thanh điều khiển chấm thi (Judge's Zero-Friction Bar):** Chuyển đổi 1-Click giữa 3 Persona (*Bạn Minh, Cô Lan, Anh Hoàng*), 2 công tắc giả lập tín hiệu thiết bị (`📞 Đang trong cuộc gọi thoại`, `🌙 Giả lập 02:15 sáng`), 3 nút chạy kịch bản mẫu 1-Click và 1 nút `🔄 Reset Demo`.
+  * **Thanh điều khiển chấm thi (Judge's Zero-Friction Bar):** Chuyển đổi 1-Click giữa 3 Persona (*Bạn Minh, Cô Lan, Anh Hoàng*), 2 công tắc giả lập tín hiệu thiết bị (`📞 Đang trong cuộc gọi thoại`, `🌙 Giả lập 02:15 sáng`), 4 nút chạy kịch bản mẫu 1-Click và 1 nút `🔄 Reset Demo`.
   * **Phân hệ 1 (Khung App MoMo & Trợ lý MIRA):** Hiển thị số dư ví, Thẻ Hồ sơ Hành vi 30 ngày, Khung chat MIRA (hỗ trợ tạo lệnh chuyển tiền tự nhiên, kiểm tra ngân sách danh mục, quét tin nhắn/URL phishing), Màn hình Chuyển tiền, Hộp thoại Cảnh tỉnh 30 giây và Thông báo kết quả bảo vệ Realtime.
   * **Phân hệ 2 (MIRA Guard Workspace):** Hàng đợi cảnh báo thời gian thực (Live Triage Queue), Bản tóm tắt điều tra AI 3 dòng (10-Second Brief), Thẻ cảnh báo mạng lưới Mule Account và 3 nút hành động 1 chạm (`[Duyệt cho qua]`, `[Chặn & Hoàn tiền]`, `[Chặn, Hoàn tiền & Blacklist]`).
   * **Lõi Hybrid AI Engine:** Tầng 1 chấm điểm 3 Trụ cột bằng TypeScript thuần (`< 15ms`) + Tầng 2 suy luận bằng Google Gemini API (`Structured Outputs`) + Tầng 3 Smart Fallback đảm bảo không bao giờ lỗi demo.
@@ -110,7 +110,7 @@ flowchart LR
 | **Ban Giám Khảo (Judges)** | Truy cập link trực tuyến, trải nghiệm 3 Persona & 4 kịch bản mẫu, đánh giá tính sáng tạo AI và độ hoàn thiện sản phẩm | Hội đồng Giám khảo MoMo Hackathon |
 | **Thành viên 1 — AI, Risk Engine & Data Lead** | Phụ trách Database/Seed Data 30 ngày, Thuật toán chấm điểm 3 Trụ cột, Bộ quét Phishing URL, Gemini API Routes & Smart Fallback | Thành viên 1 (Nhánh `feat/backend-ai-risk`) |
 | **Thành viên 2 — Frontend Lead (App MoMo & MIRA)** | Phụ trách Khung điện thoại App MoMo, Thẻ Hồ sơ Hành vi, Giao diện Chat MIRA, Phiếu chuyển tiền 1 chạm, Hộp thoại Cảnh tỉnh 30s & Nhận phản hồi Realtime | Thành viên 2 (Nhánh `feat/momo-user-app`) |
-| **Thành viên 3 — Frontend (Guard Workspace) & Pitching** | Phụ trách Bàn làm việc MIRA Guard Workspace, Thanh Judge's Zero-Friction Bar, Slide 10 trang PDF, HDSD 1 trang A4 PDF & Video 3 phút | Thành viên 3 (Nhánh `feat/guard-workspace`) |
+| **Thành viên 3 — Frontend (Guard Workspace, Layout Chính & Pitching)** | Phụ trách trang chính `src/app/page.tsx` (Split-Screen `>= 1280px` & Tab responsive `NFR-07`), Bàn làm việc MIRA Guard Workspace, Thanh Judge's Zero-Friction Bar, Slide 10 trang PDF, HDSD 1 trang A4 PDF & Video 3 phút | Thành viên 3 (Nhánh `feat/guard-workspace`) |
 
 ---
 
@@ -258,7 +258,7 @@ flowchart TD
 | Tích hợp | Mục đích | Xử lý khi lỗi / Fallback |
 |---|---|---|
 | **Google Gemini API (`gemini-2.5-flash`)** | Bóc tách lệnh chuyển tiền tự nhiên, phân tích tin nhắn/link phishing, sinh câu hỏi Cảnh tỉnh 30 giây và bản Tóm tắt điều tra 3 dòng | Nếu phản hồi quá `3.5 giây` hoặc lỗi mạng/quota, tự động chuyển sang `Smart Rule-Based Fallback` đã lập trình sẵn bộ mẫu JSON chuẩn cho cả 6 kịch bản lừa đảo và lệnh thanh toán |
-| **Supabase (PostgreSQL & Realtime)** | Lưu trữ dữ liệu 3 Persona, giao dịch, ca cảnh báo và phát sự kiện đồng bộ giữa Ví MoMo và Guard Workspace | Kết hợp `Dual-Store Sync` (Supabase + Browser BroadcastChannel / Server Store) để ngay cả khi chạy local chưa cấu hình Supabase hoặc mất kết nối WebSocket, 2 nửa màn hình Split-Screen vẫn đồng bộ 100% |
+| **Supabase (PostgreSQL & Realtime)** | **Bắt buộc cho bản deploy Online trên Vercel** (vì Vercel Serverless chạy trên các container stateless độc lập nên không dùng chung RAM): Lưu trữ dữ liệu 3 Persona, giao dịch, ca cảnh báo và bật Realtime publication cho `risk_cases` / `transactions` | Kết hợp **Client-Side Mock / `localStorage` + `BroadcastChannel` Adapter** chỉ dùng khi dev UI độc lập hoặc khi BGK chạy thử offline trên 1 máy chưa cấu hình Supabase |
 
 ### 7.2. Máy Trạng thái Giao dịch Ví MoMo (`Transaction Lifecycle`)
 
@@ -298,7 +298,7 @@ stateDiagram-v2
 
 | Mã UI | Màn hình / Thành phần | Hành vi Bắt buộc |
 |---|---|---|
-| **UI01** | **Thanh Điều khiển Chấm thi (`Judge's Zero-Friction Bar`)** | Đặt cố định phía trên cùng màn hình: Gồm 3 nút chuyển đổi Persona (*Bạn Minh, Cô Lan, Anh Hoàng*), 2 công tắc giả lập ngữ cảnh thiết bị (`📞 Đang trong cuộc gọi thoại`, `🌙 Giả lập 02:15 sáng`), 3 nút kịch bản test 1-Click và nút `🔄 Reset Demo` |
+| **UI01** | **Thanh Điều khiển Chấm thi (`Judge's Zero-Friction Bar`)** | Đặt cố định phía trên cùng màn hình: Gồm 3 nút chuyển đổi Persona (*Bạn Minh, Cô Lan, Anh Hoàng*), 2 công tắc giả lập ngữ cảnh thiết bị (`📞 Đang trong cuộc gọi thoại`, `🌙 Giả lập 02:15 sáng`), 4 nút kịch bản test 1-Click và nút `🔄 Reset Demo` |
 | **UI02** | **Khung Điện thoại App MoMo & Trợ lý MIRA (Nửa trái Split-Screen)** | Thiết kế chuẩn tông màu Hồng MoMo (`#A50064` / `#D82D8B`), gồm: Header Số dư ví, **Thẻ Hồ sơ Hành vi 30 ngày (Behavioral Profile Card)**, Tab chuyển đổi giữa **Chat Trợ lý MIRA** (hỗ trợ cả lệnh chuyển tiền lẫn quét tin nhắn/link phishing) và **Màn hình Chuyển tiền Nhanh** |
 | **UI03** | **Hộp thoại Cảnh tỉnh 30 giây (`30s Wake-Up Prompt Modal`)** | Hiển thị đè lên khung điện thoại MoMo khi `risk_score >= 65`: Có đồng hồ đếm ngược 30 giây, thanh điểm 3 Trụ cột trực quan, lời giải thích thân thiện của MIRA, 2–3 câu hỏi chẩn đoán có nút chọn `[Có]` / `[Không]` và nút nổi bật `[🛡️ Dừng lại & Hủy giao dịch ngay]` |
 | **UI04** | **Bàn làm việc MIRA Guard Workspace (Nửa phải Split-Screen)** | Giao diện Dark Slate chuyên nghiệp dành cho đội Fraud Ops & SecOps: Cột danh sách **Live Triage Queue** (có badge đếm ca đang chờ), Khung chi tiết ca gồm **Tóm tắt Điều tra AI 3 dòng**, **Biểu đồ Phá vỡ 3 Trụ cột**, **Thẻ Cảnh báo Mạng lưới Mule Account** và 3 nút hành động 1 chạm |
@@ -382,7 +382,7 @@ Trên góc trên của **MIRA Guard Workspace**, hệ thống hiển thị 4 ch�
 | Rủi ro | Khả năng / Tác động | Giải pháp Phòng vệ trong Thiết kế |
 |---|---|---|
 | Gemini API bị giới hạn tần suất (Rate Limit 429) hoặc phản hồi chậm khi nhiều giám khảo chấm cùng lúc | Trung bình / Cao | Đã thiết kế tầng **Smart Rule-Based Fallback (`RULE-11`)** tự động trả về JSON đúng chuẩn trong `< 50ms` nếu Gemini quá `3.5 giây` hoặc báo lỗi |
-| Ban giám khảo tải file `.zip` về chạy máy local nhưng không tạo project Supabase | Trung bình / Cao | Đã thiết kế cơ chế **Dual-Store Sync**: nếu biến môi trường Supabase để trống, hệ thống tự dùng kho dữ liệu Seed trong bộ nhớ + `BroadcastChannel` để cả 2 phân hệ vẫn đồng bộ thời gian thực 100% |
+| Ban giám khảo tải file `.zip` về chạy máy local nhưng không tạo project Supabase | Trung bình / Cao | Trên Vercel Online bắt buộc chạy Supabase PostgreSQL + Realtime thật; còn ở máy local không có biến môi trường Supabase, ứng dụng tự dùng **Client-Side Store (`localStorage` + `BroadcastChannel`)** để 2 phân hệ vẫn chạy mượt trên trình duyệt |
 | Ba thành viên cùng sửa chung file dẫn đến xung đột Git (Merge Conflict) sát giờ nộp bài | Trung bình / Trung bình | Khóa cứng hợp đồng dữ liệu `src/types/mira.ts` ở Đợt 0; mỗi thành viên làm việc trên thư mục component/api và nhánh Git riêng biệt |
 
 ### 14.2. Danh mục 4 Thành phần Bàn giao Nộp bài MoMo Hackathon `[SRC]`
