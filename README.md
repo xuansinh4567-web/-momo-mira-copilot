@@ -52,3 +52,14 @@ Bộ tài liệu nghiệp vụ của dự án được chuẩn hóa và tự ki�
 * **UI & Styling:** **Tailwind CSS + Shadcn UI + Lucide Icons** — Tái hiện giao diện Siêu ứng dụng MoMo (`#A50064`) bên trái và Dark Mode Security Center bên phải.
 * **Database & Realtime Bus:** **Supabase (PostgreSQL + Supabase Realtime)** kết hợp **Dual-Store Sync** (hoạt động mượt ngay cả khi chấm offline).
 * **AI Core:** **Google Gemini API (`gemini-2.5-flash`)** với **Structured Outputs (JSON Schema)** ở tầng Server kèm **Smart Rule-Based Fallback (`< 50ms`)**.
+
+---
+
+## 🤖 4. Cấu hình BA & DEV Agents (Two-Stage Agentic SDLC)
+
+Dự án đã được trang bị khung điều phối **BA Blueprint Agent** và **Development Agent** tinh chỉnh riêng cho Monorepo 3 thành viên:
+* **[`AGENTS.md`](AGENTS.md)** — Quy tắc tổng thể, Tech Stack đã khóa (`CR-001`), ranh giới 3 nhánh Git và 4 cổng nộp bài MoMo Hackathon.
+* **[`.github/agents/`](.github/agents/)** & **[`.github/prompts/`](.github/prompts/)** — Custom Agents (`ba-blueprint-agent`, `development-agent`) và Prompts (bao gồm [`stitch-ui-design.prompt.md`](.github/prompts/stitch-ui-design.prompt.md) cho App MoMo `#A50064` & Guard Workspace Dark Slate).
+* **[`BA-Blueprint-Agent/`](BA-Blueprint-Agent/agent.yaml)** — Bộ 9 skill BA, Template Blueprint và 5 Quality Gates kế thừa trực tiếp Baseline G1 trong `docs/`.
+* **[`Development-Agent/`](Development-Agent/agent.yaml)** — Runbook triển khai Next.js + Supabase/Dual-Store + Gemini, kiểm thử **Vitest (White-box)** $\rightarrow$ **Playwright (Black-box)**, và mẫu báo cáo [`delivery-report.md`](Development-Agent/templates/delivery-report.md).
+* **[`.env.example`](.env.example)** — Mẫu biến môi trường cho Gemini API và Supabase (copy thành `.env.local` khi chạy thực tế, tuyệt đối không commit secret).
