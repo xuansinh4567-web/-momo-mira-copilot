@@ -1,0 +1,116 @@
+{
+  "project": "MoMo MIRA — Intelligent Risk & Agentic Co-Pilot",
+  "document_id": "MIRA-REQ-G1",
+  "version": "1.0",
+  "updated_at": "2026-11-28",
+  "skill_reference": {
+    "name": "srs-agent",
+    "repository": "https://github.com/phong-baruby/ba-skills",
+    "commit": "f26e0874f5bcf6e31d26044134cc4a562cb4fadf"
+  },
+  "change_requests": [
+    {
+      "id": "CR-001",
+      "date": "2026-11-28",
+      "status": "CONF",
+      "decisions": [
+        "DEC-01: Đặt trên nền giao diện App MoMo, thay thế trợ lý Moni bằng MoMo MIRA kết nối MIRA Guard Workspace",
+        "DEC-02: Kiến trúc Next.js Full-Stack (App Router + TypeScript + Tailwind + Supabase + Gemini API) triển khai 1 khối trên Vercel",
+        "DEC-03: Phân chia backlog và nhánh Git cho đội hình 3 thành viên",
+        "DEC-04: Áp dụng Bộ Quy tắc Gốc 3 Trụ cột (Sender + Context + Receiver) và cờ trạng thái cuộc gọi hợp pháp is_in_call để bảo vệ giao dịch thật (mua đồ Second-hand) và bắt mọi kịch bản lừa đảo"
+      ]
+    }
+  ],
+  "use_cases": [
+    {
+      "id": "UC-001",
+      "title": "Chuyển đổi Hồ sơ Thói quen Mẫu & Khôi phục Dữ liệu Demo",
+      "primary_actor": "Ban Giám Khảo",
+      "spec_path": "docs/specs/UC-001-switch-persona-and-reset.md",
+      "sequence_diagram": "docs/specs/UC-001-switch-persona-and-reset.mermaid",
+      "state_diagram": null,
+      "tasks_path": "docs/specs/UC-001-switch-persona-and-reset-tasks.md",
+      "functional_requirements": ["FR-01", "FR-02", "FR-03"],
+      "business_rules": ["RULE-03", "RULE-14"],
+      "acceptance_criteria": ["AC-001", "AC-002", "AC-003"],
+      "product_acceptance_criteria": ["AC-P01"],
+      "open_questions": [],
+      "owners": ["Member-1", "Member-3"]
+    },
+    {
+      "id": "UC-002",
+      "title": "Chuyển tiền & Kiểm tra Ngân sách bằng Ngôn ngữ Tự nhiên qua Trợ lý MIRA",
+      "primary_actor": "Người dùng Ví MoMo",
+      "spec_path": "docs/specs/UC-002-agentic-payment-and-budget.md",
+      "sequence_diagram": "docs/specs/UC-002-agentic-payment-and-budget.mermaid",
+      "state_diagram": null,
+      "tasks_path": "docs/specs/UC-002-agentic-payment-and-budget-tasks.md",
+      "functional_requirements": ["FR-04", "FR-05", "FR-06"],
+      "business_rules": ["RULE-01", "RULE-02", "RULE-04", "RULE-11"],
+      "acceptance_criteria": ["AC-004", "AC-005", "AC-006"],
+      "product_acceptance_criteria": ["AC-P02"],
+      "open_questions": [],
+      "owners": ["Member-1", "Member-2"]
+    },
+    {
+      "id": "UC-003",
+      "title": "Chấm điểm 3 Trụ cột & Can thiệp bằng Hộp thoại Cảnh tỉnh 30 giây",
+      "primary_actor": "Người dùng Ví MoMo",
+      "spec_path": "docs/specs/UC-003-behavioral-shield-and-wakeup.md",
+      "sequence_diagram": "docs/specs/UC-003-behavioral-shield-and-wakeup.mermaid",
+      "state_diagram": "docs/specs/UC-003-behavioral-shield-and-wakeup-state.mermaid",
+      "tasks_path": "docs/specs/UC-003-behavioral-shield-and-wakeup-tasks.md",
+      "functional_requirements": ["FR-07", "FR-08", "FR-09", "FR-10"],
+      "business_rules": ["RULE-01", "RULE-03", "RULE-04", "RULE-05", "RULE-06", "RULE-07", "RULE-08", "RULE-09", "RULE-11"],
+      "acceptance_criteria": ["AC-007", "AC-008", "AC-009", "AC-010"],
+      "product_acceptance_criteria": ["AC-P03", "AC-P04", "AC-P05"],
+      "open_questions": [],
+      "owners": ["Member-1", "Member-2"]
+    },
+    {
+      "id": "UC-004",
+      "title": "Quét Tin nhắn, Đường link Phishing & Tra cứu Tài khoản Trung gian",
+      "primary_actor": "Người dùng Ví MoMo",
+      "spec_path": "docs/specs/UC-004-scan-phishing-and-mule.md",
+      "sequence_diagram": "docs/specs/UC-004-scan-phishing-and-mule.mermaid",
+      "state_diagram": null,
+      "tasks_path": "docs/specs/UC-004-scan-phishing-and-mule-tasks.md",
+      "functional_requirements": ["FR-11"],
+      "business_rules": ["RULE-10", "RULE-11"],
+      "acceptance_criteria": ["AC-011", "AC-012"],
+      "product_acceptance_criteria": ["AC-P08"],
+      "open_questions": [],
+      "owners": ["Member-1", "Member-2"]
+    },
+    {
+      "id": "UC-005",
+      "title": "Điều phối Cảnh báo Thời gian thực & Xem Tóm tắt Điều tra AI 3 dòng",
+      "primary_actor": "Chuyên viên Fraud Ops",
+      "spec_path": "docs/specs/UC-005-live-triage-and-ai-brief.md",
+      "sequence_diagram": "docs/specs/UC-005-live-triage-and-ai-brief.mermaid",
+      "state_diagram": null,
+      "tasks_path": "docs/specs/UC-005-live-triage-and-ai-brief-tasks.md",
+      "functional_requirements": ["FR-12", "FR-13", "FR-14"],
+      "business_rules": ["RULE-15"],
+      "acceptance_criteria": ["AC-013", "AC-014"],
+      "product_acceptance_criteria": ["AC-P06"],
+      "open_questions": [],
+      "owners": ["Member-1", "Member-3"]
+    },
+    {
+      "id": "UC-006",
+      "title": "Quyết định Xử lý 1 Chạm & Đồng bộ Hoàn tiền Ngược về Ví MoMo",
+      "primary_actor": "Chuyên viên Fraud Ops",
+      "spec_path": "docs/specs/UC-006-ops-decision-and-reverse-sync.md",
+      "sequence_diagram": "docs/specs/UC-006-ops-decision-and-reverse-sync.mermaid",
+      "state_diagram": "docs/specs/UC-006-ops-decision-and-reverse-sync-state.mermaid",
+      "tasks_path": "docs/specs/UC-006-ops-decision-and-reverse-sync-tasks.md",
+      "functional_requirements": ["FR-15"],
+      "business_rules": ["RULE-08", "RULE-09", "RULE-12"],
+      "acceptance_criteria": ["AC-015", "AC-016"],
+      "product_acceptance_criteria": ["AC-P07"],
+      "open_questions": [],
+      "owners": ["Member-1", "Member-2", "Member-3"]
+    }
+  ]
+}
