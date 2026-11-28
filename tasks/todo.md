@@ -2,19 +2,22 @@
 
 ## Giai đoạn 1: Khởi tạo Nền tảng & Hợp đồng Dữ liệu (Chung)
 
-### Task 1: Khởi tạo Next.js Full-Stack & Hợp đồng TypeScript (`src/types/mira.ts`)
-- **Phụ trách:** Thành viên 1 (hoặc khởi tạo tự động bằng AI Agent)
-- **Mô tả:** Khởi tạo dự án Next.js (App Router, TypeScript, Tailwind CSS) và định nghĩa đầy đủ các kiểu dữ liệu (`Persona`, `Transaction`, `Budget`, `ThreePillarScore`, `MiraCopilotResponse`, `RiskCase`) làm hợp đồng chung cho cả 3 thành viên.
+### Task 1: Khởi tạo Next.js Full-Stack, Hợp đồng TypeScript (`src/types/mira.ts`), Khung `page.tsx` & Mock Adapter
+- **Phụ trách:** Thành viên 1 (khởi tạo chung Đợt 0, sau đó bàn giao `src/app/page.tsx` cho Thành viên 3)
+- **Mô tả:** Khởi tạo dự án Next.js (App Router, TypeScript, Tailwind CSS), định nghĩa đầy đủ kiểu dữ liệu (`Persona`, `Transaction`, `Budget`, `ThreePillarScore`, `MiraCopilotResponse`, `RiskCase`), dựng khung Split-Screen tại `src/app/page.tsx` và tạo **Mock Client Adapter** để TV2 & TV3 code UI song song ngay lập tức.
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
   - [ ] File `src/types/mira.ts` chứa đầy đủ interface cho cả Phân hệ 1 (App MoMo) và Phân hệ 2 (MIRA Guard Workspace).
+  - [ ] Có `src/lib/mock/mira-mock-adapter.ts` kèm cờ chuyển đổi sang API thật (`NEXT_PUBLIC_USE_MOCK=false` khi ghép nối).
+  - [ ] Khung `src/app/page.tsx` hiển thị bố cục Split-Screen (`>= 1280px`) & chuyển Tab trên màn hình nhỏ (`NFR-07`).
   - [ ] Chạy `npm run build` không báo lỗi TypeScript.
 
-### Task 2: Khởi tạo Dữ liệu Mẫu 30 ngày cho 3 Persona & Kho Mule Account (`persona-and-db`)
+### Task 2: Khởi tạo Dữ liệu Mẫu 30 ngày, Kho Mule Account & Supabase SQL Migration (`persona-and-db`)
 - **Phụ trách:** Thành viên 1
-- **Mô tả:** Tạo bộ dữ liệu Seed 30 ngày cho *Bạn Minh (SV)*, *Cô Lan (52t)*, *Anh Hoàng (32t)*, dữ liệu hạn mức ngân sách và danh sách tài khoản nhận đáng ngờ (`9988776655 - NGUYEN VAN HUNG`), hỗ trợ đồng bộ qua Supabase Realtime và In-Memory/BroadcastChannel fallback.
+- **Mô tả:** Tạo bộ dữ liệu Seed 30 ngày cho *Bạn Minh (SV)*, *Cô Lan (52t)*, *Anh Hoàng (32t)*, danh sách tài khoản đáng ngờ (`9988776655 - NGUYEN VAN HUNG`) và viết file **Supabase SQL Migration** (tạo 6 bảng, bật Realtime publication) để bản deploy Vercel chạy đồng bộ thật (không dựa vào Server In-Memory).
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
   - [ ] Có đủ 3 Persona với các chỉ số baseline (`avg_tx_amount`, `max_historical_tx`, `active_hours_range`, `trusted_contacts`).
-  - [ ] Có hàm `resetDemoData()` để khôi phục toàn bộ số dư và lịch sử về trạng thái ban đầu chỉ với 1 cú click.
+  - [ ] Có file `supabase/migrations/001_init_mira.sql` tạo bảng + bật Realtime cho `risk_cases`, `transactions` & `personas`.
+  - [ ] Có endpoint `POST /api/demo/reset` chạy thật với Supabase để khôi phục toàn bộ số dư và lịch sử về trạng thái ban đầu chỉ với 1 cú click.
 
 ---
 
@@ -33,6 +36,7 @@
 - **Mô tả:** Xây dựng `/api/mira/chat`, `/api/risk/evaluate`, và `/api/ops/decision` gọi Google Gemini API ở tầng Server (ẩn `GEMINI_API_KEY`) để bóc tách lệnh chuyển tiền, sinh câu hỏi cảnh tỉnh 30 giây và viết bản tóm tắt 3 dòng cho nhân viên Fintech.
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
   - [ ] API luôn trả về đúng định dạng JSON Schema trong dưới `2.5 giây`.
+  - [ ] Đã kiểm thử **Free-Form Input với Gemini API thật** (câu lệnh tự do không nằm trong 4 kịch bản mẫu, tên người nhận/số tiền bất kỳ, tin nhắn/URL phishing biến thể mới) để chứng minh AI suy luận thực thụ.
   - [ ] Vẫn hoạt động mượt mà (nhờ Smart Fallback) ngay cả khi mất kết nối mạng hoặc hết hạn mức API key.
 
 ### Task 5: Xây dựng Khung Điện thoại App MoMo & Giao diện Chat Trợ lý MIRA (`momo-user-app-ui` - Phần 1)
@@ -66,11 +70,12 @@
 
 ## Giai đoạn 3: Triển khai & Hoàn thiện Bộ Hồ sơ Dự thi
 
-### Task 9: Kiểm thử Tổng thể, Deploy Vercel & Đóng gói `.zip` Mã nguồn
+### Task 9: Kiểm thử Tổng thể (gồm Free-Form Live AI), Deploy Vercel & Đóng gói `.zip` Mã nguồn
 - **Phụ trách:** Thành viên 1 & Thành viên 2
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
-  - [ ] Link Vercel mở trực tiếp trên trình duyệt ẩn danh không lỗi, tốc độ tải `< 2 giây`.
-  - [ ] File `.zip` nộp bài có đầy đủ `README.md`, `.env.example`, hoàn toàn không chứa `.env` thật.
+  - [ ] Chạy test Free-Form Input trên link Vercel thật với `GEMINI_API_KEY` + Supabase Realtime (tắt `USE_MOCK=false`), tốc độ tải `< 2 giây` trên trình duyệt ẩn danh.
+  - [ ] File `.zip` nộp bài hoàn toàn không chứa `.env` thật hay các báo cáo review nội bộ (`Team_Review_Report.md`), giữ `.env.example`.
+  - [ ] File `README.md` trong `.zip` khai báo đủ **4 mục bắt buộc của BTC**: (1) Cách chạy, (2) Công nghệ sử dụng, (3) Danh sách Tài sản có sẵn & Thư viện mã nguồn mở, (4) Công cụ AI đã dùng (Google Gemini API, Antigravity IDE...).
 
 ### Task 10: Xuất bản Slide 10 trang PDF, HDSD 1 trang A4 PDF & Video Demo 3 phút
 - **Phụ trách:** Thành viên 3

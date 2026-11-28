@@ -7,11 +7,11 @@
 
 ## 1. Cổng Quyết định & Quy tắc Phối hợp 3 Thành viên
 
-1. **Hợp đồng dữ liệu dùng chung (`src/types/mira.ts`):** Được chốt ngay ở **Đợt 0** để cả 3 thành viên cùng import mà không phải chờ nhau.
+1. **Hợp đồng dữ liệu dùng chung (`src/types/mira.ts`) + Mock Client Adapter:** Được chốt ngay ở **Đợt 0** để Thành viên 2 và 3 dựng UI song song không bị nghẽn cổ chai bởi Thành viên 1 (chuyển sang API thật `USE_MOCK=false` từ 30/11).
 2. **Phân tách thư mục & Nhánh Git chống xung đột (Zero Merge Conflict):**
-   * **Thành viên 1 (`feat/backend-ai-risk`):** Phụ trách `src/types/`, `src/lib/db/`, `src/lib/risk-engine/`, `src/lib/gemini/` và `src/app/api/*`.
+   * **Thành viên 1 (`feat/backend-ai-risk`):** Phụ trách `src/types/`, `supabase/migrations/*`, `src/lib/db/`, `src/lib/risk-engine/`, `src/lib/gemini/` và `src/app/api/*`.
    * **Thành viên 2 (`feat/momo-user-app`):** Phụ trách `src/components/momo-app/*` (Khung điện thoại App MoMo `#A50064`, Thẻ Hồ sơ Hành vi, Khung chat MIRA, Phiếu chuyển tiền 1 chạm, Hộp thoại Cảnh tỉnh 30 giây & Màn hình nhận hoàn tiền Realtime).
-   * **Thành viên 3 (`feat/guard-workspace`):** Phụ trách `src/components/guard-workspace/*`, `src/components/judge-bar/*` và bộ hồ sơ thuyết trình (Slide 10 trang PDF, HDSD 1 trang A4 PDF, Video Demo 3 phút).
+   * **Thành viên 3 (`feat/guard-workspace`):** Phụ trách trang ghép chính `src/app/page.tsx` (Split-Screen `>= 1280px` + chuyển Tab responsive `NFR-07`), `src/components/guard-workspace/*`, `src/components/judge-bar/*` và bộ hồ sơ thuyết trình (Slide 10 trang PDF, HDSD 1 trang A4 PDF, Video Demo 3 phút).
 
 ---
 

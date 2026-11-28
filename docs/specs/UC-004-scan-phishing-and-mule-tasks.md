@@ -33,3 +33,4 @@
 
 - [ ] Kiểm thử `AC-011`: Dán tin nhắn giả mạo sinh trắc học chứa `https://momo-xacthuc-nhanh.com` và STK `9988776655` $\rightarrow$ Bắt đúng cả lỗi Typosquatting lẫn STK Mule Account, URL không bấm được.
 - [ ] Kiểm thử `AC-012`: Bấm nút báo cáo trên thẻ $\rightarrow$ Ca báo cáo Phishing xuất hiện ngay bên `MIRA Guard Workspace`.
+- [ ] Kiểm thử **Free-Form Phishing Input với Gemini API thật**: dán tin nhắn biến thể mới (VD: giả mạo nhận quà/hoàn tiền kèm link lạ không thuộc kịch bản mẫu) $\rightarrow$ MIRA vẫn phân tích đúng dấu hiệu lừa đảo.

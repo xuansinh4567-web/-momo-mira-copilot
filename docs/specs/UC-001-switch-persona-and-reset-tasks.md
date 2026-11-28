@@ -9,15 +9,15 @@
 ## Task 1 — Dữ liệu Seed 30 ngày & Validation (`Thành viên 1`)
 **Spec ref:** UC-001 §2, §8; Requirement chính §6.
 
-- [ ] Định nghĩa kiểu dữ liệu `Persona`, `Budget`, `DeviceContext` trong `src/types/mira.ts`.
-- [ ] Khởi tạo dữ liệu Seed 30 ngày cho 3 hồ sơ `minh_sv` (Bạn Minh - 20t), `lan_tieuthuong` (Cô Lan - 52t), `hoang_vp` (Anh Hoàng - 32t) trong `src/lib/db/seed-data.ts`.
+- [ ] Định nghĩa kiểu dữ liệu `Persona`, `Budget`, `DeviceContext` trong `src/types/mira.ts` và tạo **Mock Client Adapter (`src/lib/mock/mira-mock-adapter.ts`)** để TV2 & TV3 làm UI song song trước khi ghép API thật.
+- [ ] Khởi tạo dữ liệu Seed 30 ngày cho 3 hồ sơ `minh_sv` (Bạn Minh - 20t), `lan_tieuthuong` (Cô Lan - 52t), `hoang_vp` (Anh Hoàng - 32t) trong `src/lib/db/seed-data.ts` và viết file **Supabase SQL Migration (`supabase/migrations/001_init_mira.sql`)** bật Realtime cho `risk_cases` & `transactions`.
 - [ ] Kiểm tra validation `persona_id` hợp lệ; nếu sai mã tự động trả về hồ sơ mặc định `minh_sv` (`EX-01`).
 
-## Task 2 — API Khôi phục Dữ liệu Demo & Dual-Store Sync (`Thành viên 1`)
+## Task 2 — API Khôi phục Dữ liệu Demo & Đồng bộ Supabase Realtime (`Thành viên 1`)
 **Spec ref:** UC-001 §4 Bước 5, §6 `EX-03`, §7 `RULE-14`.
 
-- [ ] Hiện thực endpoint `POST /api/demo/reset` khôi phục đồng thời số dư ví, hạn mức ngân sách đã tiêu và danh sách ca cảnh báo trên cả 2 phân hệ (`RULE-14`).
-- [ ] Đảm bảo cơ chế Dual-Store (`EX-03`): nếu chạy local không có kết nối Supabase, thực thi Reset trực tiếp trên bộ nhớ Server/Client và phát sự kiện đồng bộ qua `BroadcastChannel`.
+- [ ] Hiện thực endpoint `POST /api/demo/reset` khôi phục đồng thời số dư ví, hạn mức ngân sách đã tiêu và danh sách ca cảnh báo trên Supabase PostgreSQL (`RULE-14`).
+- [ ] Đảm bảo cơ chế Client-Side Local Fallback (`EX-03`): nếu chạy local trên 1 máy chưa cấu hình biến môi trường Supabase, thực thi Reset trực tiếp trên `localStorage` + `BroadcastChannel` (lưu ý: bản Vercel bắt buộc chạy qua Supabase vì Serverless không dùng chung RAM).
 
 ## Task 3 — Giao diện Thanh Điều khiển Chấm thi `UI01` (`Thành viên 3`)
 **Spec ref:** UC-001 §4 Bước 1–5; Requirement chính §8 `UI01`.

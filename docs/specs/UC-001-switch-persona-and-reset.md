@@ -14,9 +14,9 @@
 |---|---|
 | **Goal** | Cho phép Ban giám khảo chuyển đổi 1-Click giữa 3 hồ sơ người dùng có sẵn 30 ngày lịch sử giao dịch, bật/tắt cờ giả lập ngữ cảnh thiết bị, chạy kịch bản test mẫu hoặc khôi phục dữ liệu Demo về ban đầu trong dưới 1 giây. |
 | **Primary Actor** | Ban Giám Khảo / Người kiểm thử (thao tác trên thanh `Judge's Zero-Friction Bar`) |
-| **Secondary Actors** | Máy chủ Next.js API (`/api/demo/*`), Kho dữ liệu Dual-Store (Supabase PostgreSQL / In-Memory Store) |
+| **Secondary Actors** | Máy chủ Next.js API (`/api/demo/*`), Supabase PostgreSQL + Realtime (bắt buộc cho Vercel) & Client-Side Mock/Local Adapter (dự phòng khi dev UI / chạy local không cấu hình Supabase) |
 | **Trigger** | Người dùng mở trang web sản phẩm hoặc bấm chọn một Persona / Công tắc thiết bị / Nút Kịch bản mẫu / Nút Reset Demo trên thanh `UI01`. |
-| **Scope IN** | Nạp dữ liệu 3 Persona (`minh_sv`, `lan_tieuthuong`, `hoang_vp`), hiển thị Thẻ Hồ sơ Hành vi 30 ngày, bật/tắt cờ `is_in_call` & `is_off_hours`, kích hoạt 3 kịch bản test mẫu và Reset dữ liệu Demo. |
+| **Scope IN** | Nạp dữ liệu 3 Persona (`minh_sv`, `lan_tieuthuong`, `hoang_vp`), hiển thị Thẻ Hồ sơ Hành vi 30 ngày, bật/tắt cờ `is_in_call` & `is_off_hours`, kích hoạt 4 kịch bản test mẫu và Reset dữ liệu Demo. |
 | **Scope OUT** | Không bao gồm chức năng đăng ký tài khoản mới, đăng nhập mật khẩu/OTP hoặc chỉnh sửa thủ công lịch sử 30 ngày của Persona. |
 
 ---
@@ -42,7 +42,7 @@
 | **1** | Ban Giám Khảo | Truy cập URL sản phẩm trực tuyến | Kiểm tra `PRE-1`, nạp hồ sơ mặc định (`minh_sv` hoặc `lan_tieuthuong`), hiển thị đồng thời khung App MoMo bên trái và MIRA Guard Workspace bên phải trong `< 2 giây`. |
 | **2** | Ban Giám Khảo | Bấm chọn một Persona trên thanh Judge Bar (VD: `[👵 Cô Lan (52t)]`) | Kiểm tra mã Persona hợp lệ; nạp dữ liệu ví (`18.500.000đ`), baseline 30 ngày (TB `330.000đ`, trần `2.000.000đ`, khung giờ `06:30–18:00`) và cập nhật tức thì lên khung App MoMo. |
 | **3** | Ban Giám Khảo | Bật công tắc ngữ cảnh thiết bị (VD: `[📞 Đang trong cuộc gọi thoại]`) | Cập nhật cờ telemetry `is_in_call = true` trong state phiên hiện tại và hiển thị thanh trạng thái cuộc gọi màu đỏ trên đỉnh màn hình điện thoại MoMo. |
-| **4** | Ban Giám Khảo | Bấm một trong 3 nút Kịch bản Test 1-Click | Tự động chuyển sang đúng Persona của kịch bản, thiết lập đúng cờ `is_in_call`/`is_off_hours` và điền/kích hoạt luồng nghiệp vụ tương ứng (`UC-002`, `UC-003` hoặc `UC-004`). |
+| **4** | Ban Giám Khảo | Bấm một trong 4 nút Kịch bản Test 1-Click | Tự động chuyển sang đúng Persona của kịch bản, thiết lập đúng cờ `is_in_call`/`is_off_hours` và điền/kích hoạt luồng nghiệp vụ tương ứng (`UC-002`, `UC-003` hoặc `UC-004`). |
 | **5** | Ban Giám Khảo | Bấm nút `[🔄 Reset dữ liệu Demo]` sau khi thử nghiệm xong | Gọi `/api/demo/reset`, khôi phục dữ liệu cả 3 Persona, xóa các ca cảnh báo phát sinh trong phiên test, đồng bộ cả 2 phân hệ và hiển thị thông báo *"Đã khôi phục dữ liệu chuẩn"*. |
 
 ---
