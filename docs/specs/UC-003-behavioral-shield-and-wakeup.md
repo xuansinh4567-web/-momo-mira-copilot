@@ -132,7 +132,7 @@ sequenceDiagram
         alt AF-01 / AF-02: Điểm < 65 (Giao dịch thường hoặc Mua đồ Second-hand hợp lệ)
             API->>DB: Lưu Transaction COMPLETED & Trừ số dư
             API-->>App: Chuyển tiền thành công ngay (1s), không bật hộp thoại 30s
-        else Điểm >= 65 (Phát sáng từ 2 trụ cột trở lên)
+        else Điểm >= 65 (Hội tụ đủ trọng số rủi ro hoặc chạm sàn Bảo vệ)
             API->>AI: 3. Sinh câu hỏi Cảnh tỉnh 30s & Tóm tắt 3 dòng cho Ops (RULE-11)
             AI-->>API: JSON RiskInterventionSchema
             API-->>App: 4. Bật Hộp thoại Cảnh tỉnh 30 giây (UI03)
@@ -143,7 +143,7 @@ sequenceDiagram
                 User->>App: Chọn [Không bị ép buộc - Tiếp tục]
                 App->>API: Xác nhận hoàn tất (RULE-06)
                 API-->>App: Giao dịch COMPLETED ngay, không giữ 15 phút
-            else RULE-07: Điểm >= 80 HOẶC Bấm [Có, đang bị Công an/Ngân hàng giục]
+            else RULE-07: Điểm >= 80 (hoặc STK SUSPECTED_MULE) HOẶC Bấm [Có, đang bị Công an/Ngân hàng giục]
                 User->>App: Chọn [Có] hoặc cố bấm chuyển ở mức Critical
                 App->>API: Kích hoạt Tạm giữ Bảo vệ 15 phút
                 API->>DB: 5. Lưu PENDING_HOLD, Tạo RiskCase WAITING & Phát Realtime
@@ -159,8 +159,8 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Evaluating : Bấm [Xác nhận chuyển tiền]
     Evaluating --> BlockedByBlacklist : EX-01 (RULE-09: STK đã Blacklist)
-    Evaluating --> Completed : RULE-04/05 (Điểm < 65: Giao dịch thường / Mua đồ cũ hợp lệ)
-    Evaluating --> WakeUpPrompt : Điểm >= 65 (Giao thoa >= 2 trụ cột)
+    Evaluating --> Completed : RULE-04/05 (Điểm < 65: Giao dịch thường / Tiền nhỏ / Mua đồ cũ hợp lệ)
+    Evaluating --> WakeUpPrompt : Điểm >= 65 (Hội tụ đủ trọng số hoặc Sàn bảo vệ)
     WakeUpPrompt --> CancelledByUser : AF-03 (Tỉnh ngộ bấm Hủy)
     WakeUpPrompt --> Completed : AF-04 (RULE-06: Điểm 65-79, STK sạch & Xác nhận thật)
     WakeUpPrompt --> PendingHold : RULE-07 (Điểm >= 80 hoặc Xác nhận đang bị đe dọa)

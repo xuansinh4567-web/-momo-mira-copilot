@@ -134,18 +134,18 @@ Trên hệ điều hành iOS (`CallKit CXCallObserver`) và Android (`TelephonyM
 
 Thay vì phải lập trình thủ công từng kịch bản `if-else` (vì tội phạm luôn nghĩ ra chiêu trò mới mỗi ngày), MIRA sử dụng **Một Quy tắc Gốc Duy nhất dựa trên 3 Trụ cột Bản chất của mọi giao dịch tài chính**:
 
-$$\text{Tổng Điểm Rủi Ro} = \underbrace{\text{Trụ cột 1: Độ lệch Người Gửi}}_{\text{Sender Anomaly (0 - 45đ)}} + \underbrace{\text{Trụ cột 2: Áp lực Ngữ Cảnh}}_{\text{Manipulation Context (0 - 35đ)}} + \underbrace{\text{Trụ cột 3: Rủi ro Người Nhận}}_{\text{Receiver / Graph Intel (-20đ đến +45đ)}}$$
+$$\text{Tổng Điểm Rủi Ro} = \max\left(\text{Sàn Bảo vệ Tầng 0},\ \underbrace{\text{Trụ cột 1: Độ lệch Người Gửi}}_{\text{Sender Anomaly (0 - 45đ)}} + \underbrace{\text{Trụ cột 2: Áp lực Ngữ Cảnh}}_{\text{Manipulation Context (0 - 35đ)}} + \underbrace{\text{Trụ cột 3: Rủi ro Người Nhận}}_{\text{Receiver / Graph Intel (-25đ đến +45đ)}}\right)$$
 
-* **Trụ cột 1 — Độ lệch Hành vi Người Gửi (`Sender Anomaly`):** Giao dịch này lệch bao nhiêu lần so với thói quen 30 ngày của chính họ? (Vượt trần lịch sử, vét $>70\%$ số dư ví trong 1 lệnh, hoặc chuyển nhồi liên tiếp nhiều lệnh tăng dần trong 15 phút).
-* **Trụ cột 2 — Áp lực Thao túng Ngữ cảnh (`Manipulation Context`):** Người dùng có đang bị đặt dưới áp lực tức thời không? (Đang giữ máy cuộc gọi thoại `is_in_call`, thao tác lúc đêm khuya trái giờ sinh hoạt, vừa Copy-Paste STK từ tin nhắn/link lạ, hoặc ngôn từ mang tính chất khẩn cấp/cấm tiết lộ).
+* **Trụ cột 1 — Độ lệch Hành vi Người Gửi (`Sender Anomaly`):** Tính theo tổng tích lũy 60 phút tới STK lạ (`eval_amount`), đường cong vượt trần, vét ví có điều kiện (`>= 500k`), hoặc nhồi lệnh liên tiếp (`>= 3` lệnh/30p), kèm miễn trừ tiền nhỏ khi `eval_amount < 200.000đ` và STK sạch.
+* **Trụ cột 2 — Áp lực Thao túng Ngữ cảnh (`Manipulation Context`):** Đang giữ máy cuộc gọi thoại `is_in_call` hoặc vừa cúp máy `<= 5 phút`, thao tác lúc đêm khuya trái giờ sinh hoạt, vừa Copy-Paste STK lạ, hoặc từ ngữ ép buộc/khẩn cấp.
 * **Trụ cột 3 — Độ tin cậy của Tài khoản Nhận (`Receiver Graph Intelligence`):** Tài khoản nhận là ai trên mạng lưới MoMo?
-  * Nếu là người trong danh bạ quen (`trusted_contacts`): **Được trừ `-20 điểm` rủi ro**.
-  * Nếu là người mới nhưng tài khoản sạch sẽ, hoạt động bình thường lâu năm: **`0 điểm`**.
-  * Nếu là tài khoản có dấu hiệu **Mule Account** (mới lập nhưng nhận tiền dồn dập từ nhiều người lạ ở nhiều nơi rồi rút ra ngay, hoặc bị cộng đồng báo cáo gian lận): **`+35 đến +45 điểm`**.
+  * Nếu là người trong danh bạ quen (`trusted_contacts`) hoặc đã được Ops duyệt trước đó: **Được trừ `-25 điểm` rủi ro**.
+  * Nếu là người mới nhưng tài khoản sạch sẽ, hoạt động bình thường: **`+15 điểm`**.
+  * Nếu là tài khoản có dấu hiệu **Mule Account** (`SUSPECTED_MULE` hoặc bị báo cáo gian lận): **`+35 đến +45 điểm`** và kích hoạt **sàn tối thiểu `80 điểm`** (`PENDING_HOLD`); nếu đã **`BLACKLISTED`** thì chặn thẳng `100 điểm`.
 
 > 💡 **QUY TẮC VÀNG ĐỂ PHÂN BIỆT (Tại sao không bao giờ bắt nhầm giao dịch thật?):**
-> * **Mọi Giao dịch Thật (kể cả chuyển số tiền rất lớn như mua đồ Second-hand, đóng tiền nhà, biếu bố mẹ):** Chỉ làm tăng điểm ở **TỐI ĐA 1 TRỤ CỘT** (Trụ cột 1 — số tiền lớn), trong khi **Trụ cột 2 = 0** (không bị thao túng ngữ cảnh) và **Trụ cột 3 $\le 0$** (tài khoản người nhận sạch hoặc quen). Do đó tổng điểm luôn **`< 65`** $\rightarrow$ **Cho qua mượt mà trong 1 giây!**
-> * **Mọi Giao dịch Lừa đảo (dù là kịch bản cũ hay kịch bản mới tinh chưa từng xuất hiện):** Muốn lấy được tiền của nạn nhân, kẻ gian bắt buộc phải làm phát sáng **ÍT NHẤT 2 TRỤ CỘT CÙNG LÚC** (hoặc `Trụ cột 1 + Trụ cột 2` khi thao túng tâm lý nạn nhân, hoặc `Trụ cột 1 + Trụ cột 3` khi tiền chảy về tài khoản thu gom Mule Account). Khi $\ge 2$ trụ cột cùng bật, tổng điểm tự động vượt ngưỡng **`>= 65`** $\rightarrow$ **Kích hoạt AI Gemini suy luận mở (Zero-Shot Reasoning) để đặt câu hỏi cảnh tỉnh và bảo vệ!**
+> * **Mọi Giao dịch Thật (kể cả chuyển số tiền lớn như mua đồ Second-hand, hoặc chi tiêu nhỏ `< 200k`):** Chỉ làm tăng điểm ở **TỐI ĐA 1 TRỤ CỘT** (Trụ cột 1 — số tiền lớn) hoặc được miễn trừ tiền nhỏ, trong khi **Trụ cột 2 = 0** và **Trụ cột 3 $\le 15$**. Do đó tổng điểm luôn **`< 65`** $\rightarrow$ **Cho qua mượt mà trong 1 giây!**
+> * **Mọi Giao dịch Lừa đảo (kể cả chiêu mới hoặc chia nhỏ/cúp máy trước khi chuyển):** Hội tụ đủ trọng số rủi ro từ **$\ge 2$ trụ cột** HOẶC kích hoạt sàn bảo vệ Tầng 0 (`CALL_TO_UNTRUSTED >= 65đ`, `SUSPECTED_MULE >= 80đ`, `BLACKLIST = 100đ`) $\rightarrow$ Tổng điểm đạt **`>= 65`** $\rightarrow$ **Kích hoạt AI Gemini suy luận mở (Zero-Shot Reasoning) để đặt câu hỏi cảnh tỉnh và bảo vệ!**
 
 #### C. Minh họa Cách "Bộ Quy tắc 3 Trụ cột" Tự động Phân loại Thực tế
 

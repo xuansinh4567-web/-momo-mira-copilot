@@ -124,32 +124,35 @@ erDiagram
 
 ## 5. Đặc tả Thuật toán Chấm điểm Rủi ro Lai (Hardened 3-Pillar Hybrid Risk Engine)
 
-### 5.0. Nguyên lý Cốt lõi: Kiến trúc 4 Bước (Hard Gates $\rightarrow$ 3 Trụ cột Mượt $\rightarrow$ AI Ngữ cảnh $\rightarrow$ Feedback Loop)
-Hệ thống **không hardcode theo từng tên kịch bản lừa đảo**, mà đánh giá theo kiến trúc chuẩn doanh nghiệp chống lách luật & chống báo oan:
-0. **Tầng 0 — Hard Policy Gates & Guardrails (Chạy trước khi tính điểm):**
-   * `BLACKLISTED` (`RULE-09`): chặn thẳng `100/100` (`BLOCKED_BLACKLIST`) bất kể số tiền nhỏ hay giờ hành chính.
-   * **Ngưỡng miễn trừ tiền nhỏ (`Materiality Floor = 200.000đ`):** giao dịch `< 200.000đ` tới STK sạch không bị gắn cờ vét ví hay vượt trần (tránh báo oan sinh viên ví còn `100k` tiêu `80k`).
-   * **Sàn cho tài khoản mới (`Cold-Start Floor`):** nếu tài khoản có `< 5` giao dịch lịch sử, dùng ngưỡng tham chiếu mặc định (`effective_max = max(max_historical_tx, 3.000.000đ)`, `effective_avg = max(avg_tx_amount, 300.000đ)`).
-1. **Trụ cột 1 — `Sender_Anomaly_Score` (0 – 45 điểm):** Tính trên `eval_amount = max(amount, rolling_60m_amount)` (cộng dồn cửa sổ 60 phút tới STK lạ để bắt chiêu chia nhỏ lệnh/Smurfing), dùng đường cong tỷ lệ mượt theo `eval_amount / effective_max` thay cho bậc thang cứng, cộng ngưỡng vét ví có điều kiện (`>= 500.000đ`) và nhồi lệnh liên tiếp.
-2. **Trụ cột 2 — `Context_Manipulation_Score` (0 – 35 điểm):** Đo áp lực thao túng thời gian thực: đang trong cuộc gọi (`is_in_call`) **HOẶC** vừa kết thúc cuộc gọi lạ trong vòng `<= 5 phút` (`recent_call_ended_within_5m`), giao dịch lệch giờ sinh hoạt, copy-paste STK vội / vừa tiếp xúc cảnh báo phishing, và tín hiệu cưỡng ép phụ trợ.
-3. **Trụ cột 3 — `Receiver_Graph_Score` (-25 – 45 điểm):** Trừ `-25đ` nếu là người quen hoặc cặp `(sender, recipient)` đã được chuyên viên Ops xác nhận an toàn trước đó (`adaptive_verified_whitelist`, không áp dụng nếu phát hiện Mule mới); `+15đ` nếu người mới sạch; `+35 ~ +45đ` nếu có dấu hiệu Mule Account hoặc từng bị báo cáo.
+### 5.0. Nguyên lý Cốt lõi: Kiến trúc 4 Bước (Hard & Escalation Gates $\rightarrow$ 3 Trụ cột Mượt $\rightarrow$ AI Ngữ cảnh $\rightarrow$ Feedback Loop)
+Hệ thống **không hardcode theo từng tên kịch bản lừa đảo**, mà đánh giá theo kiến trúc chuẩn doanh nghiệp chống lách luật & chống báo oan, với **`eval_amount = max(amount, rolling_60m_to_untrusted)`**:
+0. **Tầng 0 — Hard Policy Gates, Escalation Floors & Guardrails:**
+   * **`BLACKLISTED` (`RULE-09`):** chặn thẳng **`100/100` (`BLOCKED_BLACKLIST`)** bất kể số tiền nhỏ hay lớn.
+   * **`SUSPECTED_MULE` (`RULE-07`):** nâng sàn cứng tối thiểu **`80đ` (`CRITICAL_ESCROW_HOLD`)** để đẩy vào `PENDING_HOLD` & Guard Workspace, tránh trường hợp chuyển tiền vừa/nhỏ tới Mule chỉ ra `45đ` (`NOTICE`).
+   * **Sàn gọi điện tới người lạ (`CALL_TO_UNTRUSTED_FLOOR`):** nếu `(is_in_call || recent_call_ended_within_5m)` **VÀ** người nhận chưa tin cậy **VÀ** `eval_amount >= 200.000đ` $\rightarrow$ nâng sàn tối thiểu **`65đ` (`WAKE_UP_PROMPT`)**.
+   * **Ngưỡng miễn trừ tiền nhỏ (`MATERIALITY_EXEMPT`):** chỉ miễn cờ vượt trần/vét ví/sàn cuộc gọi khi **đồng thời** `eval_amount < 200.000đ` *(cả lệnh hiện tại lẫn tổng 60 phút đều `< 200k`)*, `velocity_30m_count < 3` và STK sạch `CLEAN`. Nếu chia nhỏ làm tổng 60p $\ge 200\text{k}$ thì miễn trừ tự hủy.
+   * **Sàn tài khoản mới (`Cold-Start Floor`):** tài khoản có `< 5` giao dịch dùng `effective_max = max(max_historical_tx, 3.000.000đ)` và `effective_avg = max(avg_tx_amount, 300.000đ)`.
+1. **Trụ cột 1 — `Sender_Anomaly_Score` (0 – 45 điểm):** Tính trên `eval_amount` với đường cong tỷ lệ mượt theo `eval_amount / effective_max`, vét ví có điều kiện (`>= 500.000đ`), và nhồi lệnh/chia nhỏ `>= 3` lệnh/30p.
+2. **Trụ cột 2 — `Context_Manipulation_Score` (0 – 35 điểm):** Đo áp lực thao túng thời gian thực: đang trong cuộc gọi (`is_in_call`) hoặc vừa tắt cuộc gọi `<= 5 phút` (`recent_call_ended_within_5m`), lệch giờ sinh hoạt, copy-paste vội / tiếp xúc phishing, và tín hiệu cưỡng ép phụ trợ.
+3. **Trụ cột 3 — `Receiver_Graph_Score` (-25 – 45 điểm):** Trừ `-25đ` nếu là người quen hoặc cặp đã được Ops duyệt trước đó (`adaptive_verified_whitelist`, chỉ áp dụng khi STK sạch); `+15đ` nếu người mới sạch; `+35đ` (tối đa `45đ` + sàn `>= 80đ`) nếu `SUSPECTED_MULE`.
 
 * **Định lý Phân tách Giao dịch Thật vs. Lừa đảo:**
-  * **Giao dịch Thật (kể cả số tiền lớn hoặc giao dịch nhỏ lúc khuya):** Chỉ kích hoạt tối đa **1 trụ cột** (`Sender_Anomaly_Score`), còn `Context = 0` và `Receiver <= 0` (hoặc `< 200k` được miễn trừ cờ vét ví) $\rightarrow$ Tổng điểm luôn dưới `65` $\rightarrow$ Không làm phiền người dùng.
-  * **Giao dịch Lừa đảo (bao gồm cả chiêu cúp máy trước khi chuyển & chia nhỏ giao dịch):** Hội tụ **từ 2 trụ cột trở lên** qua cửa sổ trượt 60 phút & dư âm cuộc gọi 5 phút $\rightarrow$ Tổng điểm $\ge 65$ $\rightarrow$ Kích hoạt Gemini LLM phân tích ngữ cảnh tự do (kể cả khi lời nhắn trống) để sinh câu hỏi cảnh tỉnh.
+  * **Giao dịch Thật (kể cả mua đồ Second-hand lớn hoặc giao dịch nhỏ `< 200k`):** Không chạm bất kỳ Hard/Escalation Gate nào và chỉ kích hoạt tối đa **1 trụ cột** (`Sender`) hoặc được `MATERIALITY_EXEMPT` $\rightarrow$ Tổng điểm luôn dưới `65` (`SAFE`/`NOTICE`), đi qua ngay.
+  * **Giao dịch Lừa đảo (mọi biến thể):** Hội tụ đủ trọng số từ $\ge 2$ trụ cột **HOẶC** kích hoạt Escalation Gate (`CALL_TO_UNTRUSTED >= 65`, `SUSPECTED_MULE >= 80`, `BLACKLIST = 100`) $\rightarrow$ Tổng điểm $\ge 65$ $\rightarrow$ Kích hoạt Gemini LLM phân tích ngữ cảnh mở và sinh câu hỏi cảnh tỉnh / tạm giữ.
 
 ### 5.1. Tầng 1: Chấm điểm Thống kê & Quy tắc bằng Code thuần (`Hardened Statistical & Heuristic Scorer`)
-Thực thi tức thì (`<= 15ms`) trước khi gọi LLM từ **7 nhóm tín hiệu định lượng**:
+Thực thi tức thì (`<= 15ms`) trước khi gọi LLM từ **8 quy tắc định lượng**:
 
-| STT | Tiêu chí chấm điểm | Điều kiện kích hoạt cụ thể (Rule / Formula) | Điểm cộng | Mã Cờ (`Risk Flag`) |
+| STT | Tiêu chí chấm điểm | Điều kiện kích hoạt cụ thể (Rule / Formula) | Điểm cộng / Sàn | Mã Cờ (`Risk Flag`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **0** | **Hard Gate: STK Blacklist & Ngưỡng miễn trừ** | `mule_intel.risk_status == 'BLACKLISTED'` trả ngay `100đ`. Nếu `amount < 200.000đ` và STK sạch $\rightarrow$ bỏ qua các cờ số tiền ở mục 1 & 2 | `100đ` *(chặn thẳng)* / `0đ` | `BLOCKED_BLACKLIST` / `MATERIALITY_EXEMPT` |
-| **1** | **Đường cong Vượt trần Lịch sử (trên `eval_amount`)** | Tính `ratio = eval_amount / effective_max` (với `eval_amount = max(amount, rolling_60m_to_untrusted)` $\ge 200\text{k}$): `1.0–1.5x` (`+10đ`), `1.5–3.0x` (`+18đ`), `> 3.0x` (`+25đ`) | `+10 ~ +25 điểm` | `EXCEEDS_HISTORICAL_MAX` |
-| **2** | **Đột biến Trung bình & Vét ví có Điều kiện** | `eval_amount >= 10 * effective_avg` hoặc (`eval_amount >= 500k` và `>= 0.7 * wallet_balance`) $\rightarrow$ `+20đ`; mức vừa `>= 5 * effective_avg` hoặc (`>= 500k` và `>= 0.45 * balance`) $\rightarrow$ `+12đ` | `+12 ~ +20 điểm` | `EXTREME_AMOUNT_OR_BALANCE_DRAIN` |
-| **3** | **Nhồi lệnh / Chia nhỏ né trần (`Smurfing`)** | Chuyển $\ge 3$ lệnh trong `30 phút` tới STK lạ (dù tăng dần hay chia đều dưới trần), trần Trụ cột 1 là `45đ` | `+25 điểm` | `STRUCTURING_OR_VELOCITY_PATTERN` |
+| **0a** | **Hard Gate: Blacklist & Mule Escalation** | `risk_status == 'BLACKLISTED'` trả ngay `100đ`. `risk_status == 'SUSPECTED_MULE'` áp dụng sàn tối thiểu `max(score, 80đ)` | `100đ` / `Sàn >= 80đ` | `BLOCKED_BLACKLIST` / `SUSPECTED_MULE_OR_REPORTED_ACCOUNT` |
+| **0b** | **Guardrail: Miễn trừ tiền nhỏ & Sàn gọi người lạ** | `MATERIALITY_EXEMPT` khi `eval_amount < 200k` & `velocity_30m < 3` & STK `CLEAN`. Ngược lại nếu `(is_in_call || recent_call_ended_within_5m)` & người lạ & `eval_amount >= 200k` $\rightarrow$ sàn `>= 65đ` | `Miễn cờ / Sàn >= 65đ` | `MATERIALITY_EXEMPT` / `CALL_TO_UNTRUSTED_FLOOR` |
+| **1** | **Đường cong Vượt trần Lịch sử (trên `eval_amount`)** | Tính `ratio = eval_amount / effective_max` (khi không `MATERIALITY_EXEMPT`): `1.0–1.5x` (`+10đ`), `1.5–3.0x` (`+18đ`), `> 3.0x` (`+25đ`) | `+10 ~ +25 điểm` | `EXCEEDS_HISTORICAL_MAX` |
+| **2** | **Đột biến Trung bình & Vét ví có Điều kiện** | `eval_amount >= 10 * effective_avg` hoặc (`eval_amount >= 500k` & `>= 0.7 * wallet_balance`) $\rightarrow$ `+20đ`; mức vừa `>= 5 * effective_avg` hoặc (`>= 500k` & `>= 0.45 * balance`) $\rightarrow$ `+12đ` | `+12 ~ +20 điểm` | `EXTREME_AMOUNT_OR_BALANCE_DRAIN` |
+| **3** | **Nhồi lệnh / Chia nhỏ né trần (`Smurfing`)** | Chuyển $\ge 3$ lệnh trong `30 phút` tới STK lạ (hủy luôn `MATERIALITY_EXEMPT`), trần Trụ cột 1 là `45đ` | `+25 điểm` | `STRUCTURING_OR_VELOCITY_PATTERN` |
 | **4** | **Trạng thái Cuộc gọi & Dư âm `<= 5 phút`** | `is_in_call == true` (`+25đ`) hoặc vừa tắt cuộc gọi trong `<= 5 phút` (`recent_call_ended_within_5m == true`, `+20đ`) khi chuyển cho STK chưa trusted | `+20 ~ +25 điểm` | `ACTIVE_OR_RECENT_CALL_DURING_TX` |
 | **5** | **Khung giờ bất thường & Thao tác vội** | Ngoài `active_hours_range` (`+15đ`); dán STK vội hoặc vừa gặp cảnh báo phishing trong 30p (`+10đ`) | `+10 ~ +25 điểm` | `OFF_HOURS_ACTIVITY` / `FAST_PASTE_OR_PHISHING` |
-| **6** | **Tín hiệu Tài khoản Đích & Adaptive Whitelist** | `trusted_contacts` hoặc đã được Ops duyệt (`-25đ`); người mới sạch (`+15đ`); `SUSPECTED_MULE` / bị báo cáo (`+35đ`, cộng người mới tối đa `45đ`) | `-25 ~ +45 điểm` | `TRUSTED_OR_OPS_VERIFIED_DISCOUNT` / `SUSPECTED_MULE_OR_REPORTED_ACCOUNT` |
+| **6** | **Tín hiệu Tài khoản Đích & Adaptive Whitelist** | `trusted_contacts` hoặc đã được Ops duyệt khi STK `CLEAN` (`-25đ`); người mới sạch (`+15đ`); `SUSPECTED_MULE` (`+35đ`, tối đa cột `45đ`, kèm sàn `>= 80đ`) | `-25 ~ +45 điểm` | `TRUSTED_OR_OPS_VERIFIED_DISCOUNT` / `SUSPECTED_MULE_OR_REPORTED_ACCOUNT` |
 | **7** | **Ngữ nghĩa Phối hợp (Code + Gemini LLM)** | Code gắn cờ phụ trợ (`+10đ`, trần cột 2 là `35đ`) khi có cụm cưỡng ép rõ ràng; tầng Gemini đọc toàn bộ ngữ cảnh lời nhắn kể cả khi để trống hay ngụy trang *"mua hàng"* | `+0 ~ +10 điểm` | `HIGH_RISK_MESSAGE_KEYWORDS` |
 
 * **Quy đổi 4 Ngưỡng Hành động (`4-Tier Action Threshold` — Bảo vệ tối đa nhưng không bao giờ khóa oan người dùng thật):**

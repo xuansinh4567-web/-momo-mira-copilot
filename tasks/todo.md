@@ -27,8 +27,8 @@
 - **Phụ trách:** Thành viên 1 *(AI, Risk Engine & Data Lead)*
 - **Mô tả:** Viết hàm tính điểm rủi ro theo công thức **3 Trụ cột (`Sender_Anomaly_Score` + `Context_Manipulation_Score` + `Receiver_Graph_Score`)** và hàm kiểm tra tên miền giả mạo (Typosquatting như `momo-xacthuc-nhanh.com`).
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
-  - [ ] Giao dịch mua đồ Second-hand hợp lệ (1 trụ cột) luôn có tổng điểm `< 65` (`NOTICE` / `SAFE`).
-  - [ ] Giao dịch bị thao túng hoặc chuyển vào tài khoản Mule ($\ge 2$ trụ cột) luôn có tổng điểm `>= 65`.
+  - [ ] Giao dịch mua đồ Second-hand hợp lệ (1 trụ cột) hoặc giao dịch nhỏ đơn lẻ `< 200k` luôn có tổng điểm `< 65` (`NOTICE` / `SAFE`).
+  - [ ] Giao dịch hội tụ đủ trọng số rủi ro từ $\ge 2$ trụ cột hoặc chạm sàn bảo vệ (`CALL_TO_UNTRUSTED >= 65`, `SUSPECTED_MULE >= 80`, `BLACKLIST = 100`) luôn đạt ngưỡng can thiệp tương ứng (`>= 65` / `>= 80`).
   - [ ] Thời gian tính toán Tầng 1 dưới `15ms`.
 
 ### Task 4: Xây dựng API Routes tích hợp Gemini Structured Outputs & Smart Fallback (`mira-agent-copilot`)
