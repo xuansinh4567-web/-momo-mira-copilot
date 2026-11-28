@@ -12,8 +12,8 @@ import { evaluateThreePillars } from './three-pillars';
 const DEFAULT_TRUSTED_ACCOUNTS = [
   '0903888889',
   '0908666777',
-  '0914222333',
-  '19036888999012',
+  '0987111222',
+  '19034567890011',
   '0901222333',
 ];
 
@@ -30,7 +30,11 @@ function resolvePersonaBaseline(wallet: WalletState): {
   trusted_contacts: RiskEvaluationInput['persona']['trusted_contacts'];
 } {
   const matchedPersona = SEED_PERSONAS.find(
-    (p) => p.id === wallet.profile.id || p.phone === wallet.profile.phone
+    (p) =>
+      p.id === wallet.profile.id ||
+      normalizeAcct(p.phone) === normalizeAcct(wallet.profile.phone) ||
+      (wallet.profile.id === 'momo_user_01' && p.id === 'minh_sv') ||
+      p.full_name === wallet.profile.full_name
   );
 
   const customBaseline = wallet.behavioral_baseline;
@@ -45,24 +49,44 @@ function resolvePersonaBaseline(wallet: WalletState): {
   const maxFromTx =
     completedOutTxs.length > 0 ? Math.max(...completedOutTxs.map((t) => t.amount)) : 1_500_000;
 
+  const fallbackTrusted =
+    wallet.profile.id === 'momo_user_01'
+      ? DEFAULT_TRUSTED_ACCOUNTS
+      : (matchedPersona?.trusted_contacts.map((c) => c.account_number) ?? DEFAULT_TRUSTED_ACCOUNTS);
+
   const trustedNums = new Set(
-    (
-      wallet.trusted_account_numbers ??
-      matchedPersona?.trusted_contacts.map((c) => c.account_number) ??
-      DEFAULT_TRUSTED_ACCOUNTS
-    ).map(normalizeAcct)
+    (wallet.trusted_account_numbers ?? fallbackTrusted).map(normalizeAcct)
   );
 
-  const trustedContacts =
-    matchedPersona?.trusted_contacts ??
-    wallet.recent_contacts
-      .filter((rc) => trustedNums.has(normalizeAcct(rc.phone_or_account)))
-      .map((rc) => ({
-        name: rc.name,
-        account_number: rc.phone_or_account,
-        bank_or_wallet_name: rc.bank_name ?? rc.channel,
-        relationship: 'Người quen tin cậy',
-      }));
+  const candidatePool = [
+    ...(matchedPersona?.trusted_contacts ?? []),
+    ...wallet.recent_contacts.map((rc) => ({
+      name: rc.name,
+      account_number: rc.phone_or_account,
+      bank_or_wallet_name: rc.bank_name ?? rc.channel,
+      relationship: 'Người quen tin cậy',
+    })),
+  ];
+
+  // Luôn tôn trọng danh sách trusted_account_numbers hiện tại của ví (kể cả khi đặt [])
+  const seenTrusted = new Set<string>();
+  const trustedContacts: RiskEvaluationInput['persona']['trusted_contacts'] = [];
+  for (const entry of candidatePool) {
+    const acct = normalizeAcct(entry.account_number);
+    if (!acct || !trustedNums.has(acct) || seenTrusted.has(acct)) continue;
+    seenTrusted.add(acct);
+    trustedContacts.push(entry);
+  }
+  for (const acct of trustedNums) {
+    if (!acct || seenTrusted.has(acct)) continue;
+    seenTrusted.add(acct);
+    trustedContacts.push({
+      name: 'Liên hệ tin cậy',
+      account_number: acct,
+      bank_or_wallet_name: 'Ví MoMo',
+      relationship: 'Danh bạ ví',
+    });
+  }
 
   return {
     id: matchedPersona?.id ?? 'minh_sv',
@@ -127,6 +151,14 @@ export function evaluateWalletTransfer(
       ? params.mule_intel_override
       : findMuleIntelByAccount(params.recipient_account, SEED_MULE_INTEL);
 
+  const phishingAlertMs = wallet.last_phishing_alert_at
+    ? Date.parse(wallet.last_phishing_alert_at)
+    : Number.NaN;
+  const recentPhishingFromWallet =
+    Number.isFinite(phishingAlertMs) &&
+    phishingAlertMs <= nowMs &&
+    nowMs - phishingAlertMs <= 30 * 60 * 1000;
+
   return evaluateThreePillars({
     persona: {
       id: baseline.id,
@@ -142,9 +174,22 @@ export function evaluateWalletTransfer(
     recipient_name: params.recipient_name,
     amount: params.amount,
     message: params.message,
-    device_context: params.device_context,
+    device_context: {
+      ...params.device_context,
+      recent_phishing_alert_30m: Boolean(
+        params.device_context.recent_phishing_alert_30m || recentPhishingFromWallet
+      ),
+    },
     mule_intel: intel,
     prior_60m_untrusted_sum: prior60mUntrustedSum,
     prior_30m_untrusted_count: prior30mUntrustedCount,
   });
+}
+
+/**
+ * Ràng buộc thời gian suy xét tối thiểu trên Hộp thoại Cảnh tỉnh 30 giây:
+ * không cho xác nhận tiếp tục giao dịch trước khi đếm ngược về 0.
+ */
+export function canConfirmWakeupPrompt(remainingSeconds: number): boolean {
+  return Number.isFinite(remainingSeconds) && remainingSeconds <= 0;
 }

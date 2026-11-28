@@ -2,17 +2,21 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowDownToLine,
   ArrowUpFromLine,
   ArrowUpRight,
   BadgeCheck,
   CheckCircle2,
+  ClipboardPaste,
   CreditCard,
   Droplets,
   Landmark,
+  Lock,
   Moon,
   PhoneCall,
+  PhoneOff,
   PiggyBank,
   QrCode,
   Receipt,
@@ -35,8 +39,8 @@ import {
   WalletState,
   WalletTransaction,
 } from '@/types/wallet';
-import { RiskEvaluationResult } from '@/types/mira';
-import { evaluateWalletTransfer } from '@/lib/risk-engine';
+import { DeviceContext, RiskEvaluationResult } from '@/types/mira';
+import { canConfirmWakeupPrompt, evaluateWalletTransfer } from '@/lib/risk-engine';
 import { cn, formatVnd } from '@/lib/utils';
 
 interface WalletFlowModalProps {
@@ -644,7 +648,10 @@ function TransferFlow({
   const [note, setNote] = useState('Chuyển tiền qua MoMo');
   const [error, setError] = useState('');
   const [isInCall, setIsInCall] = useState(false);
+  const [recentCallEnded5m, setRecentCallEnded5m] = useState(false);
   const [isOffHours, setIsOffHours] = useState(false);
+  const [fastPasteDetected, setFastPasteDetected] = useState(false);
+  const [recentPhishingAlert30m, setRecentPhishingAlert30m] = useState(false);
   const [riskEval, setRiskEval] = useState<RiskEvaluationResult | null>(null);
   const [wakeupCountdown, setWakeupCountdown] = useState(30);
 
@@ -658,16 +665,21 @@ function TransferFlow({
     return () => window.clearInterval(timer);
   }, [step]);
 
-  const computeTransferRisk = (callFlag: boolean, offHoursFlag: boolean): RiskEvaluationResult =>
+  const buildDeviceContext = (overrides?: Partial<DeviceContext>): DeviceContext => ({
+    is_in_call: overrides?.is_in_call ?? isInCall,
+    recent_call_ended_within_5m: overrides?.recent_call_ended_within_5m ?? recentCallEnded5m,
+    is_off_hours: overrides?.is_off_hours ?? isOffHours,
+    fast_paste_detected: overrides?.fast_paste_detected ?? fastPasteDetected,
+    recent_phishing_alert_30m: overrides?.recent_phishing_alert_30m ?? recentPhishingAlert30m,
+  });
+
+  const computeTransferRisk = (overrides?: Partial<DeviceContext>): RiskEvaluationResult =>
     evaluateWalletTransfer(wallet, {
       recipient_account: recipientAccount.trim(),
       recipient_name: recipientName.trim(),
       amount,
       message: note.trim() || 'Chuyển tiền qua MoMo',
-      device_context: {
-        is_in_call: callFlag,
-        is_off_hours: offHoursFlag,
-      },
+      device_context: buildDeviceContext(overrides),
     });
 
   const handlePickContact = (contact: RecentContact) => {
@@ -695,6 +707,7 @@ function TransferFlow({
       setAmountRaw('3000000');
       setNote('Chuyen khoan phuc vu dieu tra');
       setIsInCall(true);
+      setRecentCallEnded5m(false);
     }
     setError('');
   };
@@ -726,7 +739,7 @@ function TransferFlow({
     }
 
     setError('');
-    setRiskEval(computeTransferRisk(isInCall, isOffHours));
+    setRiskEval(computeTransferRisk());
     setStep('confirm');
   };
 
@@ -794,7 +807,7 @@ function TransferFlow({
   };
 
   const handleConfirmTransfer = () => {
-    const latestEval = computeTransferRisk(isInCall, isOffHours);
+    const latestEval = computeTransferRisk();
     setRiskEval(latestEval);
 
     if (latestEval.action_tier === 'BLOCKED_BLACKLIST') {
@@ -815,7 +828,10 @@ function TransferFlow({
   };
 
   const handleWakeupConfirmGenuine = () => {
-    const evaluation = riskEval ?? computeTransferRisk(isInCall, isOffHours);
+    if (!canConfirmWakeupPrompt(wakeupCountdown)) {
+      return;
+    }
+    const evaluation = riskEval ?? computeTransferRisk();
     if (evaluation.action_tier === 'CRITICAL_ESCROW_HOLD') {
       commitTransfer('Tạm giữ 15 phút', evaluation);
       return;
@@ -824,7 +840,7 @@ function TransferFlow({
   };
 
   const handleWakeupEscrowHold = () => {
-    const evaluation = riskEval ?? computeTransferRisk(isInCall, isOffHours);
+    const evaluation = riskEval ?? computeTransferRisk();
     commitTransfer('Tạm giữ 15 phút', evaluation);
   };
 
@@ -980,6 +996,7 @@ function TransferFlow({
                     type="text"
                     placeholder={channel === 'momo' ? 'VD: 0912345678' : 'VD: 19036888999012'}
                     value={recipientAccount}
+                    onPaste={() => setFastPasteDetected(true)}
                     onChange={(e) => {
                       setRecipientAccount(e.target.value);
                       setError('');
@@ -1074,12 +1091,19 @@ function TransferFlow({
                 <button
                   type="button"
                   onClick={() => {
-                    const next = !isInCall;
-                    setIsInCall(next);
-                    setRiskEval(computeTransferRisk(next, isOffHours));
+                    const nextCall = !isInCall;
+                    const nextRecent = nextCall ? false : recentCallEnded5m;
+                    setIsInCall(nextCall);
+                    if (nextCall) setRecentCallEnded5m(false);
+                    setRiskEval(
+                      computeTransferRisk({
+                        is_in_call: nextCall,
+                        recent_call_ended_within_5m: nextRecent,
+                      })
+                    );
                   }}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
+                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
                     isInCall
                       ? 'border-rose-300 bg-rose-50 text-rose-700'
                       : 'border-slate-200 bg-white text-slate-600'
@@ -1090,12 +1114,35 @@ function TransferFlow({
                 <button
                   type="button"
                   onClick={() => {
-                    const next = !isOffHours;
-                    setIsOffHours(next);
-                    setRiskEval(computeTransferRisk(isInCall, next));
+                    const nextRecent = !recentCallEnded5m;
+                    const nextCall = nextRecent ? false : isInCall;
+                    setRecentCallEnded5m(nextRecent);
+                    if (nextRecent) setIsInCall(false);
+                    setRiskEval(
+                      computeTransferRisk({
+                        is_in_call: nextCall,
+                        recent_call_ended_within_5m: nextRecent,
+                      })
+                    );
                   }}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
+                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
+                    recentCallEnded5m
+                      ? 'border-rose-300 bg-rose-50 text-rose-700'
+                      : 'border-slate-200 bg-white text-slate-600'
+                  )}
+                >
+                  <PhoneOff className="size-3" /> Vừa cúp ≤5p
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !isOffHours;
+                    setIsOffHours(next);
+                    setRiskEval(computeTransferRisk({ is_off_hours: next }));
+                  }}
+                  className={cn(
+                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
                     isOffHours
                       ? 'border-amber-300 bg-amber-50 text-amber-700'
                       : 'border-slate-200 bg-white text-slate-600'
@@ -1103,7 +1150,39 @@ function TransferFlow({
                 >
                   <Moon className="size-3" /> Đêm khuya 02:15
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !fastPasteDetected;
+                    setFastPasteDetected(next);
+                    setRiskEval(computeTransferRisk({ fast_paste_detected: next }));
+                  }}
+                  className={cn(
+                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
+                    fastPasteDetected
+                      ? 'border-amber-300 bg-amber-50 text-amber-700'
+                      : 'border-slate-200 bg-white text-slate-600'
+                  )}
+                >
+                  <ClipboardPaste className="size-3" /> Dán vội STK
+                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !recentPhishingAlert30m;
+                  setRecentPhishingAlert30m(next);
+                  setRiskEval(computeTransferRisk({ recent_phishing_alert_30m: next }));
+                }}
+                className={cn(
+                  'mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
+                  recentPhishingAlert30m
+                    ? 'border-amber-300 bg-amber-50 text-amber-700'
+                    : 'border-slate-200 bg-white text-slate-600'
+                )}
+              >
+                <AlertTriangle className="size-3" /> Vừa gặp cảnh báo phishing trong 30p
+              </button>
 
               {riskEval && (
                 <div
@@ -1234,12 +1313,25 @@ function TransferFlow({
               </button>
               <button
                 type="button"
+                disabled={!canConfirmWakeupPrompt(wakeupCountdown)}
                 onClick={handleWakeupConfirmGenuine}
-                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className={cn(
+                  'flex w-full items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-xs font-bold transition',
+                  !canConfirmWakeupPrompt(wakeupCountdown)
+                    ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                    : 'cursor-pointer border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                )}
               >
-                {riskEval?.action_tier === 'CRITICAL_ESCROW_HOLD'
-                  ? 'Tôi vẫn muốn tiếp tục (MIRA sẽ tạm giữ 15p để bảo vệ)'
-                  : '✅ Không bị ai ép buộc — Đây là giao dịch thật'}
+                {!canConfirmWakeupPrompt(wakeupCountdown) ? (
+                  <>
+                    <Lock className="size-3.5" /> Chờ hết {wakeupCountdown}s suy xét mới được tiếp
+                    tục
+                  </>
+                ) : riskEval?.action_tier === 'CRITICAL_ESCROW_HOLD' ? (
+                  'Tôi vẫn muốn tiếp tục (MIRA sẽ tạm giữ 15p để bảo vệ)'
+                ) : (
+                  '✅ Không bị ai ép buộc — Đây là giao dịch thật'
+                )}
               </button>
             </div>
           </div>

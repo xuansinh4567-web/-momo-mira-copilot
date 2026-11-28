@@ -131,9 +131,13 @@ export function evaluateThreePillars(input: RiskEvaluationInput): RiskEvaluation
   // TRỤ CỘT 1: S_Sender (0..45) tính trên evalAmount
   // ---------------------------------------------------------------------------
   let senderRaw = 0;
+  let ratio = 0;
+  let drainRatio = 0;
+  let isExtremeDrain = false;
+  let isModerateDrain = false;
 
   if (!materialityExempt) {
-    const ratio = evalAmount / effectiveMax;
+    ratio = evalAmount / effectiveMax;
     if (ratio > 3.0) {
       senderRaw += 25;
       flags.push('EXCEEDS_HISTORICAL_MAX');
@@ -146,11 +150,11 @@ export function evaluateThreePillars(input: RiskEvaluationInput): RiskEvaluation
     }
 
     const walletBalance = Math.max(1, input.persona.wallet_balance);
-    const drainRatio = evalAmount / walletBalance;
-    const isExtremeDrain =
+    drainRatio = evalAmount / walletBalance;
+    isExtremeDrain =
       evalAmount >= 10 * effectiveAvg ||
       (evalAmount >= DRAIN_MIN_AMOUNT_VND && drainRatio >= 0.7);
-    const isModerateDrain =
+    isModerateDrain =
       !isExtremeDrain &&
       (evalAmount >= 5 * effectiveAvg ||
         (evalAmount >= DRAIN_MIN_AMOUNT_VND && drainRatio >= 0.45));
@@ -177,8 +181,17 @@ export function evaluateThreePillars(input: RiskEvaluationInput): RiskEvaluation
   let contextRaw = 0;
   const ctx = input.device_context;
   const hasCallSignal = Boolean(ctx.is_in_call || ctx.recent_call_ended_within_5m);
+  const hasCoerciveKeywords = detectCoerciveKeywords(input.message).length > 0;
 
-  if (!isKnownSafeRecipient && hasCallSignal) {
+  // Khi chuyển cho người quen bình thường ban ngày thì bỏ qua cuộc gọi thông thường,
+  // nhưng vẫn tính tín hiệu cuộc gọi nếu kèm từ khóa cưỡng ép, ngoài giờ, phishing/dán vội hoặc vét gần hết ví (>= 85%).
+  const evaluateCallSignal =
+    !isKnownSafeRecipient ||
+    hasCoerciveKeywords ||
+    Boolean(ctx.is_off_hours || ctx.fast_paste_detected || ctx.recent_phishing_alert_30m) ||
+    (evalAmount >= DRAIN_MIN_AMOUNT_VND && drainRatio >= 0.85);
+
+  if (evaluateCallSignal && hasCallSignal) {
     contextRaw += ctx.is_in_call ? 25 : 20;
     flags.push('ACTIVE_OR_RECENT_CALL_DURING_TX');
   }
@@ -193,7 +206,7 @@ export function evaluateThreePillars(input: RiskEvaluationInput): RiskEvaluation
     flags.push('FAST_PASTE_OR_PHISHING');
   }
 
-  if (detectCoerciveKeywords(input.message).length > 0) {
+  if (hasCoerciveKeywords) {
     contextRaw += 10;
     flags.push('HIGH_RISK_MESSAGE_KEYWORDS');
   }
@@ -207,8 +220,29 @@ export function evaluateThreePillars(input: RiskEvaluationInput): RiskEvaluation
   let escalationFloor = 0;
 
   if (isKnownSafeRecipient) {
-    receiverRaw = TRUSTED_RECEIVER_DISCOUNT;
-    flags.push('TRUSTED_OR_OPS_VERIFIED_DISCOUNT');
+    // Đình chỉ ưu đãi -25đ cho người quen nếu phát hiện dấu hiệu cưỡng ép/chiếm đoạt tài khoản kết hợp bất thường nặng
+    const hasTrustedTakeoverRisk =
+      (hasCoerciveKeywords &&
+        (hasCallSignal ||
+          ctx.is_off_hours ||
+          ctx.fast_paste_detected ||
+          ctx.recent_phishing_alert_30m ||
+          ratio > 1.0)) ||
+      (sSender >= 35 &&
+        sContext >= 25 &&
+        (hasCoerciveKeywords ||
+          ctx.is_off_hours ||
+          ctx.fast_paste_detected ||
+          ctx.recent_phishing_alert_30m ||
+          drainRatio >= 0.85));
+
+    if (hasTrustedTakeoverRisk) {
+      receiverRaw = 0;
+      flags.push('TRUSTED_DISCOUNT_SUSPENDED_ON_COERCION');
+    } else {
+      receiverRaw = TRUSTED_RECEIVER_DISCOUNT;
+      flags.push('TRUSTED_OR_OPS_VERIFIED_DISCOUNT');
+    }
   } else {
     const isAlreadyTrustedButFlagged = isTrustedRecipient || isOpsVerifiedWhitelist;
     if (!isAlreadyTrustedButFlagged) {
@@ -226,6 +260,31 @@ export function evaluateThreePillars(input: RiskEvaluationInput): RiskEvaluation
     if (!materialityExempt && hasCallSignal && evalAmount >= SMALL_AMOUNT_THRESHOLD_VND) {
       flags.push('CALL_TO_UNTRUSTED_FLOOR');
       escalationFloor = Math.max(escalationFloor, ESCALATION_FLOORS.CALL_TO_UNTRUSTED);
+    }
+
+    // Sàn chống chia nhỏ nhiều lệnh né trần (Smurfing): ngay cả khi không có cờ bối cảnh
+    const hasSmurfingVelocity =
+      !materialityExempt && evalVelocity30m >= VELOCITY_30M_SMURF_COUNT;
+    if (hasSmurfingVelocity) {
+      const triggersSevereHold =
+        (evalAmount >= DRAIN_MIN_AMOUNT_VND && drainRatio >= 0.7) ||
+        (evalVelocity30m >= 10 && evalAmount >= DRAIN_MIN_AMOUNT_VND);
+      const triggersWakeupFloor =
+        triggersSevereHold ||
+        ratio > 1.0 ||
+        isModerateDrain ||
+        isExtremeDrain ||
+        (evalVelocity30m >= 5 && evalAmount >= DRAIN_MIN_AMOUNT_VND);
+
+      if (triggersWakeupFloor) {
+        flags.push('SMURFING_VELOCITY_FLOOR');
+        escalationFloor = Math.max(
+          escalationFloor,
+          triggersSevereHold
+            ? ESCALATION_FLOORS.SUSPECTED_MULE
+            : ESCALATION_FLOORS.CALL_TO_UNTRUSTED
+        );
+      }
     }
   }
 

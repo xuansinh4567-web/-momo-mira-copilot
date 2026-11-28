@@ -110,6 +110,7 @@ export interface WalletState {
   trusted_account_numbers?: string[];
   adaptive_whitelisted_accounts?: string[];
   behavioral_baseline?: WalletBehavioralBaseline;
+  last_phishing_alert_at?: string;
   transactions: WalletTransaction[];
   pending_bills: ServiceBill[];
   vouchers: VoucherItem[];

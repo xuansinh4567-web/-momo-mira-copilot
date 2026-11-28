@@ -14,6 +14,8 @@ import {
   Star,
 } from 'lucide-react';
 import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
+import { scanPhishingMessage } from '@/lib/risk-engine';
+import { SEED_MULE_INTEL } from '@/lib/db/seed-data';
 import { cn, formatVnd } from '@/lib/utils';
 import { MiraOrbIcon } from './MiraOrbIcon';
 
@@ -46,6 +48,7 @@ interface MiraChatModalProps {
   onGoHome: () => void;
   onTriggerFlow: (flow: ActiveFlowModal) => void;
   onSwitchTab: (tab: WalletTab) => void;
+  onPhishingDetected?: (detectedAtIso: string) => void;
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -131,8 +134,19 @@ function buildMiraReply(prompt: string, wallet: WalletState, lang: AppLang): Mir
 
   const isGreeting =
     /^(alo|a lô|xin chào|chào|chào bạn|hi|hello|hey|mira)[.!?\s]*$/i.test(q);
+  const scanResult = scanPhishingMessage(raw, SEED_MULE_INTEL);
 
-  if (isGreeting) {
+  if (scanResult.severity !== 'SAFE') {
+    const flaggedDomains = scanResult.urls_found
+      .filter((u) => !u.is_official_momo)
+      .map((u) => `• ${u.effective_domain}: ${u.reason}`)
+      .join('\n');
+    const flaggedAccts = scanResult.flagged_accounts
+      .map((f) => `• STK ${f.account_number} (${f.intel.account_holder_name} — ${f.intel.risk_status})`)
+      .join('\n');
+    const detailLines = [flaggedDomains, flaggedAccts].filter(Boolean).join('\n');
+    text = detailLines ? `${scanResult.summary_vi}\n\n${detailLines}` : scanResult.summary_vi;
+  } else if (isGreeting) {
     text = replyInEn
       ? `Hi ${shortName}! I'm MIRA and I'm listening. You can ask about your balance, unpaid bills, spending history, or ask me to open Transfer / Top-up / QR.`
       : `Chào ${shortName}! MIRA đang nghe đây. Bạn có thể hỏi số dư ví, hóa đơn chưa trả, lịch sử chi tiêu hoặc nhờ mở nhanh Chuyển tiền, Nạp ĐT, Quét QR nhé!`;
@@ -338,6 +352,7 @@ export function MiraChatModal({
   onGoHome,
   onTriggerFlow,
   onSwitchTab,
+  onPhishingDetected,
 }: MiraChatModalProps) {
   const [inputText, setInputText] = useState('');
   const [showQuickMenu, setShowQuickMenu] = useState(false);
@@ -395,6 +410,11 @@ export function MiraChatModal({
   const submitPrompt = (rawText: string, viaVoice = false) => {
     const clean = rawText.trim();
     if (!clean) return;
+
+    const scanResult = scanPhishingMessage(clean, SEED_MULE_INTEL);
+    if (scanResult.severity === 'CRITICAL') {
+      onPhishingDetected?.(new Date().toISOString());
+    }
 
     onAppendMessages(buildMessagePair(clean, viaVoice, wallet, lang));
     setInputText('');

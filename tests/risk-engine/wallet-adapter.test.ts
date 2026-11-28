@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultWalletState } from '@/data/mock-wallet';
-import { evaluateWalletTransfer } from '@/lib/risk-engine';
+import { canConfirmWakeupPrompt, evaluateWalletTransfer } from '@/lib/risk-engine';
 
 describe('evaluateWalletTransfer - Pre-Transfer Wallet Integration', () => {
   it('Chặn tự động STK trong Blacklist (6666888899) ngay trong luồng ví trước khi trừ tiền', () => {
@@ -90,5 +90,68 @@ describe('evaluateWalletTransfer - Pre-Transfer Wallet Integration', () => {
     expect(res.eval_amount).toBe(250_000);
     expect(res.materiality_exempt).toBe(false);
     expect(res.action_tier).toBe('WAKE_UP_PROMPT');
+  });
+
+  it('Tôn trọng danh sách tin cậy tùy chỉnh kể cả khi trusted_account_numbers = []', () => {
+    const emptyTrustWallet = {
+      ...createDefaultWalletState(),
+      trusted_account_numbers: [],
+    };
+    const resEmpty = evaluateWalletTransfer(emptyTrustWallet, {
+      recipient_account: '0903888889', // Đạt Thành trong seed nhưng đã xóa khỏi whitelist ví
+      recipient_name: 'Đạt Thành',
+      amount: 200_000,
+      device_context: { is_in_call: false, is_off_hours: false },
+      now_ms: Date.parse('2026-11-28T14:00:00+07:00'),
+    });
+
+    expect(resEmpty.is_trusted_recipient).toBe(false);
+    expect(resEmpty.pillar_scores.receiver).toBe(15);
+    expect(resEmpty.pillar_scores.total).toBe(15);
+
+    const customTrustWallet = {
+      ...createDefaultWalletState(),
+      trusted_account_numbers: ['0999888777'],
+    };
+    const resCustom = evaluateWalletTransfer(customTrustWallet, {
+      recipient_account: '0999888777',
+      amount: 500_000,
+      device_context: { is_in_call: false, is_off_hours: false },
+      now_ms: Date.parse('2026-11-28T14:00:00+07:00'),
+    });
+    expect(resCustom.is_trusted_recipient).toBe(true);
+    expect(resCustom.pillar_scores.receiver).toBe(-25);
+    expect(resCustom.pillar_scores.total).toBe(0);
+  });
+
+  it('Tự động nối cảnh báo phishing gần đây từ WalletState và các cờ ngữ cảnh đầy đủ', () => {
+    const nowMs = Date.parse('2026-11-28T15:00:00+07:00');
+    const walletWithRecentPhishing = {
+      ...createDefaultWalletState(),
+      last_phishing_alert_at: new Date(nowMs - 10 * 60 * 1000).toISOString(),
+    };
+
+    const res = evaluateWalletTransfer(walletWithRecentPhishing, {
+      recipient_account: '0999444555',
+      amount: 3_000_000,
+      device_context: {
+        is_in_call: false,
+        recent_call_ended_within_5m: true,
+        is_off_hours: false,
+        fast_paste_detected: true,
+      },
+      now_ms: nowMs,
+    });
+
+    expect(res.risk_flags).toContain('ACTIVE_OR_RECENT_CALL_DURING_TX');
+    expect(res.risk_flags).toContain('FAST_PASTE_OR_PHISHING');
+    expect(res.pillar_scores.context).toBe(30); // +20 recent_call_5m + 10 phishing/paste
+    expect(res.pillar_scores.total).toBeGreaterThanOrEqual(80);
+  });
+
+  it('Khóa xác nhận sớm trong suốt thời gian đếm ngược 30 giây', () => {
+    expect(canConfirmWakeupPrompt(30)).toBe(false);
+    expect(canConfirmWakeupPrompt(1)).toBe(false);
+    expect(canConfirmWakeupPrompt(0)).toBe(true);
   });
 });

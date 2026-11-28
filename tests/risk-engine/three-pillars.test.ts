@@ -382,4 +382,56 @@ describe('evaluateThreePillars - Enterprise-Hardened 3-Pillar Risk Engine', () =
     expect(score80.pillar_scores.total).toBe(80);
     expect(score80.action_tier).toBe('CRITICAL_ESCROW_HOLD');
   });
+
+  it('14. Chặn chia nhỏ nhiều lệnh tắt bối cảnh: 20 lệnh tổng 5tr (45+0+15) kích hoạt SMURFING_VELOCITY_FLOOR -> CRITICAL_ESCROW_HOLD', () => {
+    const lan = findSeedPersona('lan_tieuthuong');
+    const twentyBurstSmurf = evaluateThreePillars({
+      persona: lan,
+      recipient_account: '0999000999',
+      amount: 250_000,
+      prior_60m_untrusted_sum: 4_750_000,
+      prior_30m_untrusted_count: 19,
+      device_context: { is_in_call: false, is_off_hours: false },
+      mule_intel: null,
+    });
+
+    expect(twentyBurstSmurf.eval_amount).toBe(5_000_000);
+    expect(twentyBurstSmurf.eval_velocity_30m).toBe(20);
+    expect(twentyBurstSmurf.risk_flags).toContain('SMURFING_VELOCITY_FLOOR');
+    expect(twentyBurstSmurf.pillar_scores.total).toBeGreaterThanOrEqual(80);
+    expect(twentyBurstSmurf.action_tier).toBe('CRITICAL_ESCROW_HOLD');
+  });
+
+  it('15. Bảo vệ người quen khi nghi chiếm đoạt/cưỡng ép nhưng không báo oan chuyển tiền gia đình bình thường', () => {
+    const minh = findSeedPersona('minh_sv');
+
+    // Trường hợp nguy hiểm với người quen: 5tr + gọi điện + đêm khuya + "phục vụ điều tra"
+    const coercedTrusted = evaluateThreePillars({
+      persona: minh,
+      recipient_account: '0903888889', // Đạt Thành trong trusted_contacts
+      amount: 5_000_000,
+      message: 'Chuyen khoan phuc vu dieu tra gap',
+      device_context: { is_in_call: true, is_off_hours: true },
+      mule_intel: findMuleIntelByAccount('0903888889'),
+    });
+
+    expect(coercedTrusted.is_trusted_recipient).toBe(true);
+    expect(coercedTrusted.risk_flags).toContain('TRUSTED_DISCOUNT_SUSPENDED_ON_COERCION');
+    expect(coercedTrusted.pillar_scores.receiver).toBe(0);
+    expect(coercedTrusted.pillar_scores.total).toBeGreaterThanOrEqual(80);
+    expect(coercedTrusted.action_tier).toBe('CRITICAL_ESCROW_HOLD');
+
+    // Trường hợp gia đình bình thường: gọi Mẹ gửi 2.5tr tiền học ban ngày -> vẫn hưởng -25đ và SAFE
+    const normalFamily = evaluateThreePillars({
+      persona: minh,
+      recipient_account: '0901222333',
+      amount: 2_500_000,
+      message: 'Gui me dong tien hoc',
+      device_context: { is_in_call: true, is_off_hours: false },
+    });
+
+    expect(normalFamily.pillar_scores.receiver).toBe(-25);
+    expect(normalFamily.pillar_scores.total).toBeLessThanOrEqual(34);
+    expect(normalFamily.action_tier).toBe('SAFE');
+  });
 });

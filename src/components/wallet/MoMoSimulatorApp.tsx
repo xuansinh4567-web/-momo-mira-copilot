@@ -672,6 +672,12 @@ export function MoMoSimulatorApp() {
                       setActiveFlow(flow);
                     }}
                     onSwitchTab={(tab) => closeMira({ targetTab: tab })}
+                    onPhishingDetected={(detectedAtIso) =>
+                      handleUpdateWallet((prev) => ({
+                        ...prev,
+                        last_phishing_alert_at: detectedAtIso,
+                      }))
+                    }
                   />
                 </div>
               )}
