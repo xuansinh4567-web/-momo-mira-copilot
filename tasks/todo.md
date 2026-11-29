@@ -6,17 +6,17 @@
 - **Phụ trách:** Thành viên 1 (khởi tạo chung Đợt 0, sau đó bàn giao `src/app/page.tsx` cho Thành viên 3)
 - **Mô tả:** Khởi tạo dự án Next.js (App Router, TypeScript, Tailwind CSS), định nghĩa đầy đủ kiểu dữ liệu (`Persona`, `Transaction`, `Budget`, `ThreePillarScore`, `MiraCopilotResponse`, `RiskCase`), dựng khung Split-Screen tại `src/app/page.tsx` và tạo **Mock Client Adapter** để TV2 & TV3 code UI song song ngay lập tức.
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
-  - [ ] File `src/types/mira.ts` chứa đầy đủ interface cho cả Phân hệ 1 (App MoMo) và Phân hệ 2 (MIRA Guard Workspace).
+  - [x] File `src/types/mira.ts` chứa đầy đủ interface cho cả Phân hệ 1 (App MoMo) và Phân hệ 2 (MIRA Guard Workspace).
   - [ ] Có `src/lib/mock/mira-mock-adapter.ts` kèm cờ chuyển đổi sang API thật (`NEXT_PUBLIC_USE_MOCK=false` khi ghép nối).
   - [ ] Khung `src/app/page.tsx` hiển thị bố cục Split-Screen (`>= 1280px`) & chuyển Tab trên màn hình nhỏ (`NFR-07`).
-  - [ ] Chạy `npm run build` không báo lỗi TypeScript.
+  - [x] Chạy `npm run build` không báo lỗi TypeScript.
 
 ### Task 2: Khởi tạo Dữ liệu Mẫu 30 ngày, Kho Mule Account & Supabase SQL Migration (`persona-and-db`)
 - **Phụ trách:** Thành viên 1
 - **Mô tả:** Tạo bộ dữ liệu Seed 30 ngày cho *Bạn Minh (SV)*, *Cô Lan (52t)*, *Anh Hoàng (32t)*, danh sách tài khoản đáng ngờ (`9988776655 - NGUYEN VAN HUNG`) và viết file **Supabase SQL Migration** (tạo 6 bảng, bật Realtime publication) để bản deploy Vercel chạy đồng bộ thật (không dựa vào Server In-Memory).
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
-  - [ ] Có đủ 3 Persona với các chỉ số baseline (`avg_tx_amount`, `max_historical_tx`, `active_hours_range`, `trusted_contacts`).
-  - [ ] Có file `supabase/migrations/001_init_mira.sql` tạo bảng + bật Realtime cho `risk_cases`, `transactions` & `personas`.
+  - [x] Có đủ 3 Persona với các chỉ số baseline (`avg_tx_amount`, `max_historical_tx`, `active_hours_range`, `trusted_contacts`).
+  - [x] Có file `supabase/migrations/001_init_mira.sql` tạo bảng + bật Realtime cho `risk_cases`, `transactions` & `personas`.
   - [ ] Có endpoint `POST /api/demo/reset` chạy thật với Supabase để khôi phục toàn bộ số dư và lịch sử về trạng thái ban đầu chỉ với 1 cú click.
 
 ---
@@ -27,9 +27,9 @@
 - **Phụ trách:** Thành viên 1 *(AI, Risk Engine & Data Lead)*
 - **Mô tả:** Viết hàm tính điểm rủi ro theo công thức **3 Trụ cột (`Sender_Anomaly_Score` + `Context_Manipulation_Score` + `Receiver_Graph_Score`)** và hàm kiểm tra tên miền giả mạo (Typosquatting như `momo-xacthuc-nhanh.com`).
 - **Tiêu chí nghiệm thu (Acceptance Criteria):**
-  - [ ] Giao dịch mua đồ Second-hand hợp lệ (1 trụ cột) hoặc giao dịch nhỏ đơn lẻ `< 200k` luôn có tổng điểm `< 65` (`NOTICE` / `SAFE`).
-  - [ ] Giao dịch hội tụ đủ trọng số rủi ro từ $\ge 2$ trụ cột hoặc chạm sàn bảo vệ (`CALL_TO_UNTRUSTED >= 65`, `SUSPECTED_MULE >= 80`, `BLACKLIST = 100`) luôn đạt ngưỡng can thiệp tương ứng (`>= 65` / `>= 80`).
-  - [ ] Thời gian tính toán Tầng 1 dưới `15ms`.
+  - [x] Giao dịch mua đồ Second-hand hợp lệ (1 trụ cột) hoặc giao dịch nhỏ đơn lẻ `< 200k` luôn có tổng điểm `< 65` (`NOTICE` / `SAFE`).
+  - [x] Giao dịch hội tụ đủ trọng số rủi ro từ $\ge 2$ trụ cột hoặc chạm sàn bảo vệ (`CALL_TO_UNTRUSTED >= 65`, `SUSPECTED_MULE >= 80`, `BLACKLIST = 100`) luôn đạt ngưỡng can thiệp tương ứng (`>= 65` / `>= 80`).
+  - [x] Thời gian tính toán Tầng 1 dưới `15ms`.
 
 ### Task 4: Xây dựng API Routes tích hợp Gemini Structured Outputs & Smart Fallback (`mira-agent-copilot`)
 - **Phụ trách:** Thành viên 1 *(AI, Risk Engine & Data Lead)*

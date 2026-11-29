@@ -31,7 +31,7 @@ Xây dựng ứng dụng Web Full-Stack **MoMo MIRA** trên nền tảng **Next.
 * [ ] `npm run build` + `eslint` + `tsc` thành công, 3 thành viên pull nhánh `main` về là thấy sẵn App Ví MoMo giả lập & dữ liệu mẫu 3 Persona.
 
 ### Giai đoạn 2: Xây dựng Lõi Hybrid AI & 2 Phân hệ Giao diện (Code Song song 3 Thành viên)
-* [ ] **Task 3 (Thành viên 1):** Viết bộ chấm điểm **Quy tắc 3 Trụ cột (Sender + Context + Receiver)** và bộ quét tên miền Phishing bằng TypeScript thuần (`< 15ms`).
+* [x] **Task 3 (Thành viên 1):** Viết bộ chấm điểm **Quy tắc 3 Trụ cột (Sender + Context + Receiver)** và bộ quét tên miền Phishing bằng TypeScript thuần (`< 15ms`). *(Đã hoàn tất ở commit `eea8fec`)*
 * [ ] **Task 4 (Thành viên 1):** Xây dựng API `/api/mira/chat`, `/api/risk/evaluate`, `/api/ops/decision` kết nối **Google Gemini API (`gemini-2.5-flash`)** kèm tầng **Smart Fallback**.
 * [ ] **Task 5 (Thành viên 2):** Xây dựng giao diện **App MoMo & Khung chat Trợ lý MIRA** (Hiển thị số dư, Thẻ Hồ sơ Hành vi 30 ngày, Chat với MIRA, Thẻ Phiếu chuyển tiền 1 chạm kèm cảnh báo ngân sách).
 * [ ] **Task 6 (Thành viên 2):** Xây dựng **Hộp thoại Cảnh tỉnh 30 giây (Wake-Up Prompt)** với đồng hồ đếm ngược, câu hỏi chẩn đoán của MIRA và màn hình trạng thái **Tạm giữ Bảo vệ 15 phút** nhận phản hồi Realtime từ đội Ops.
