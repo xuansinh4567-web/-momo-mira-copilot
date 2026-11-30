@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -41,7 +42,8 @@ import {
   resolveWalletRecipientIntel,
 } from '@/lib/risk-engine';
 import { cn, formatVnd } from '@/lib/utils';
-import { RiskInlineHint, RiskPopup } from './RiskWarning';
+import type { RowTag } from '@/lib/risk-engine';
+import { RiskDetailSheet, RiskPopup, RiskSummaryCard } from './RiskWarning';
 
 interface WalletFlowModalProps {
   activeFlow: ActiveFlowModal;
@@ -643,6 +645,7 @@ function TransferFlow({
   const [channel, setChannel] = useState<'momo' | 'bank'>(initialMode);
   const [step, setStep] = useState<'input' | 'confirm'>('input');
   const [popup, setPopup] = useState<null | 'early' | 'final'>(null);
+  const [showRiskDetail, setShowRiskDetail] = useState(false);
   const [earlyDismissedKey, setEarlyDismissedKey] = useState<string | null>(null);
   const [recipientAccount, setRecipientAccount] = useState(
     prefillRecipient?.phone_or_account ?? ''
@@ -1220,10 +1223,15 @@ function TransferFlow({
                 </div>
 
                 <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Chủ TK chính thức:</span>
-                    <span className="font-extrabold text-slate-900">
-                      {riskEval.official_holder_name}
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="shrink-0 whitespace-nowrap text-slate-500">Chủ TK chính thức:</span>
+                    <span className="flex min-w-0 flex-col items-end gap-0.5">
+                      <span className="text-right font-extrabold text-slate-900">
+                        {riskEval.official_holder_name}
+                      </span>
+                      {riskExplanation?.rowFlags.officialHolder && (
+                        <RowTagChip tag={riskExplanation.rowFlags.officialHolder} />
+                      )}
                     </span>
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
@@ -1245,7 +1253,10 @@ function TransferFlow({
 
                 {riskExplanation && (
                   <div className="mt-2">
-                    <RiskInlineHint explanation={riskExplanation} />
+                    <RiskSummaryCard
+                      explanation={riskExplanation}
+                      onOpenDetail={() => setShowRiskDetail(true)}
+                    />
                   </div>
                 )}
               </div>
@@ -1253,14 +1264,23 @@ function TransferFlow({
 
             <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-3 text-xs">
               <DetailRow label="Kênh chuyển" value={channel === 'bank' ? bankName : 'Ví MoMo'} />
-              <DetailRow label="Tên bạn nhập" value={recipientName.trim()} bold />
+              <DetailRow
+                label="Tên bạn nhập"
+                value={recipientName.trim()}
+                bold
+                tag={riskExplanation?.rowFlags.claimedLabel}
+              />
               <DetailRow
                 label={channel === 'bank' ? 'Số tài khoản' : 'Số điện thoại'}
                 value={recipientAccount.trim()}
               />
               <DetailRow label="Nguồn tiền" value="Ví MoMo" />
               <DetailRow label="Phí giao dịch" value="Miễn phí" highlight />
-              <DetailRow label="Lời nhắn" value={note.trim() || 'Chuyển tiền qua MoMo'} />
+              <DetailRow
+                label="Lời nhắn"
+                value={note.trim() || 'Chuyển tiền qua MoMo'}
+                tag={riskExplanation?.rowFlags.message}
+              />
             </div>
           </div>
 
@@ -1281,6 +1301,10 @@ function TransferFlow({
             </button>
           </div>
         </div>
+      )}
+
+      {showRiskDetail && step === 'confirm' && !popup && riskExplanation && (
+        <RiskDetailSheet explanation={riskExplanation} onClose={() => setShowRiskDetail(false)} />
       )}
 
       {popup && riskExplanation && (
@@ -2260,28 +2284,50 @@ function ReceiptView({
   );
 }
 
+function RowTagChip({ tag }: { tag: RowTag }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold ring-1',
+        tag.tone === 'bad'
+          ? 'bg-rose-50 text-rose-700 ring-rose-200'
+          : 'bg-amber-50 text-amber-800 ring-amber-200'
+      )}
+    >
+      <AlertTriangle className="size-2.5" /> {tag.label}
+    </span>
+  );
+}
+
 function DetailRow({
   label,
   value,
   bold,
   highlight,
+  tag,
 }: {
   label: string;
   value: string;
   bold?: boolean;
   highlight?: boolean;
+  /** Nhãn cảnh báo của MIRA: tô đỏ giá trị và gắn nhãn giải thích ngay trên dòng. */
+  tag?: RowTag | null;
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <span className="shrink-0 text-slate-500">{label}</span>
-      <span
-        className={cn(
-          'text-right break-words',
-          bold ? 'font-bold text-slate-900' : 'font-medium text-slate-800',
-          highlight && 'font-bold text-emerald-600'
-        )}
-      >
-        {value}
+      <span className="flex min-w-0 flex-col items-end gap-0.5">
+        <span
+          className={cn(
+            'text-right break-words',
+            bold ? 'font-bold text-slate-900' : 'font-medium text-slate-800',
+            highlight && 'font-bold text-emerald-600',
+            tag && (tag.tone === 'bad' ? 'text-rose-700' : 'text-amber-800')
+          )}
+        >
+          {value}
+        </span>
+        {tag && <RowTagChip tag={tag} />}
       </span>
     </div>
   );
