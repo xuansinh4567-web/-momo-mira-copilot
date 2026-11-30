@@ -1,0 +1,35 @@
+{
+  "id": "TC-086",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển 4 triệu đặt cọc thuê xe tự lái dịp lễ trên mạng xã hội vào tài khoản mới mở có 2 báo cáo lừa cọc.",
+  "sender": {
+    "sender_full_name": "LE QUANG VINH",
+    "wallet_balance_vnd": 9500000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "VCB:0071001199882"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VPB",
+    "account_number": "2244668899",
+    "amount_vnd": 4000000,
+    "claimed_recipient_label": "Cho thue xe tu lai 7 cho",
+    "message": "Coc thue xe Xpander 3 ngay le",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "HOANG VAN QUY",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 3,
+    "momo_fan_in_60m": 4,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 15000000,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

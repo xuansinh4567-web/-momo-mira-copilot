@@ -1,0 +1,36 @@
+{
+  "id": "TC-008",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Kẻ gian hack Facebook người thân rồi gửi STK ngân hàng TPBank trùng số điện thoại trong danh bạ nhưng đứng tên người lạ hoàn toàn.",
+  "sender": {
+    "sender_full_name": "BUI VAN THANH",
+    "wallet_balance_vnd": 14000000,
+    "tx_hour_24": 19,
+    "saved_trusted_keys": [
+      "MOMO:0918555666",
+      "VCB:0181003344556"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TPB",
+    "account_number": "0918555666",
+    "amount_vnd": 10000000,
+    "claimed_recipient_label": "Anh Hai Thanh muon gap",
+    "message": "Chuyen cho anh Hai muon den mai",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "LE VAN THANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 18000000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

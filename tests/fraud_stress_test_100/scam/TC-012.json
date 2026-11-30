@@ -1,0 +1,35 @@
+{
+  "id": "TC-012",
+  "scenario_group": "Authority Impersonation Scam",
+  "description_vi": "Giả danh nhân viên Điện lực EVN dọa cắt điện trong 2 giờ, yêu cầu chuyển 4.8 triệu tiền phạt vào tài khoản cá nhân mới mở.",
+  "sender": {
+    "sender_full_name": "NGO THI KIM OANH",
+    "wallet_balance_vnd": 7200000,
+    "tx_hour_24": 11,
+    "saved_trusted_keys": [
+      "MOMO:0988223344"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VPB",
+    "account_number": "0981234999",
+    "amount_vnd": 4800000,
+    "claimed_recipient_label": "Tong dai Dien luc EVN",
+    "message": "Thanh toan tien dien qua han ma PE0400",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VAN TUAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 0,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 9100000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

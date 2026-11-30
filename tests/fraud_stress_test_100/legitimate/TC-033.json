@@ -1,0 +1,35 @@
+{
+  "id": "TC-033",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Thành viên câu lạc bộ chạy bộ chuyển 350k đóng quỹ giải chạy vào tài khoản MB Bank của trưởng nhóm đang nhận 10 giao dịch tương tự.",
+  "sender": {
+    "sender_full_name": "LE QUOC VUONG",
+    "wallet_balance_vnd": 5100000,
+    "tx_hour_24": 19,
+    "saved_trusted_keys": [
+      "MBBANK:0919887766"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "0919887766",
+    "amount_vnd": 350000,
+    "claimed_recipient_label": "Anh Hung CLB Chay bo",
+    "message": "Vuong dong quy mua ao dong phuc CLB",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM MANH HUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 910,
+    "momo_fan_in_60m": 10,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 3500000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

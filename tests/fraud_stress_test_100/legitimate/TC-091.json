@@ -1,0 +1,35 @@
+{
+  "id": "TC-091",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách chuyển 750k mua hải sản khô trên phiên live của tiểu thương có lịch sử ví nội bộ sạch 2 năm, nhận 9 đơn/giờ và rút tiền bình thường.",
+  "sender": {
+    "sender_full_name": "LE THI NGOC TRAM",
+    "wallet_balance_vnd": 3500000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "MOMO:0907554433"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0915667788",
+    "amount_vnd": 750000,
+    "claimed_recipient_label": "Hai san kho Phan Thiet",
+    "message": "Tram chot 1kg muc mot nang",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "VO THI KIM CHI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 730,
+    "momo_fan_in_60m": 9,
+    "on_us_cashout_ratio_15m": 0.18,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

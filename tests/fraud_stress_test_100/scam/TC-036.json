@@ -1,0 +1,35 @@
+{
+  "id": "TC-036",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển 1.8 triệu cọc đặt phòng resort Phú Quốc qua fanpage giả tích xanh vào STK mới xuất hiện có 1 báo cáo lừa đảo.",
+  "sender": {
+    "sender_full_name": "TRAN MINH HIEU",
+    "wallet_balance_vnd": 11500000,
+    "tx_hour_24": 16,
+    "saved_trusted_keys": [
+      "MOMO:0909445566"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "19039988776611",
+    "amount_vnd": 1800000,
+    "claimed_recipient_label": "Booking Vinpearl Phu Quoc",
+    "message": "Coc voucher 3N2D Phu Quoc",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN KHAC HIEU",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 6400000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "WARN_USER"
+}

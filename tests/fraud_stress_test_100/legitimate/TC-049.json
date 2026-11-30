@@ -1,0 +1,35 @@
+{
+  "id": "TC-049",
+  "scenario_group": "Corporate Merchant Payment",
+  "description_vi": "Khách hàng thanh toán 2.35 triệu tiền điện sinh hoạt và phí quản lý chung cư vào tài khoản pháp nhân của Ban quản lý tòa nhà.",
+  "sender": {
+    "sender_full_name": "LE QUANG TRUNG",
+    "wallet_balance_vnd": 8900000,
+    "tx_hour_24": 11,
+    "saved_trusted_keys": [
+      "VCB:0071009988112"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VCB",
+    "account_number": "0071000887766",
+    "amount_vnd": 2350000,
+    "claimed_recipient_label": "Ban quan ly chung cu Masteri",
+    "message": "Can ho T4-18.06 dong phi quan ly thang 11",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "CONG TY TNHH QUAN LY BAT DONG SAN SAVILLS",
+    "account_holder_type": "CORPORATE_MERCHANT",
+    "is_verified_merchant": true,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1520,
+    "momo_fan_in_60m": 22,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 52000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

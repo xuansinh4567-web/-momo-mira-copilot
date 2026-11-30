@@ -1,0 +1,35 @@
+{
+  "id": "TC-089",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Cư dân chung cư chuyển 300k đóng quỹ tổ chức Trung thu cho các bé vào tài khoản ban đại diện tầng đang nhận 15 lượt chuyển.",
+  "sender": {
+    "sender_full_name": "TRAN THI THU HA",
+    "wallet_balance_vnd": 4800000,
+    "tx_hour_24": 19,
+    "saved_trusted_keys": [
+      "TCB:19031199887766"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "19031199887766",
+    "amount_vnd": 300000,
+    "claimed_recipient_label": "Chi Mai dai dien tang 12",
+    "message": "Can 12.08 ung ho Trung thu cho cac be",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THI MAI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1050,
+    "momo_fan_in_60m": 15,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 4500000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

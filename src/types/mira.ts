@@ -1,156 +1,101 @@
-export type PersonaId = 'minh_sv' | 'lan_tieuthuong' | 'hoang_vp';
+export type TransferChannelType = 'MOMO_ON_US' | 'NAPAS_OFF_US';
 
-export type AccountRiskStatus = 'CLEAN' | 'SUSPECTED_MULE' | 'BLACKLISTED';
+export type AccountHolderType = 'INDIVIDUAL' | 'CORPORATE_MERCHANT';
 
-export type ActionTier =
-  | 'SAFE'
-  | 'NOTICE'
-  | 'WAKE_UP_PROMPT'
-  | 'CRITICAL_ESCROW_HOLD'
+export type ExternalIntelStatus = 'CLEAN' | 'SIMO_WATCHLIST' | 'SIMO_BLACKLIST';
+
+export type V2ActionTier =
+  | 'ALLOW_SMOOTHLY'
+  | 'CAUTION_BANNER'
+  | 'WARN_USER'
+  | 'CRITICAL_COOLING_OFF'
   | 'BLOCKED_BLACKLIST';
 
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
-export type TransactionStatus =
-  | 'COMPLETED'
-  | 'CANCELLED_BY_USER'
-  | 'PENDING_HOLD'
-  | 'BLOCKED_REFUNDED'
-  | 'APPROVED_BY_OPS'
-  | 'BLOCKED_BLACKLIST';
+export type V2RiskReasonCode =
+  | 'SIMO_BLACKLIST'
+  | 'VERIFIED_OR_TRUSTED_FAST_PASS'
+  | 'ESTABLISHED_CORPORATE_FAST_PASS'
+  | 'ON_US_MULE_CASHOUT_BURST'
+  | 'OFF_US_HIGH_VOLUME_BURST'
+  | 'ZERO_DAY_OR_NEW_RECIPIENT'
+  | 'ACTIVE_COMMUNITY_SCAM_REPORTS'
+  | 'SIMO_WATCHLIST_MATCH'
+  | 'ENTITY_IMPERSONATION_ON_INDIVIDUAL'
+  | 'STATE_ESCROW_COERCION_TRAP'
+  | 'CROSS_CHANNEL_ACCOUNT_COLLISION'
+  | 'COP_PAYEE_NAME_MISMATCH'
+  | 'SCAM_COERCION_LURE_SEMANTICS'
+  | 'MALICIOUS_OR_SPOOFED_URL'
+  | 'TRUSTED_ACCOUNT_ATO_ANOMALY'
+  | 'ZERO_DAY_HIGH_TICKET_ESCALATION';
 
-export type OpsDecision = 'WAITING' | 'APPROVED' | 'BLOCKED_AND_REFUNDED' | 'BLACKLISTED';
-
-export type CaseType = 'TRANSACTION_HOLD' | 'PHISHING_REPORT';
-
-export type AuditActor = 'MIRA_AI' | 'FRAUD_OPS_SPECIALIST' | 'USER';
-
-export type RiskFlagCode =
-  | 'BLOCKED_BLACKLIST'
-  | 'MATERIALITY_EXEMPT'
-  | 'COLD_START_FLOOR_APPLIED'
-  | 'CALL_TO_UNTRUSTED_FLOOR'
-  | 'SUSPECTED_MULE_OR_REPORTED_ACCOUNT'
-  | 'EXCEEDS_HISTORICAL_MAX'
-  | 'EXTREME_AMOUNT_OR_BALANCE_DRAIN'
-  | 'STRUCTURING_OR_VELOCITY_PATTERN'
-  | 'SMURFING_VELOCITY_FLOOR'
-  | 'ACTIVE_OR_RECENT_CALL_DURING_TX'
-  | 'OFF_HOURS_ACTIVITY'
-  | 'FAST_PASTE_OR_PHISHING'
-  | 'HIGH_RISK_MESSAGE_KEYWORDS'
-  | 'NEW_UNTRUSTED_RECIPIENT'
-  | 'TRUSTED_OR_OPS_VERIFIED_DISCOUNT'
-  | 'TRUSTED_DISCOUNT_SUSPENDED_ON_COERCION';
-
-export interface TrustedContact {
-  name: string;
+export interface RecipientIntelProfile {
+  bank_or_wallet_code: string;
   account_number: string;
-  bank_or_wallet_name: string;
-  relationship: string;
+  official_holder_name: string;
+  account_holder_type: AccountHolderType;
+  is_verified_merchant: boolean;
+  external_intel_status: ExternalIntelStatus;
+  momo_tenure_or_first_seen_days: number;
+  momo_fan_in_60m: number;
+  on_us_cashout_ratio_15m: number | null;
+  off_us_60m_volume_vnd: number | null;
+  active_scam_reports: number;
+  scam_archetype_hint?: string | null;
 }
 
-export interface PersonaProfile {
-  id: PersonaId;
-  full_name: string;
-  phone: string;
-  age: number;
-  occupation: string;
-  avatar: string;
-  wallet_balance: number;
-  held_balance: number;
-  avg_tx_amount: number;
-  max_historical_tx: number;
-  historical_tx_count: number;
-  active_hours_range: string;
-  weekly_tx_count: number;
-  trusted_contacts: TrustedContact[];
-  adaptive_verified_whitelist: string[];
+export interface V2SenderContext {
+  sender_full_name: string;
+  wallet_balance_vnd?: number;
+  tx_hour_24?: number;
+  /** Danh sách khóa tin cậy chuẩn hóa dạng `<BANK_OR_MOMO>:<ACCOUNT_NUMBER>` */
+  saved_trusted_keys: string[];
 }
 
-export type BudgetCategory =
-  | 'Ăn uống'
-  | 'Di chuyển'
-  | 'Hóa đơn & Chợ'
-  | 'Mua sắm'
-  | 'Giải trí';
-
-export interface BudgetItem {
-  id: string;
-  persona_id: PersonaId;
-  category: BudgetCategory;
-  monthly_limit: number;
-  current_spent: number;
-}
-
-export interface MuleAccountIntel {
+export interface V2TransferPayload {
+  channel_type: TransferChannelType;
+  bank_or_wallet_code: string;
   account_number: string;
-  account_holder_name: string;
-  bank_or_wallet_name: string;
-  risk_status: AccountRiskStatus;
-  recent_incoming_victim_count: number;
-  reported_scam_type: string | null;
-  notes: string;
+  amount_vnd: number;
+  claimed_recipient_label?: string;
+  message?: string;
+  attached_url?: string | null;
 }
 
-export interface DeviceContext {
-  is_in_call: boolean;
-  recent_call_ended_within_5m?: boolean;
-  is_off_hours: boolean;
-  fast_paste_detected?: boolean;
-  recent_phishing_alert_30m?: boolean;
-  current_hour_24h?: number;
+export interface V2EvaluationInput {
+  sender: V2SenderContext;
+  transfer: V2TransferPayload;
+  recipient_intel: RecipientIntelProfile;
 }
 
-export interface PillarBreakdown {
-  sender: number;
-  context: number;
-  receiver: number;
+export interface V2ScoreBreakdown {
+  network_flow: number;
+  profile_and_reports: number;
+  impersonation_and_cop: number;
   raw_sum: number;
   escalation_floor: number;
   total: number;
 }
 
-export interface RiskEvaluationInput {
-  persona: Pick<
-    PersonaProfile,
-    | 'id'
-    | 'wallet_balance'
-    | 'avg_tx_amount'
-    | 'max_historical_tx'
-    | 'historical_tx_count'
-    | 'active_hours_range'
-    | 'trusted_contacts'
-    | 'adaptive_verified_whitelist'
-  >;
-  recipient_account: string;
-  recipient_name?: string;
-  amount: number;
-  message?: string;
-  device_context: DeviceContext;
-  mule_intel?: MuleAccountIntel | null;
-  /** Tổng số tiền các giao dịch TRƯỚC ĐÓ (chưa tính lệnh đang xét) tới STK chưa tin cậy trong 60 phút gần nhất. */
-  prior_60m_untrusted_sum?: number;
-  /** Số lượng giao dịch TRƯỚC ĐÓ (chưa tính lệnh đang xét) tới STK chưa tin cậy trong 30 phút gần nhất. */
-  prior_30m_untrusted_count?: number;
-}
-
-export interface RiskEvaluationResult {
-  eval_amount: number;
-  eval_velocity_30m: number;
-  effective_avg: number;
-  effective_max: number;
-  is_trusted_recipient: boolean;
-  is_ops_verified_whitelist: boolean;
-  materiality_exempt: boolean;
-  recipient_risk_status: AccountRiskStatus;
-  pillar_scores: PillarBreakdown;
-  action_tier: ActionTier;
+export interface V2EvaluationResult {
+  score: number;
+  breakdown: V2ScoreBreakdown;
+  action_tier: V2ActionTier;
+  /** Ánh xạ tương thích chuẩn benchmark doanh nghiệp (`ALLOW_SMOOTHLY` | `CAUTION_PASS_1S` | `WARN_USER` | `HOLD_OR_BLOCK`) */
+  benchmark_action: 'ALLOW_SMOOTHLY' | 'CAUTION_PASS_1S' | 'WARN_USER' | 'HOLD_OR_BLOCK';
   risk_level: RiskLevel;
-  risk_flags: RiskFlagCode[];
+  reason_codes: V2RiskReasonCode[];
+  official_holder_name: string;
+  account_holder_type: AccountHolderType;
+  is_trusted_key: boolean;
+  is_same_name_self: boolean;
+  cooling_off_seconds: number;
+  headline_vi: string;
+  evidence_bullets_vi: string[];
+  requires_ai_semantic_review: boolean;
   latency_ms: number;
-  requires_llm_intervention: boolean;
-  block_reason?: string;
 }
 
 export type PhishingSeverity = 'SAFE' | 'SUSPICIOUS' | 'CRITICAL';
@@ -160,13 +105,18 @@ export interface PhishingDomainMatch {
   hostname: string;
   effective_domain: string;
   is_official_momo: boolean;
-  flag: 'OFFICIAL_DOMAIN' | 'BRAND_IMPERSONATION_DOMAIN' | 'SUSPICIOUS_URL';
+  flag:
+    | 'OFFICIAL_DOMAIN'
+    | 'BRAND_IMPERSONATION_DOMAIN'
+    | 'STRUCTURAL_PHISHING_URL'
+    | 'SUSPICIOUS_URL';
   reason: string;
 }
 
 export interface PhishingAccountMatch {
+  account_key: string;
   account_number: string;
-  intel: MuleAccountIntel;
+  intel: RecipientIntelProfile;
 }
 
 export interface PhishingScanResult {
@@ -175,100 +125,18 @@ export interface PhishingScanResult {
   flagged_accounts: PhishingAccountMatch[];
   coercive_keywords_matched: string[];
   summary_vi: string;
-  recommended_report_to_ops: boolean;
 }
 
-export interface TransactionRecord {
+export interface ScamReportRecord {
   id: string;
-  persona_id: PersonaId;
-  recipient_name: string;
-  recipient_account: string;
-  bank_or_wallet_name?: string;
-  amount: number;
-  category: string;
-  message: string;
-  is_in_call: boolean;
-  is_off_hours: boolean;
-  pillar_scores: PillarBreakdown;
-  action_tier: ActionTier;
-  status: TransactionStatus;
-  created_at: string;
-}
-
-export interface OpsSummaryLines {
-  line_1_anomaly: string;
-  line_2_scam_hypothesis: string;
-  line_3_network_intel: string;
-  recommended_action: 'APPROVE_SAFE' | 'HOLD_FOR_REVIEW' | 'BLOCK_REFUND_AND_BLACKLIST';
-}
-
-export interface RiskCaseRecord {
-  id: string;
-  transaction_id: string | null;
-  persona_id: PersonaId;
-  case_type: CaseType;
-  risk_score: number;
-  risk_level: Extract<RiskLevel, 'HIGH' | 'CRITICAL'>;
-  scam_pattern_code: string;
-  scam_pattern_name: string;
-  confidence_percent: number;
-  risk_flags: RiskFlagCode[];
-  wake_up_questions: string[];
-  user_answers: Record<string, boolean | string> | null;
-  ops_summary_lines: OpsSummaryLines;
-  mule_intel_snapshot: MuleAccountIntel | null;
+  reporter_user_id: string;
+  recipient_key: string;
+  bank_or_wallet_code: string;
+  account_number: string;
+  official_holder_name: string;
+  claimed_label: string;
   amount_vnd: number;
-  ops_decision: OpsDecision;
+  risk_score: number;
+  reason_codes: V2RiskReasonCode[];
   created_at: string;
-  resolved_at: string | null;
-}
-
-export interface AuditLogRecord {
-  id: string;
-  case_id: string;
-  actor: AuditActor;
-  action: string;
-  previous_state: string;
-  new_state: string;
-  reason: string;
-  timestamp: string;
-}
-
-export interface BudgetImpactSummary {
-  category: BudgetCategory | string;
-  monthly_limit: number;
-  spent_before: number;
-  spent_after: number;
-  is_over_budget: boolean;
-  over_budget_amount: number;
-  suggestion: string;
-}
-
-export interface MiraCopilotResponse {
-  intent: 'PAYMENT_EXECUTION' | 'BUDGET_INQUIRY' | 'SCAM_LINK_SCAN' | 'GENERAL_FINANCE_HELP';
-  mira_reply_text: string;
-  payment_draft: {
-    recipient_name: string;
-    recipient_account: string;
-    bank_or_wallet_name?: string;
-    is_trusted_contact: boolean;
-    amount: number;
-    category: string;
-    note: string;
-    budget_impact: BudgetImpactSummary | null;
-  } | null;
-  scam_scan_result: PhishingScanResult | null;
-}
-
-export interface RiskInterventionResponse {
-  scam_pattern_code: string;
-  scam_pattern_name: string;
-  confidence_percent: number;
-  user_intervention: {
-    headline: string;
-    empathy_explanation: string;
-    reflection_questions: string[];
-  };
-  fintech_ops_brief: OpsSummaryLines;
-  source: 'gemini' | 'fallback';
 }

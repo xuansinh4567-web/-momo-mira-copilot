@@ -1,0 +1,35 @@
+{
+  "id": "TC-043",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Phụ huynh chuyển 600k đóng quỹ lớp đầu năm cho hội trưởng phụ huynh đang nhận tiền từ 13 phụ huynh khác trong giờ họp.",
+  "sender": {
+    "sender_full_name": "NGUYEN THI THU TRANG",
+    "wallet_balance_vnd": 7400000,
+    "tx_hour_24": 9,
+    "saved_trusted_keys": [
+      "MOMO:0903554433"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0903554433",
+    "amount_vnd": 600000,
+    "claimed_recipient_label": "Me be Bo thu quy lop 3A",
+    "message": "Me Gia Han dong quy lop 3A HK1",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAN THI THU HIEN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1180,
+    "momo_fan_in_60m": 13,
+    "on_us_cashout_ratio_15m": 0.02,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

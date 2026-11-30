@@ -1,0 +1,36 @@
+{
+  "id": "TC-038",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Tài khoản Facebook của bạn thân bị hack nhắn nhờ chuyển hộ 11 triệu vào tài khoản MB Bank số đẹp trùng số điện thoại nhưng đứng tên người lạ hoàn toàn.",
+  "sender": {
+    "sender_full_name": "HOANG GIA BAO",
+    "wallet_balance_vnd": 13000000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "MOMO:0932112233",
+      "VCB:0071008899001"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "0932112233",
+    "amount_vnd": 11000000,
+    "claimed_recipient_label": "Thang Khang ban than",
+    "message": "Tao chuyen truoc 11tr mai gui lai nha",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VAN CHIEN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 21000000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

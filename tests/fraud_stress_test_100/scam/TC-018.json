@@ -1,0 +1,36 @@
+{
+  "id": "TC-018",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Kẻ lừa đảo chiếm quyền Zalo sếp cũ rồi nhắn mượn 15 triệu gấp, yêu cầu chuyển vào tài khoản VIB có tên na ná nhưng STK hoàn toàn lạ.",
+  "sender": {
+    "sender_full_name": "DINH CONG SON",
+    "wallet_balance_vnd": 17500000,
+    "tx_hour_24": 17,
+    "saved_trusted_keys": [
+      "TCB:19031122334455",
+      "MOMO:0903123789"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VIB",
+    "account_number": "601704060998877",
+    "amount_vnd": 15000000,
+    "claimed_recipient_label": "Anh Tuan Giam doc muon gap",
+    "message": "Em Son gui anh Tuan muon thanh toan doi tac",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM ANH TUAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 42000000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

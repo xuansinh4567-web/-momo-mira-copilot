@@ -1,0 +1,36 @@
+{
+  "id": "TC-004",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Nhân viên văn phòng chuyển 150k tiền ăn trưa cho thủ quỹ công ty đang gom tiền từ 14 đồng nghiệp nhưng không rút tẩu tán.",
+  "sender": {
+    "sender_full_name": "VO HOANG NAM",
+    "wallet_balance_vnd": 4500000,
+    "tx_hour_24": 12,
+    "saved_trusted_keys": [
+      "MOMO:0938111222",
+      "TCB:19034567890123"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0938111222",
+    "amount_vnd": 150000,
+    "claimed_recipient_label": "Chi Lan thu quy phong IT",
+    "message": "Nam gui tien com trua va tra sua",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THI NGOC LAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1120,
+    "momo_fan_in_60m": 14,
+    "on_us_cashout_ratio_15m": 0.05,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

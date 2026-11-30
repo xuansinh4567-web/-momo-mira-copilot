@@ -1,0 +1,35 @@
+{
+  "id": "TC-072",
+  "scenario_group": "Authority Impersonation Scam",
+  "description_vi": "Đối tượng giả danh nhân viên Cục Quản lý Xuất nhập cảnh báo hộ chiếu có vấn đề, ép chuyển 21 triệu vào tài khoản cá nhân mới tinh.",
+  "sender": {
+    "sender_full_name": "VO THI THANH THAO",
+    "wallet_balance_vnd": 22500000,
+    "tx_hour_24": 14,
+    "saved_trusted_keys": [
+      "MOMO:0909223311"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MSB",
+    "account_number": "03001018877665",
+    "amount_vnd": 21000000,
+    "claimed_recipient_label": "Cuc Xuat nhap canh Bo Cong An",
+    "message": "Dong tien ky quy xac minh ho chieu",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN VAN QUANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 0,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 39000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

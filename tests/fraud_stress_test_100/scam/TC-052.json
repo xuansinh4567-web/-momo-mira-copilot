@@ -1,0 +1,35 @@
+{
+  "id": "TC-052",
+  "scenario_group": "Authority Impersonation Scam",
+  "description_vi": "Kẻ gian giả danh cán bộ Bảo hiểm Xã hội báo thẻ BHYT bị trục lợi, yêu cầu chuyển 16 triệu vào tài khoản cá nhân mới mở để xác minh.",
+  "sender": {
+    "sender_full_name": "PHAM THI KIM DUNG",
+    "wallet_balance_vnd": 17800000,
+    "tx_hour_24": 10,
+    "saved_trusted_keys": [
+      "MOMO:0983112244"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "BIDV",
+    "account_number": "14110008877665",
+    "amount_vnd": 16000000,
+    "claimed_recipient_label": "Bao hiem Xa hoi Viet Nam",
+    "message": "Chuyen tien bao lanh xac minh BHYT",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VAN CUONG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 31000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

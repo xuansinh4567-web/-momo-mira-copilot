@@ -1,0 +1,35 @@
+{
+  "id": "TC-085",
+  "scenario_group": "Micro-Payment New Account",
+  "description_vi": "Khách trả 60k tiền bánh mì và nước ép cho tiệm ăn sáng mới mở ví nội bộ được 1 ngày.",
+  "sender": {
+    "sender_full_name": "NGUYEN THI HA",
+    "wallet_balance_vnd": 1800000,
+    "tx_hour_24": 7,
+    "saved_trusted_keys": [
+      "MOMO:0902113344"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0349112233",
+    "amount_vnd": 60000,
+    "claimed_recipient_label": "Tiem banh mi co Huong",
+    "message": "Tra tien 2 o banh mi thit nuong",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN THI HUONG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 5,
+    "on_us_cashout_ratio_15m": 0.0,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

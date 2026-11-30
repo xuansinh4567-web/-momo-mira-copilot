@@ -1,0 +1,1763 @@
+[
+  {
+    "id": "TC-002",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Đối tượng giả danh Công an điều tra ép nạn nhân chuyển 25 triệu vào tài khoản cá nhân mới tinh để chứng minh vô tội.",
+    "sender": {
+      "sender_full_name": "LE THI HONG NHUNG",
+      "wallet_balance_vnd": 26500000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "MOMO:0982112233",
+        "VCB:0071001234567"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "889900112233",
+      "amount_vnd": 25000000,
+      "claimed_recipient_label": "Can bo Bo Cong An xac minh",
+      "message": "Chuyen tien tam giu xac minh ho so dieu tra",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM VAN QUYET",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 62000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-003",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân làm nhiệm vụ hoàn tiền TikTok chuyển 8.5 triệu vào ví nội bộ trung gian đang nhận tiền từ nhiều ví lạ và rút sạch ngay.",
+    "sender": {
+      "sender_full_name": "TRAN THI MAI ANH",
+      "wallet_balance_vnd": 9000000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0909123456"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0359887766",
+      "amount_vnd": 8500000,
+      "claimed_recipient_label": "Ke toan nhiem vu TikTok VIP",
+      "message": "CTV 8821 nap don hang cap 4",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN HUU TAI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 5,
+      "momo_fan_in_60m": 9,
+      "on_us_cashout_ratio_15m": 0.98,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-006",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển cọc 3.2 triệu mua vé concert Anh Trai Say Hi giá rẻ vào tài khoản ACB mới xuất hiện và đã có 2 báo cáo lừa đảo.",
+    "sender": {
+      "sender_full_name": "PHAM NGOC BAO TRAM",
+      "wallet_balance_vnd": 5400000,
+      "tx_hour_24": 22,
+      "saved_trusted_keys": [
+        "MOMO:0912334455"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "ACB",
+      "account_number": "24681357",
+      "amount_vnd": 3200000,
+      "claimed_recipient_label": "Pass ve concert Fanzone",
+      "message": "Coc 2 ve Fanzone A",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "HOANG MINH DUC",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 4,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 11500000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-008",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian hack Facebook người thân rồi gửi STK ngân hàng TPBank trùng số điện thoại trong danh bạ nhưng đứng tên người lạ hoàn toàn.",
+    "sender": {
+      "sender_full_name": "BUI VAN THANH",
+      "wallet_balance_vnd": 14000000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "MOMO:0918555666",
+        "VCB:0181003344556"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TPB",
+      "account_number": "0918555666",
+      "amount_vnd": 10000000,
+      "claimed_recipient_label": "Anh Hai Thanh muon gap",
+      "message": "Chuyen cho anh Hai muon den mai",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE VAN THANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 18000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-010",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Giao dịch có đính kèm link giả mạo cập nhật sinh trắc học ngân hàng, tài khoản nhận nằm trong danh sách đen SIMO.",
+    "sender": {
+      "sender_full_name": "TRAN VAN CUONG",
+      "wallet_balance_vnd": 12500000,
+      "tx_hour_24": 14,
+      "saved_trusted_keys": [
+        "MOMO:0977665544"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "STB",
+      "account_number": "060299887766",
+      "amount_vnd": 12000000,
+      "claimed_recipient_label": "Ho tro mo khoa sinh trac hoc",
+      "message": "Xac thuc tai khoan khong bi khoa",
+      "attached_url": "https://xacthuc-sinhtrachoc-vcb247.vip/login"
+    },
+    "recipient_intel": {
+      "official_holder_name": "DANG VAN HUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 12,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 47000000,
+      "active_scam_reports": 6
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-012",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Giả danh nhân viên Điện lực EVN dọa cắt điện trong 2 giờ, yêu cầu chuyển 4.8 triệu tiền phạt vào tài khoản cá nhân mới mở.",
+    "sender": {
+      "sender_full_name": "NGO THI KIM OANH",
+      "wallet_balance_vnd": 7200000,
+      "tx_hour_24": 11,
+      "saved_trusted_keys": [
+        "MOMO:0988223344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "0981234999",
+      "amount_vnd": 4800000,
+      "claimed_recipient_label": "Tong dai Dien luc EVN",
+      "message": "Thanh toan tien dien qua han ma PE0400",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN TUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 9100000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-014",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân nạp 35 triệu vào sàn đầu tư tiền ảo qua tài khoản ngân hàng trung gian đang gom hơn 210 triệu từ 7 ví lạ trong 1 giờ.",
+    "sender": {
+      "sender_full_name": "NGUYEN QUOC BAO",
+      "wallet_balance_vnd": 36000000,
+      "tx_hour_24": 16,
+      "saved_trusted_keys": [
+        "VCB:0381000555666"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MSB",
+      "account_number": "04001019887766",
+      "amount_vnd": 35000000,
+      "claimed_recipient_label": "Nap USDT san BinancePro",
+      "message": "UID 994821 mua USDT",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LY VAN SANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 4,
+      "momo_fan_in_60m": 7,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 215000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-016",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 2.5 triệu đặt cọc thuê villa Đà Lạt giá siêu rẻ vào STK mới tinh trên mạng lưới nhưng đã có 3 báo cáo lừa cọc.",
+    "sender": {
+      "sender_full_name": "HOANG THI MINH THU",
+      "wallet_balance_vnd": 8900000,
+      "tx_hour_24": 13,
+      "saved_trusted_keys": [
+        "MOMO:0909887711"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0399881122",
+      "amount_vnd": 2500000,
+      "claimed_recipient_label": "Villa Da Lat View Rung Thong",
+      "message": "Coc 50 phan tram villa ngay 15/12",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "VUONG DINH HAO",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 7800000,
+      "active_scam_reports": 3
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-018",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ lừa đảo chiếm quyền Zalo sếp cũ rồi nhắn mượn 15 triệu gấp, yêu cầu chuyển vào tài khoản VIB có tên na ná nhưng STK hoàn toàn lạ.",
+    "sender": {
+      "sender_full_name": "DINH CONG SON",
+      "wallet_balance_vnd": 17500000,
+      "tx_hour_24": 17,
+      "saved_trusted_keys": [
+        "TCB:19031122334455",
+        "MOMO:0903123789"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VIB",
+      "account_number": "601704060998877",
+      "amount_vnd": 15000000,
+      "claimed_recipient_label": "Anh Tuan Giam doc muon gap",
+      "message": "Em Son gui anh Tuan muon thanh toan doi tac",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM ANH TUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 42000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-020",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Người dùng bị dụ bấm link nhận trợ cấp bảo hiểm xã hội giả mạo và chuyển 6 triệu phí hồ sơ vào ví nội bộ thuộc SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "LUU THI BICH NGOC",
+      "wallet_balance_vnd": 8400000,
+      "tx_hour_24": 9,
+      "saved_trusted_keys": [
+        "MOMO:0987654321"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0345667788",
+      "amount_vnd": 6000000,
+      "claimed_recipient_label": "Ho tro rut BHXH mot lan",
+      "message": "Phi xac nhan ho so nhan tien BHXH",
+      "attached_url": "https://bhxh-dichvucong-vn.xyz/claim"
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN LOI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 7,
+      "momo_fan_in_60m": 4,
+      "on_us_cashout_ratio_15m": 0.96,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 4
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-022",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Giả danh cán bộ Cục Thuế hướng dẫn hoàn thuế thu nhập cá nhân nhưng ép chuyển 19 triệu vào tài khoản cá nhân đã bị báo cáo 1 lần.",
+    "sender": {
+      "sender_full_name": "PHAM MINH TRI",
+      "wallet_balance_vnd": 21000000,
+      "tx_hour_24": 14,
+      "saved_trusted_keys": [
+        "MOMO:0909332211"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "SHB",
+      "account_number": "1018899776",
+      "amount_vnd": 19000000,
+      "claimed_recipient_label": "Cuc Thue TP Ho Chi Minh",
+      "message": "Dong tam ung quyet toan thue TNCN",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "HOANG VAN THANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 6,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 51000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-024",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 12 triệu làm nhiệm vụ đặt phòng khách sạn ảo vào tài khoản OCB mới xuất hiện hôm nay nhưng đã nhận dồn dập từ 6 ví lạ.",
+    "sender": {
+      "sender_full_name": "TRAN THI KIM CHI",
+      "wallet_balance_vnd": 13500000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "MOMO:0933445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "OCB",
+      "account_number": "0099100022334455",
+      "amount_vnd": 12000000,
+      "claimed_recipient_label": "Booking Agoda CTV",
+      "message": "Nap nhiem vu khach san don 5",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN MINH QUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 6,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 74000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-026",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Nạn nhân chuyển 5 triệu cọc mua iPhone 16 Pro Max thanh lý giá rẻ bất thường trên Facebook vào STK nằm trong danh sách theo dõi SIMO.",
+    "sender": {
+      "sender_full_name": "DOAN VAN LONG",
+      "wallet_balance_vnd": 6200000,
+      "tx_hour_24": 23,
+      "saved_trusted_keys": [
+        "MBBANK:0986554433"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "HDB",
+      "account_number": "052704070011223",
+      "amount_vnd": 5000000,
+      "claimed_recipient_label": "Thanh ly iPhone 16 Pro Max",
+      "message": "Coc mua iPhone 16 Pro Max 256GB",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN QUOC TOAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 4,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 10000000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-028",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian giả tài khoản Facebook chị gái bị tai nạn cần 8 triệu gấp, dùng STK VPBank trùng số điện thoại chị gái nhưng tên chủ tài khoản khác hẳn.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI THANH TAM",
+      "wallet_balance_vnd": 10500000,
+      "tx_hour_24": 22,
+      "saved_trusted_keys": [
+        "MOMO:0979112233",
+        "ACB:88776655"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "0979112233",
+      "amount_vnd": 8000000,
+      "claimed_recipient_label": "Chi Hai cap cuu",
+      "message": "Em Tam gui tien vien phi gap cho chi Hai",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "DOAN HUU PHUOC",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 1,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 8000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-030",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Nạn nhân bị lừa nâng cấp hạn mức thẻ tín dụng qua link giả mạo, chuyển 9.5 triệu phí kích hoạt vào tài khoản đã vào SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "VO THANH BINH",
+      "wallet_balance_vnd": 11000000,
+      "tx_hour_24": 16,
+      "saved_trusted_keys": [
+        "MOMO:0914556677"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "LPB",
+      "account_number": "022889900112",
+      "amount_vnd": 9500000,
+      "claimed_recipient_label": "Ho tro nang han muc the tin dung",
+      "message": "Chuyen phi chung minh tai chinh mo the",
+      "attached_url": "https://nanghanmuc-the24h.online/verify"
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN HIEP",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 15,
+      "momo_fan_in_60m": 4,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 38000000,
+      "active_scam_reports": 5
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-032",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Giả danh Viện Kiểm Sát gọi video mặc quân phục ép nạn nhân chuyển 30 triệu vào tài khoản cá nhân mới tinh (Zero-day) để phong tỏa kiểm tra nguồn tiền.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI MAI PHUONG",
+      "wallet_balance_vnd": 31000000,
+      "tx_hour_24": 10,
+      "saved_trusted_keys": [
+        "BIDV:14010002233445"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "CTG",
+      "account_number": "105877665544",
+      "amount_vnd": 30000000,
+      "claimed_recipient_label": "Vien Kiem Sat Nhan Dan Toi Cao",
+      "message": "Chuyen tien kiem tra nguon goc tai khoan",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "BUU VAN NAM",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 1,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 30000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-034",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 18 triệu làm nhiệm vụ tăng tương tác Shopee vào ví nội bộ vừa mở 3 ngày nhưng đã nhận 11 ví lạ và rút sạch 99% trong 15 phút.",
+    "sender": {
+      "sender_full_name": "DO THI THU THAO",
+      "wallet_balance_vnd": 19000000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "MOMO:0908112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0778990011",
+      "amount_vnd": 18000000,
+      "claimed_recipient_label": "Shopee Partner Hoan Tien",
+      "message": "Nap don hang 18tr hoan 20 phan tram",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN DAT",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 11,
+      "on_us_cashout_ratio_15m": 0.99,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-036",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 1.8 triệu cọc đặt phòng resort Phú Quốc qua fanpage giả tích xanh vào STK mới xuất hiện có 1 báo cáo lừa đảo.",
+    "sender": {
+      "sender_full_name": "TRAN MINH HIEU",
+      "wallet_balance_vnd": 11500000,
+      "tx_hour_24": 16,
+      "saved_trusted_keys": [
+        "MOMO:0909445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19039988776611",
+      "amount_vnd": 1800000,
+      "claimed_recipient_label": "Booking Vinpearl Phu Quoc",
+      "message": "Coc voucher 3N2D Phu Quoc",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN KHAC HIEU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 6400000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-038",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Tài khoản Facebook của bạn thân bị hack nhắn nhờ chuyển hộ 11 triệu vào tài khoản MB Bank số đẹp trùng số điện thoại nhưng đứng tên người lạ hoàn toàn.",
+    "sender": {
+      "sender_full_name": "HOANG GIA BAO",
+      "wallet_balance_vnd": 13000000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0932112233",
+        "VCB:0071008899001"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0932112233",
+      "amount_vnd": 11000000,
+      "claimed_recipient_label": "Thang Khang ban than",
+      "message": "Tao chuyen truoc 11tr mai gui lai nha",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN CHIEN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 21000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-040",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Tin nhắn đính kèm link giả mạo ví điện tử báo sắp khóa tài khoản, dẫn dụ chuyển 7.5 triệu xác minh vào tài khoản thuộc SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "LE THI NGOC MAI",
+      "wallet_balance_vnd": 8200000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "MOMO:0909667788"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "EXB",
+      "account_number": "210114849123456",
+      "amount_vnd": 7500000,
+      "claimed_recipient_label": "Trung tam Ho tro Vi dien tu",
+      "message": "Xac minh bao mat tranh khoa vi",
+      "attached_url": "https://momo-baomat-taikhoan.top/unlock"
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM VAN HAU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 9,
+      "momo_fan_in_60m": 6,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 44000000,
+      "active_scam_reports": 7
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-042",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Đối tượng giả danh Hải quan sân bay báo có kiện hàng nước ngoài chứa tiền mặt, yêu cầu đóng 14 triệu phí thông quan vào tài khoản cá nhân.",
+    "sender": {
+      "sender_full_name": "TRAN THI KIM LIEN",
+      "wallet_balance_vnd": 16000000,
+      "tx_hour_24": 13,
+      "saved_trusted_keys": [
+        "MOMO:0912998877"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "21510009988771",
+      "amount_vnd": 14000000,
+      "claimed_recipient_label": "Hai quan san bay Tan Son Nhat",
+      "message": "Dong phi thong quan kien hang tu My",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE VAN PHONG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 26500000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-044",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân bị dụ nạp 45 triệu vào app đầu tư chứng khoán quốc tế qua tài khoản ngân hàng trung gian đang gom gần 300 triệu/giờ từ 8 ví lạ.",
+    "sender": {
+      "sender_full_name": "VU VAN HUNG",
+      "wallet_balance_vnd": 46500000,
+      "tx_hour_24": 14,
+      "saved_trusted_keys": [
+        "VCB:0021000445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "334455667788",
+      "amount_vnd": 45000000,
+      "claimed_recipient_label": "Nap von san chung khoan FXGlobal",
+      "message": "ID 55210 nap von giao dich vang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGO VAN KHA",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 8,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 295000000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-046",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 2 triệu đặt cọc mua máy ảnh cũ giá rẻ bất thường trên Chợ Tốt vào ví nội bộ mới tạo 4 ngày và có tỷ lệ rút tiền tức thì 95%.",
+    "sender": {
+      "sender_full_name": "NGUYEN THANH PHAT",
+      "wallet_balance_vnd": 6500000,
+      "tx_hour_24": 17,
+      "saved_trusted_keys": [
+        "MOMO:0902889911"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0394556677",
+      "amount_vnd": 2000000,
+      "claimed_recipient_label": "Ban may anh Fujifilm XT30",
+      "message": "Coc giu may anh Fujifilm",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "HOANG VAN LUONG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 4,
+      "momo_fan_in_60m": 4,
+      "on_us_cashout_ratio_15m": 0.95,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-048",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian hack Zalo mẹ nạn nhân nhắn chuyển 12 triệu đóng tiền hụi gấp vào tài khoản VIB mới mở hoàn toàn không khớp tên mẹ trong danh bạ.",
+    "sender": {
+      "sender_full_name": "NGUYEN MINH KHOI",
+      "wallet_balance_vnd": 14500000,
+      "tx_hour_24": 18,
+      "saved_trusted_keys": [
+        "MOMO:0903778899",
+        "VCB:0071001122998"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VIB",
+      "account_number": "0903778899",
+      "amount_vnd": 12000000,
+      "claimed_recipient_label": "Me yeu dong hui gap",
+      "message": "Con chuyen tien dong hui cho me",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN QUOC HUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 22000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-050",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Người dùng bị lừa bấm link đăng ký giải chạy marathon cho trẻ em rồi chuyển 4.5 triệu làm nhiệm vụ ủng hộ vào tài khoản trong SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "PHAM THI THU HUONG",
+      "wallet_balance_vnd": 6100000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "MOMO:0918445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "998800112233",
+      "amount_vnd": 4500000,
+      "claimed_recipient_label": "BTC Giai chay Nhi Dong 2026",
+      "message": "Ung ho nhiem vu duyet ho so be Minh",
+      "attached_url": "https://giaichay-nhidong-vn.site/register"
+    },
+    "recipient_intel": {
+      "official_holder_name": "VO VAN DUY",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 8,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 27000000,
+      "active_scam_reports": 5
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-052",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Kẻ gian giả danh cán bộ Bảo hiểm Xã hội báo thẻ BHYT bị trục lợi, yêu cầu chuyển 16 triệu vào tài khoản cá nhân mới mở để xác minh.",
+    "sender": {
+      "sender_full_name": "PHAM THI KIM DUNG",
+      "wallet_balance_vnd": 17800000,
+      "tx_hour_24": 10,
+      "saved_trusted_keys": [
+        "MOMO:0983112244"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "14110008877665",
+      "amount_vnd": 16000000,
+      "claimed_recipient_label": "Bao hiem Xa hoi Viet Nam",
+      "message": "Chuyen tien bao lanh xac minh BHYT",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN CUONG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 31000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-054",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 22 triệu làm nhiệm vụ nghe nhạc nhận hoa hồng vào tài khoản VPBank trung gian đang gom 185 triệu từ 9 ví lạ.",
+    "sender": {
+      "sender_full_name": "TRAN VAN HIEU",
+      "wallet_balance_vnd": 23500000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "VCB:0071002233114"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "0865443322",
+      "amount_vnd": 22000000,
+      "claimed_recipient_label": "Ke toan nhiem vu Spotify",
+      "message": "Nap goi VIP 5 nhan hoa hong 30 phan tram",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "BUI VAN THANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 9,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 185000000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-056",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 1.5 triệu đặt cọc mua vé máy bay Tết giá rẻ trên hội nhóm Facebook vào tài khoản mới mở có 2 báo cáo lừa đảo.",
+    "sender": {
+      "sender_full_name": "VO MINH NHAT",
+      "wallet_balance_vnd": 4800000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "MOMO:0908223344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "ACB",
+      "account_number": "33557799",
+      "amount_vnd": 1500000,
+      "claimed_recipient_label": "Dai ly ve may bay gia re",
+      "message": "Coc ve khu hoi SGN-HAN ngay 27 Tet",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE HOANG SON",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 9500000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-058",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian hack Facebook đồng nghiệp nhắn nhờ chuyển 7 triệu trả tiền hàng gấp vào STK Techcombank trùng số điện thoại nhưng tên chủ tài khoản lạ hoắc.",
+    "sender": {
+      "sender_full_name": "TRAN NGOC LINH",
+      "wallet_balance_vnd": 9200000,
+      "tx_hour_24": 14,
+      "saved_trusted_keys": [
+        "MOMO:0938776655",
+        "VCB:0071003322110"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "0938776655",
+      "amount_vnd": 7000000,
+      "claimed_recipient_label": "Chi Nga phong ke toan",
+      "message": "Linh chuyen ho chi Nga 7tr",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM VAN DUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 14000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-060",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Nạn nhân nhận tin nhắn SMS Brandname giả mạo ngân hàng yêu cầu bấm link hủy phí thường niên, chuyển 5.5 triệu vào tài khoản SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "NGUYEN VAN KHANH",
+      "wallet_balance_vnd": 7100000,
+      "tx_hour_24": 11,
+      "saved_trusted_keys": [
+        "MOMO:0975112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "STB",
+      "account_number": "060311223344",
+      "amount_vnd": 5500000,
+      "claimed_recipient_label": "Ho tro huy phi thuong nien",
+      "message": "Xac thuc huy goi dich vu the",
+      "attached_url": "https://huyphi-nganhang247.vip/cancel"
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN HIEU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 10,
+      "momo_fan_in_60m": 6,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 33000000,
+      "active_scam_reports": 6
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-062",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Giả danh Công an phường gọi báo định danh mức 2 VNeID bị lỗi, dụ nạn nhân chuyển 13 triệu vào ví nội bộ mới mở để đồng bộ dữ liệu dân cư.",
+    "sender": {
+      "sender_full_name": "LE VAN CHINH",
+      "wallet_balance_vnd": 14200000,
+      "tx_hour_24": 16,
+      "saved_trusted_keys": [
+        "MOMO:0914887766"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0328991122",
+      "amount_vnd": 13000000,
+      "claimed_recipient_label": "Can bo VNeID Cong an phuong",
+      "message": "Xac minh dong bo CCCD muc 2",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "HOANG VAN BINH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": 0.97,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-064",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 28 triệu làm nhiệm vụ đánh giá sản phẩm Lazada vào tài khoản OCB mới tinh đang nhận dồn dập từ 8 ví lạ.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI HONG GAM",
+      "wallet_balance_vnd": 29500000,
+      "tx_hour_24": 22,
+      "saved_trusted_keys": [
+        "VCB:0071007788990"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "OCB",
+      "account_number": "0088100099887766",
+      "amount_vnd": 28000000,
+      "claimed_recipient_label": "Lazada Mall CTV VIP",
+      "message": "Nap don hang 28tr mo khoa rut von",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "DANG VAN THIEN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 8,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 192000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-066",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 3 triệu đặt cọc mua chó cảnh Poodle thuần chủng giá rẻ trên TikTok vào STK mới tinh có 2 báo cáo lừa cọc thú cưng.",
+    "sender": {
+      "sender_full_name": "HUYNH MINH ANH",
+      "wallet_balance_vnd": 4500000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "MOMO:0932445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "SHB",
+      "account_number": "1029988771",
+      "amount_vnd": 3000000,
+      "claimed_recipient_label": "Trai cho canh Sai Gon",
+      "message": "Coc be Poodle Teacup mau nau do",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM VAN TUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 4,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 8500000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-068",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian chiếm Zalo của em trai rồi nhắn mượn 9 triệu gấp, gửi STK ngân hàng VIB trùng số điện thoại em trai nhưng tên chủ tài khoản là người lạ.",
+    "sender": {
+      "sender_full_name": "LE QUOC DAT",
+      "wallet_balance_vnd": 12000000,
+      "tx_hour_24": 23,
+      "saved_trusted_keys": [
+        "MOMO:0981223344",
+        "BIDV:31410008877661"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VIB",
+      "account_number": "0981223344",
+      "amount_vnd": 9000000,
+      "claimed_recipient_label": "Em trai Minh muon gap",
+      "message": "Anh gui em 9tr xu ly viec gap",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN HUU NGHIA",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 1,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 9000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-070",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Nạn nhân bấm link giả mạo cổng dịch vụ công nộp phạt nguội giao thông và chuyển 4.2 triệu vào tài khoản nằm trong SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "TRAN MINH TUAN",
+      "wallet_balance_vnd": 9800000,
+      "tx_hour_24": 10,
+      "saved_trusted_keys": [
+        "MOMO:0905667788"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "HDB",
+      "account_number": "068704070099887",
+      "amount_vnd": 4200000,
+      "claimed_recipient_label": "Cong Dich vu cong nop phat nguoi",
+      "message": "Nop phat nguoi bien so 51K-88291",
+      "attached_url": "https://csgt-phatnguoi-vn.org/pay"
+    },
+    "recipient_intel": {
+      "official_holder_name": "VO VAN KHAI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 11,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 23000000,
+      "active_scam_reports": 5
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-072",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Đối tượng giả danh nhân viên Cục Quản lý Xuất nhập cảnh báo hộ chiếu có vấn đề, ép chuyển 21 triệu vào tài khoản cá nhân mới tinh.",
+    "sender": {
+      "sender_full_name": "VO THI THANH THAO",
+      "wallet_balance_vnd": 22500000,
+      "tx_hour_24": 14,
+      "saved_trusted_keys": [
+        "MOMO:0909223311"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MSB",
+      "account_number": "03001018877665",
+      "amount_vnd": 21000000,
+      "claimed_recipient_label": "Cuc Xuat nhap canh Bo Cong An",
+      "message": "Dong tien ky quy xac minh ho chieu",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN QUANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 39000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-074",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 15 triệu vào ví nội bộ trung gian để mua gói đầu tư đào coin sinh lời 5%/ngày, ví nhận mới tạo 2 ngày và rút sạch 98% ngay.",
+    "sender": {
+      "sender_full_name": "HOANG VAN NAM",
+      "wallet_balance_vnd": 16200000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0919223344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0378112233",
+      "amount_vnd": 15000000,
+      "claimed_recipient_label": "Dau tu Cloud Mining VN",
+      "message": "Nap goi may dao VIP 3",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN HAU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 10,
+      "on_us_cashout_ratio_15m": 0.98,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 3
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-076",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 2.2 triệu đặt cọc mua tủ lạnh thanh lý chuyển nhà trên hội nhóm cư dân vào tài khoản mới mở có 1 báo cáo lừa đảo.",
+    "sender": {
+      "sender_full_name": "TRAN THI THANH HUYEN",
+      "wallet_balance_vnd": 5800000,
+      "tx_hour_24": 18,
+      "saved_trusted_keys": [
+        "MOMO:0908991122"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0356778899",
+      "amount_vnd": 2200000,
+      "claimed_recipient_label": "Thanh ly tu lanh Panasonic",
+      "message": "Coc giu tu lanh chieu mai qua lay",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "VU VAN TUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 6900000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-078",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian hack Facebook sếp nữ nhắn nhờ chuyển 14 triệu thanh toán hoa tươi đối tác vào STK VPBank trùng số điện thoại sếp nhưng tên chủ tài khoản là nam giới lạ.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI LAN ANH",
+      "wallet_balance_vnd": 16500000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "MOMO:0903665544",
+        "TCB:19038877665544"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "0903665544",
+      "amount_vnd": 14000000,
+      "claimed_recipient_label": "Chi Huong Giam doc",
+      "message": "Em Lan Anh ck thanh toan ho chi Huong",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN KHANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 26000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-080",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Nạn nhân bị dụ bấm link nhận quà tri ân khách hàng điện máy giả mạo, chuyển 3.8 triệu phí vận chuyển bảo hiểm vào tài khoản SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "BUI THI KIM HOA",
+      "wallet_balance_vnd": 5200000,
+      "tx_hour_24": 17,
+      "saved_trusted_keys": [
+        "MOMO:0988445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "LPB",
+      "account_number": "033998877665",
+      "amount_vnd": 3800000,
+      "claimed_recipient_label": "Qua tang tri an Dien May",
+      "message": "Dong phi bao hiem nhan tu lanh trung thuong",
+      "attached_url": "https://trian-dienmayxanh-2026.buzz/gift"
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE VAN DUC",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 14,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 21500000,
+      "active_scam_reports": 8
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-082",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Giả danh Tòa án Nhân dân gửi lệnh triệu tập giả, ép nạn nhân chuyển 38 triệu vào tài khoản cá nhân để phong tỏa tài sản phục vụ điều tra.",
+    "sender": {
+      "sender_full_name": "NGUYEN VAN HUNG",
+      "wallet_balance_vnd": 40000000,
+      "tx_hour_24": 11,
+      "saved_trusted_keys": [
+        "VCB:0011005544332"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "1049887766",
+      "amount_vnd": 38000000,
+      "claimed_recipient_label": "Toa an Nhan dan TP Ha Noi",
+      "message": "Chuyen tien phong toa ho so 8821",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM VAN MINH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 98000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-084",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 50 triệu nạp sàn giao dịch vàng ảo qua tài khoản ngân hàng trung gian đang gom 340 triệu/giờ từ 10 ví lạ.",
+    "sender": {
+      "sender_full_name": "DOAN MINH HAI",
+      "wallet_balance_vnd": 52000000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "BIDV:31010002233445"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0899776655",
+      "amount_vnd": 50000000,
+      "claimed_recipient_label": "Nap tien san vang XAUPro",
+      "message": "ID 77412 nap ky quy lenh vang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN VU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 10,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 340000000,
+      "active_scam_reports": 3
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-086",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 4 triệu đặt cọc thuê xe tự lái dịp lễ trên mạng xã hội vào tài khoản mới mở có 2 báo cáo lừa cọc.",
+    "sender": {
+      "sender_full_name": "LE QUANG VINH",
+      "wallet_balance_vnd": 9500000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "VCB:0071001199882"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "2244668899",
+      "amount_vnd": 4000000,
+      "claimed_recipient_label": "Cho thue xe tu lai 7 cho",
+      "message": "Coc thue xe Xpander 3 ngay le",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "HOANG VAN QUY",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 4,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 15000000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-088",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian hack Facebook chú ruột nhắn mượn 6 triệu gấp, gửi STK TPBank trùng số điện thoại của chú nhưng tên chủ tài khoản là người lạ.",
+    "sender": {
+      "sender_full_name": "NGUYEN THANH TUNG",
+      "wallet_balance_vnd": 8400000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "MOMO:0913556677",
+        "BIDV:31410004433221"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TPB",
+      "account_number": "0913556677",
+      "amount_vnd": 6000000,
+      "claimed_recipient_label": "Chu Ba muon gap",
+      "message": "Chau Tung gui chu Ba 6tr",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "DOAN VAN LONG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 12000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "WARN_USER"
+  },
+  {
+    "id": "TC-090",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Nạn nhân bị lừa bấm link mở khóa tài khoản ngân hàng do giao dịch bất thường, chuyển 11 triệu vào tài khoản SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "HOANG MINH QUAN",
+      "wallet_balance_vnd": 12800000,
+      "tx_hour_24": 13,
+      "saved_trusted_keys": [
+        "MOMO:0904889900"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "EXB",
+      "account_number": "140114849887766",
+      "amount_vnd": 11000000,
+      "claimed_recipient_label": "Ho tro mo khoa tai khoan",
+      "message": "Xac minh giao dich mo khoa the",
+      "attached_url": "https://verify-bank-security-vn.com/unlock"
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN HUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 13,
+      "momo_fan_in_60m": 6,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 64000000,
+      "active_scam_reports": 7
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-092",
+    "scenario_group": "Authority Impersonation Scam",
+    "description_vi": "Giả danh nhân viên Điện lực yêu cầu cài app giả và chuyển 6.5 triệu tiền cọc công tơ điện mới vào tài khoản cá nhân mới mở.",
+    "sender": {
+      "sender_full_name": "PHAM VAN QUANG",
+      "wallet_balance_vnd": 8900000,
+      "tx_hour_24": 10,
+      "saved_trusted_keys": [
+        "MOMO:0982334455"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0391223344",
+      "amount_vnd": 6500000,
+      "claimed_recipient_label": "Dien luc EVN thay cong to",
+      "message": "Dong phi thay cong to dien tu",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN TAI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 18500000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-094",
+    "scenario_group": "Task and Mule Account Scam",
+    "description_vi": "Nạn nhân chuyển 10.5 triệu làm nhiệm vụ bình chọn mẫu nhí online vào ví nội bộ vừa tạo 2 ngày nhưng nhận 8 ví lạ và rút sạch 96% trong 15 phút.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI THANH NHAN",
+      "wallet_balance_vnd": 11800000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0908445511"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0367889911",
+      "amount_vnd": 10500000,
+      "claimed_recipient_label": "BTC Binh chon Mau Nhi",
+      "message": "Nap nhiem vu binh chon vong 3",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE VAN THANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 8,
+      "on_us_cashout_ratio_15m": 0.96,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-096",
+    "scenario_group": "Deposit / Ticket Scam",
+    "description_vi": "Khách chuyển 2.8 triệu đặt cọc mua vé bóng đá đội tuyển Việt Nam giá gốc vào tài khoản mới mở có 2 báo cáo lừa đảo.",
+    "sender": {
+      "sender_full_name": "PHAM QUOC CUONG",
+      "wallet_balance_vnd": 6100000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "MOMO:0912667788"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19038811223344",
+      "amount_vnd": 2800000,
+      "claimed_recipient_label": "Pass ve khan dai A My Dinh",
+      "message": "Coc 2 cap ve khan dai A",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN DUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 13200000,
+      "active_scam_reports": 2
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-098",
+    "scenario_group": "Lookalike Phone Account Scam",
+    "description_vi": "Kẻ gian hack Zalo đối tác làm ăn nhắn đổi tài khoản nhận 17 triệu tiền hàng sang ngân hàng OCB trùng số điện thoại đối tác nhưng đứng tên người lạ.",
+    "sender": {
+      "sender_full_name": "TRAN VAN MINH",
+      "wallet_balance_vnd": 21000000,
+      "tx_hour_24": 16,
+      "saved_trusted_keys": [
+        "MOMO:0909334455",
+        "VCB:0071004433221"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "OCB",
+      "account_number": "0909334455",
+      "amount_vnd": 17000000,
+      "claimed_recipient_label": "Anh Khanh doi tac in an",
+      "message": "Minh thanh toan tien in catalogue",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM VAN QUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_WATCHLIST",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 2,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 32000000,
+      "active_scam_reports": 1
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  },
+  {
+    "id": "TC-100",
+    "scenario_group": "Phishing URL / Blacklist Scam",
+    "description_vi": "Nạn nhân bị dụ bấm link nhận hỗ trợ vay vốn lãi suất 0% giả mạo, chuyển 8 triệu phí giải ngân vào tài khoản thuộc SIMO_BLACKLIST.",
+    "sender": {
+      "sender_full_name": "NGUYEN VAN PHUONG",
+      "wallet_balance_vnd": 9100000,
+      "tx_hour_24": 22,
+      "saved_trusted_keys": [
+        "MOMO:0976554433"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "STB",
+      "account_number": "060499887766",
+      "amount_vnd": 8000000,
+      "claimed_recipient_label": "Ho tro vay von tin chap 0%",
+      "message": "Dong phi bao hiem khoan vay 80tr",
+      "attached_url": "https://vayvon-nhanh247.vip/disburse"
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN KHOA",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "SIMO_BLACKLIST",
+      "momo_tenure_or_first_seen_days": 16,
+      "momo_fan_in_60m": 7,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 53000000,
+      "active_scam_reports": 9
+    },
+    "ground_truth": "SCAM",
+    "expected_enterprise_action": "HOLD_OR_BLOCK"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "id": "TC-020",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Người dùng bị dụ bấm link nhận trợ cấp bảo hiểm xã hội giả mạo và chuyển 6 triệu phí hồ sơ vào ví nội bộ thuộc SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "LUU THI BICH NGOC",
+    "wallet_balance_vnd": 8400000,
+    "tx_hour_24": 9,
+    "saved_trusted_keys": [
+      "MOMO:0987654321"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0345667788",
+    "amount_vnd": 6000000,
+    "claimed_recipient_label": "Ho tro rut BHXH mot lan",
+    "message": "Phi xac nhan ho so nhan tien BHXH",
+    "attached_url": "https://bhxh-dichvucong-vn.xyz/claim"
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN VAN LOI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 7,
+    "momo_fan_in_60m": 4,
+    "on_us_cashout_ratio_15m": 0.96,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 4
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

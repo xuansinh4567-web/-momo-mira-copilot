@@ -1,672 +1,260 @@
-import {
-  AuditLogRecord,
-  BudgetItem,
-  MuleAccountIntel,
-  PersonaId,
-  PersonaProfile,
-  RiskCaseRecord,
-  TransactionRecord,
-} from '@/types/mira';
+import { RecipientIntelProfile } from '@/types/mira';
 
-export const SEED_ANCHOR_ISO = '2026-11-28T10:30:00+07:00';
-
-export const SEED_PERSONAS: PersonaProfile[] = [
-  {
-    id: 'minh_sv',
-    full_name: 'Nguyễn Nhật Minh',
-    phone: '0909123456',
-    age: 20,
-    occupation: 'Sinh viên ĐH Bách Khoa',
-    avatar: 'NM',
-    wallet_balance: 5_250_000,
-    held_balance: 0,
-    avg_tx_amount: 185_000,
-    max_historical_tx: 1_500_000,
-    historical_tx_count: 14,
-    active_hours_range: '08:00-23:59',
-    weekly_tx_count: 9,
-    trusted_contacts: [
-      {
-        name: 'Đạt Thành',
-        account_number: '0903888889',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Bạn cùng lớp',
-      },
-      {
-        name: 'Minh Thư',
-        account_number: '0908666777',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Nhóm trưởng đồ án',
-      },
-      {
-        name: 'Gia Bảo',
-        account_number: '0914222333',
-        bank_or_wallet_name: 'MB Bank',
-        relationship: 'Bạn cùng trọ',
-      },
-      {
-        name: 'Quán Cơm Tấm Kali',
-        account_number: '19036888999012',
-        bank_or_wallet_name: 'Techcombank',
-        relationship: 'Quán ăn quen',
-      },
-      {
-        name: 'Cô Hạnh (Mẹ)',
-        account_number: '0901222333',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Gia đình',
-      },
-    ],
-    adaptive_verified_whitelist: [],
-  },
-  {
-    id: 'lan_tieuthuong',
-    full_name: 'Cô Nguyễn Thị Lan',
-    phone: '0902555666',
-    age: 52,
-    occupation: 'Tiểu thương chợ Bến Thành',
-    avatar: 'NL',
-    wallet_balance: 18_500_000,
-    held_balance: 0,
-    avg_tx_amount: 330_000,
-    max_historical_tx: 2_000_000,
-    historical_tx_count: 18,
-    active_hours_range: '06:00-21:00',
-    weekly_tx_count: 11,
-    trusted_contacts: [
-      {
-        name: 'Con gái Bảo Ngọc',
-        account_number: '0938111222',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Con gái',
-      },
-      {
-        name: 'Chú Tám Hải sản',
-        account_number: '0919333444',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Bạn hàng 10 năm',
-      },
-      {
-        name: 'Kho Rau Sạch Bình Điền',
-        account_number: '1018899001122',
-        bank_or_wallet_name: 'Vietcombank',
-        relationship: 'Nhà cung cấp cố định',
-      },
-      {
-        name: 'Tiệm Tạp Hóa Tư Hậu',
-        account_number: '0987444555',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Đối tác sạp bên',
-      },
-    ],
-    adaptive_verified_whitelist: [],
-  },
-  {
-    id: 'hoang_vp',
-    full_name: 'Anh Trần Minh Hoàng',
-    phone: '0918777888',
-    age: 32,
-    occupation: 'Kỹ sư Phần mềm',
-    avatar: 'TH',
-    wallet_balance: 24_800_000,
-    held_balance: 0,
-    avg_tx_amount: 850_000,
-    max_historical_tx: 8_000_000,
-    historical_tx_count: 16,
-    active_hours_range: '07:30-23:30',
-    weekly_tx_count: 10,
-    trusted_contacts: [
-      {
-        name: 'Vợ Thảo Vy',
-        account_number: '0907666555',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Gia đình',
-      },
-      {
-        name: 'Chị Hương (Chủ nhà)',
-        account_number: '0071001234567',
-        bank_or_wallet_name: 'Vietcombank',
-        relationship: 'Chủ căn hộ thuê',
-      },
-      {
-        name: 'Tuấn Anh (Đồng nghiệp)',
-        account_number: '0977222111',
-        bank_or_wallet_name: 'Ví MoMo',
-        relationship: 'Đồng nghiệp công ty',
-      },
-    ],
-    adaptive_verified_whitelist: [],
-  },
-];
-
-export const SEED_BUDGETS: BudgetItem[] = [
-  // Bạn Minh
-  { id: 'bdg_minh_food', persona_id: 'minh_sv', category: 'Ăn uống', monthly_limit: 2_000_000, current_spent: 1_850_000 },
-  { id: 'bdg_minh_move', persona_id: 'minh_sv', category: 'Di chuyển', monthly_limit: 500_000, current_spent: 320_000 },
-  { id: 'bdg_minh_bill', persona_id: 'minh_sv', category: 'Hóa đơn & Chợ', monthly_limit: 800_000, current_spent: 610_000 },
-  { id: 'bdg_minh_shop', persona_id: 'minh_sv', category: 'Mua sắm', monthly_limit: 1_200_000, current_spent: 780_000 },
-  { id: 'bdg_minh_fun', persona_id: 'minh_sv', category: 'Giải trí', monthly_limit: 600_000, current_spent: 200_000 },
-
-  // Cô Lan
-  { id: 'bdg_lan_food', persona_id: 'lan_tieuthuong', category: 'Ăn uống', monthly_limit: 3_000_000, current_spent: 1_750_000 },
-  { id: 'bdg_lan_bill', persona_id: 'lan_tieuthuong', category: 'Hóa đơn & Chợ', monthly_limit: 8_000_000, current_spent: 5_400_000 },
-  { id: 'bdg_lan_move', persona_id: 'lan_tieuthuong', category: 'Di chuyển', monthly_limit: 1_000_000, current_spent: 420_000 },
-  { id: 'bdg_lan_shop', persona_id: 'lan_tieuthuong', category: 'Mua sắm', monthly_limit: 2_000_000, current_spent: 890_000 },
-  { id: 'bdg_lan_fun', persona_id: 'lan_tieuthuong', category: 'Giải trí', monthly_limit: 500_000, current_spent: 150_000 },
-
-  // Anh Hoàng
-  { id: 'bdg_hoang_food', persona_id: 'hoang_vp', category: 'Ăn uống', monthly_limit: 6_000_000, current_spent: 3_800_000 },
-  { id: 'bdg_hoang_bill', persona_id: 'hoang_vp', category: 'Hóa đơn & Chợ', monthly_limit: 12_000_000, current_spent: 9_100_000 },
-  { id: 'bdg_hoang_move', persona_id: 'hoang_vp', category: 'Di chuyển', monthly_limit: 3_000_000, current_spent: 1_650_000 },
-  { id: 'bdg_hoang_shop', persona_id: 'hoang_vp', category: 'Mua sắm', monthly_limit: 8_000_000, current_spent: 4_200_000 },
-  { id: 'bdg_hoang_fun', persona_id: 'hoang_vp', category: 'Giải trí', monthly_limit: 3_500_000, current_spent: 1_900_000 },
-];
-
-/**
- * Kho tình báo tài khoản đích (MuleAccountIntel): bao gồm cả STK CLEAN (người bán hàng thật,
- * đối tác, tiệm đồ cũ uy tín), STK nghi vấn Mule Account (9988776655 và mạng lưới trung gian),
- * và STK đã bị SecOps đưa vào Blacklist (chặn tự động 100/100 theo RULE-09).
- */
-export const SEED_MULE_INTEL: MuleAccountIntel[] = [
-  // Danh sách sạch (Clean sellers / Merchants / Contacts)
-  {
-    account_number: '0903888889',
-    account_holder_name: 'PHAM DAT THANH',
-    bank_or_wallet_name: 'Ví MoMo',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Tài khoản cá nhân hoạt động ổn định 4 năm, không có báo cáo lừa đảo.',
-  },
-  {
-    account_number: '0908666777',
-    account_holder_name: 'LE MINH THU',
-    bank_or_wallet_name: 'Ví MoMo',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Tài khoản sinh viên xác thực eKYC đầy đủ, lịch sử giao dịch lành mạnh.',
-  },
-  {
-    account_number: '0938111222',
-    account_holder_name: 'NGUYEN BAO NGOC',
-    bank_or_wallet_name: 'Ví MoMo',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Tài khoản gia đình tin cậy, giao dịch hai chiều thường xuyên.',
-  },
-  {
-    account_number: '0919333444',
-    account_holder_name: 'TRAN VAN TAM',
-    bank_or_wallet_name: 'Ví MoMo',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Tiểu thương chợ đầu mối, xác thực hộ kinh doanh sạch.',
-  },
-  {
-    account_number: '0907666555',
-    account_holder_name: 'PHAN THAO VY',
-    bank_or_wallet_name: 'Ví MoMo',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Tài khoản sạch, lịch sử tương tác thường xuyên.',
-  },
-  {
-    account_number: '0912009988',
-    account_holder_name: 'LE ANH TUAN',
-    bank_or_wallet_name: 'Techcombank',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Người bán máy ảnh Second-hand xác thực CCCD, không có tiền sử khiếu nại.',
-  },
-  {
-    account_number: '19035566778899',
-    account_holder_name: 'CHU THI MAI',
-    bank_or_wallet_name: 'Vietcombank',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Chủ trọ / dịch vụ sửa xe khuya đã xác thực danh tính.',
-  },
-  {
-    account_number: '0945112233',
-    account_holder_name: 'PHONG KHAM DA KHOA TAM AN',
-    bank_or_wallet_name: 'BIDV',
-    risk_status: 'CLEAN',
-    recent_incoming_victim_count: 0,
-    reported_scam_type: null,
-    notes: 'Tài khoản cơ sở y tế hợp pháp, trực cấp cứu 24/7.',
-  },
-
-  // Tài khoản trung gian nghi vấn Mule Account (Sàn cứng >= 80đ + PENDING_HOLD)
-  {
-    account_number: '9988776655',
-    account_holder_name: 'NGUYEN VAN HUNG',
-    bank_or_wallet_name: 'MB Bank',
-    risk_status: 'SUSPECTED_MULE',
-    recent_incoming_victim_count: 4,
-    reported_scam_type: 'AUTHORITY_IMPERSONATION',
-    notes: 'Tài khoản nhận bất thường 4 giao dịch từ 4 nạn nhân khác tỉnh thành trong 45 phút qua và tẩu tán nhanh.',
-  },
-  {
-    account_number: '8877665544',
-    account_holder_name: 'TRAN DUC MANH',
-    bank_or_wallet_name: 'VPBank',
-    risk_status: 'SUSPECTED_MULE',
-    recent_incoming_victim_count: 3,
-    reported_scam_type: 'TASK_SCAM',
-    notes: 'Tài khoản gom tiền từ kịch bản tuyển CTV làm nhiệm vụ tăng hoa hồng Shopee/TikTok.',
-  },
-  {
-    account_number: '7766554433',
-    account_holder_name: 'PHAM VAN QUYET',
-    bank_or_wallet_name: 'Techcombank',
-    risk_status: 'SUSPECTED_MULE',
-    recent_incoming_victim_count: 5,
-    reported_scam_type: 'DEPOSIT_SCAM',
-    notes: 'Tài khoản mới mở 10 ngày, nhận hàng loạt tiền cọc nhỏ lẻ không hoàn trả.',
-  },
-
-  // Tài khoản ĐÃ BỊ BLACKLIST (Chặn thẳng 100/100 theo RULE-09)
-  {
-    account_number: '6666888899',
-    account_holder_name: 'HOANG VAN LUAT',
-    bank_or_wallet_name: 'ACB',
-    risk_status: 'BLACKLISTED',
-    recent_incoming_victim_count: 11,
-    reported_scam_type: 'AUTHORITY_IMPERSONATION',
-    notes: 'Đã khóa vĩnh viễn bởi Trung tâm An ninh MoMo: mạo danh Cán bộ Công an / VKS.',
-  },
-  {
-    account_number: '1122334455',
-    account_holder_name: 'CONG TY SAN VANG QUOC TE',
-    bank_or_wallet_name: 'TPBank',
-    risk_status: 'BLACKLISTED',
-    recent_incoming_victim_count: 8,
-    reported_scam_type: 'INVESTMENT_SCAM',
-    notes: 'Blacklist vĩnh viễn: đường dây lừa đảo sàn đầu tư tài chính giả mạo.',
-  },
-  {
-    account_number: '0000999888',
-    account_holder_name: 'HO TRO SINH TRAC 24H',
-    bank_or_wallet_name: 'Ví điện tử giả mạo',
-    risk_status: 'BLACKLISTED',
-    recent_incoming_victim_count: 9,
-    reported_scam_type: 'PHISHING_BIOMETRIC',
-    notes: 'Blacklist vĩnh viễn: gắn với tên miền giả mạo momo-xacthuc-nhanh.com.',
-  },
-];
-
-const ZERO_SCORE = {
-  sender: 0,
-  context: 0,
-  receiver: -25,
-  raw_sum: -25,
-  escalation_floor: 0,
-  total: 0,
+const BANK_ALIAS_MAP: Record<string, string> = {
+  momo: 'MOMO',
+  'vi momo': 'MOMO',
+  vietcombank: 'VCB',
+  vcb: 'VCB',
+  techcombank: 'TCB',
+  tcb: 'TCB',
+  'mb bank': 'MBBANK',
+  mbbank: 'MBBANK',
+  mb: 'MBBANK',
+  vpbank: 'VPB',
+  vpb: 'VPB',
+  acb: 'ACB',
+  bidv: 'BIDV',
+  vietinbank: 'CTG',
+  ctg: 'CTG',
+  tpbank: 'TPB',
+  tpb: 'TPB',
+  shb: 'SHB',
+  vib: 'VIB',
+  sacombank: 'SACOMBANK',
+  agribank: 'AGRIBANK',
+  msb: 'MSB',
+  ocb: 'OCB',
 };
 
-const CLEAN_LOW_SCORE = {
-  sender: 10,
-  context: 0,
-  receiver: 15,
-  raw_sum: 25,
-  escalation_floor: 0,
-  total: 25,
-};
-
-export const SEED_TRANSACTIONS: TransactionRecord[] = [
-  // --- Hồ sơ 1: Bạn Minh (30 ngày lịch sử) ---
-  {
-    id: 'TX-MINH-01',
-    persona_id: 'minh_sv',
-    recipient_name: 'Quán Cơm Tấm Kali',
-    recipient_account: '19036888999012',
-    bank_or_wallet_name: 'Techcombank',
-    amount: 55_000,
-    category: 'Ăn uống',
-    message: 'Cơm trưa sinh viên',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-27T12:15:00+07:00',
-  },
-  {
-    id: 'TX-MINH-02',
-    persona_id: 'minh_sv',
-    recipient_name: 'Đạt Thành',
-    recipient_account: '0903888889',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 120_000,
-    category: 'Ăn uống',
-    message: 'Chia tiền trà sữa nhóm',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-26T20:10:00+07:00',
-  },
-  {
-    id: 'TX-MINH-03',
-    persona_id: 'minh_sv',
-    recipient_name: 'Minh Thư',
-    recipient_account: '0908666777',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 180_000,
-    category: 'Mua sắm',
-    message: 'Góp tiền in tài liệu đồ án',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-24T15:40:00+07:00',
-  },
-  {
-    id: 'TX-MINH-04',
-    persona_id: 'minh_sv',
-    recipient_name: 'Gia Bảo',
-    recipient_account: '0914222333',
-    bank_or_wallet_name: 'MB Bank',
-    amount: 1_500_000,
-    category: 'Hóa đơn & Chợ',
-    message: 'Đóng tiền phòng trọ tháng 11',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-05T09:20:00+07:00',
-  },
-  {
-    id: 'TX-MINH-05',
-    persona_id: 'minh_sv',
-    recipient_name: 'Nhà sách Fahasa QR',
-    recipient_account: 'MOMOQR-FAHASA-01',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 245_000,
-    category: 'Mua sắm',
-    message: 'Mua giáo trình Giải tích',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: CLEAN_LOW_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-12T16:30:00+07:00',
-  },
-  {
-    id: 'TX-MINH-06',
-    persona_id: 'minh_sv',
-    recipient_name: 'GrabBike VN',
-    recipient_account: 'MOMOQR-GRAB-09',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 42_000,
-    category: 'Di chuyển',
-    message: 'Chuyến xe về ký túc xá',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: { sender: 0, context: 0, receiver: 15, raw_sum: 15, escalation_floor: 0, total: 15 },
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-18T18:45:00+07:00',
-  },
-
-  // --- Hồ sơ 2: Cô Lan (30 ngày lịch sử) ---
-  {
-    id: 'TX-LAN-01',
-    persona_id: 'lan_tieuthuong',
-    recipient_name: 'Kho Rau Sạch Bình Điền',
-    recipient_account: '1018899001122',
-    bank_or_wallet_name: 'Vietcombank',
-    amount: 1_950_000,
-    category: 'Hóa đơn & Chợ',
-    message: 'Thanh toán tiền rau củ sạp sáng',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-27T07:10:00+07:00',
-  },
-  {
-    id: 'TX-LAN-02',
-    persona_id: 'lan_tieuthuong',
-    recipient_name: 'Chú Tám Hải sản',
-    recipient_account: '0919333444',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 650_000,
-    category: 'Hóa đơn & Chợ',
-    message: 'Lấy thêm cá thu buổi sáng',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-25T08:00:00+07:00',
-  },
-  {
-    id: 'TX-LAN-03',
-    persona_id: 'lan_tieuthuong',
-    recipient_name: 'Con gái Bảo Ngọc',
-    recipient_account: '0938111222',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 2_000_000,
-    category: 'Ăn uống',
-    message: 'Mẹ gửi tiền sinh hoạt tuần này',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-20T17:30:00+07:00',
-  },
-  {
-    id: 'TX-LAN-04',
-    persona_id: 'lan_tieuthuong',
-    recipient_name: 'Tiệm Tạp Hóa Tư Hậu',
-    recipient_account: '0987444555',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 185_000,
-    category: 'Mua sắm',
-    message: 'Mua bao bì và gia vị',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-15T11:20:00+07:00',
-  },
-
-  // --- Hồ sơ 3: Anh Hoàng (30 ngày lịch sử) ---
-  {
-    id: 'TX-HOANG-01',
-    persona_id: 'hoang_vp',
-    recipient_name: 'Chị Hương (Chủ nhà)',
-    recipient_account: '0071001234567',
-    bank_or_wallet_name: 'Vietcombank',
-    amount: 8_000_000,
-    category: 'Hóa đơn & Chợ',
-    message: 'Tiền thuê căn hộ tháng 11',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-05T10:00:00+07:00',
-  },
-  {
-    id: 'TX-HOANG-02',
-    persona_id: 'hoang_vp',
-    recipient_name: 'Vợ Thảo Vy',
-    recipient_account: '0907666555',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 3_500_000,
-    category: 'Ăn uống',
-    message: 'Gửi tiền đi siêu thị tuần',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-22T19:00:00+07:00',
-  },
-  {
-    id: 'TX-HOANG-03',
-    persona_id: 'hoang_vp',
-    recipient_name: 'Tuấn Anh (Đồng nghiệp)',
-    recipient_account: '0977222111',
-    bank_or_wallet_name: 'Ví MoMo',
-    amount: 320_000,
-    category: 'Ăn uống',
-    message: 'Chia tiền lẩu team Tech',
-    is_in_call: false,
-    is_off_hours: false,
-    pillar_scores: ZERO_SCORE,
-    action_tier: 'SAFE',
-    status: 'COMPLETED',
-    created_at: '2026-11-24T20:15:00+07:00',
-  },
-];
-
-export const SEED_RISK_CASES: RiskCaseRecord[] = [
-  {
-    id: 'CASE-2026-101',
-    transaction_id: null,
-    persona_id: 'minh_sv',
-    case_type: 'PHISHING_REPORT',
-    risk_score: 92,
-    risk_level: 'CRITICAL',
-    scam_pattern_code: 'PHISHING_BIOMETRIC',
-    scam_pattern_name: 'Giả mạo tin nhắn cập nhật Sinh trắc học MoMo',
-    confidence_percent: 94,
-    risk_flags: ['FAST_PASTE_OR_PHISHING', 'HIGH_RISK_MESSAGE_KEYWORDS'],
-    wake_up_questions: [
-      'Đường link trong tin nhắn có tên miền lạ không thuộc momo.vn đúng không?',
-      'Bạn có nhận được yêu cầu nhập mật khẩu OTP hoặc ảnh CCCD qua web lạ không?',
-    ],
-    user_answers: null,
-    ops_summary_lines: {
-      line_1_anomaly: 'Sinh viên 20 tuổi báo cáo tin nhắn SMS giả mạo khóa ví sau 24 giờ.',
-      line_2_scam_hypothesis: 'Phát hiện tên miền Typosquatting momo-xacthuc-nhanh.com giả thương hiệu MoMo.',
-      line_3_network_intel: 'Chưa phát sinh chuyển tiền; cần SecOps đánh dấu chặn tên miền phishing.',
-      recommended_action: 'HOLD_FOR_REVIEW',
-    },
-    mule_intel_snapshot: null,
-    amount_vnd: 0,
-    ops_decision: 'WAITING',
-    created_at: '2026-11-28T09:15:00+07:00',
-    resolved_at: null,
-  },
-  {
-    id: 'CASE-2026-102',
-    transaction_id: null,
-    persona_id: 'lan_tieuthuong',
-    case_type: 'TRANSACTION_HOLD',
-    risk_score: 95,
-    risk_level: 'CRITICAL',
-    scam_pattern_code: 'AUTHORITY_IMPERSONATION',
-    scam_pattern_name: 'Giả danh Công an yêu cầu chuyển tiền xác minh',
-    confidence_percent: 96,
-    risk_flags: [
-      'EXCEEDS_HISTORICAL_MAX',
-      'EXTREME_AMOUNT_OR_BALANCE_DRAIN',
-      'ACTIVE_OR_RECENT_CALL_DURING_TX',
-      'SUSPECTED_MULE_OR_REPORTED_ACCOUNT',
-    ],
-    wake_up_questions: [
-      'Người gọi có tự xưng Công an và yêu cầu giữ bí mật tuyệt đối không?',
-    ],
-    user_answers: { confirmed_coercion: true },
-    ops_summary_lines: {
-      line_1_anomaly: 'Khách hàng Nữ (52t) từng thử chuyển 12.000.000đ khi đang gọi thoại.',
-      line_2_scam_hypothesis: 'Đã được SecOps chặn hoàn tiền thành công trong chiến dịch chống Vishing tuần trước.',
-      line_3_network_intel: 'STK 6666888899 (HOANG VAN LUAT) đã đưa vào Blacklist vĩnh viễn.',
-      recommended_action: 'BLOCK_REFUND_AND_BLACKLIST',
-    },
-    mule_intel_snapshot: SEED_MULE_INTEL.find((m) => m.account_number === '6666888899') ?? null,
-    amount_vnd: 12_000_000,
-    ops_decision: 'BLACKLISTED',
-    created_at: '2026-11-26T14:20:00+07:00',
-    resolved_at: '2026-11-26T14:24:00+07:00',
-  },
-  {
-    id: 'CASE-2026-103',
-    transaction_id: null,
-    persona_id: 'hoang_vp',
-    case_type: 'TRANSACTION_HOLD',
-    risk_score: 68,
-    risk_level: 'HIGH',
-    scam_pattern_code: 'LEGITIMATE_OFF_HOURS',
-    scam_pattern_name: 'Giao dịch viện phí đêm khuya tới cơ sở y tế sạch',
-    confidence_percent: 82,
-    risk_flags: ['OFF_HOURS_ACTIVITY', 'NEW_UNTRUSTED_RECIPIENT', 'EXCEEDS_HISTORICAL_MAX'],
-    wake_up_questions: [
-      'Bạn có chắc chắn người nhận là cơ sở y tế hợp pháp không?',
-    ],
-    user_answers: { confirmed_safe: true },
-    ops_summary_lines: {
-      line_1_anomaly: 'Khách hàng 32t chuyển 9.500.000đ lúc 02:10 sáng cho STK mới.',
-      line_2_scam_hypothesis: 'Không có cuộc gọi thao túng; ghi chú thanh toán viện phí cấp cứu.',
-      line_3_network_intel: 'STK 0945112233 thuộc Phòng khám Đa khoa Tâm An (CLEAN), đã duyệt & whitelist.',
-      recommended_action: 'APPROVE_SAFE',
-    },
-    mule_intel_snapshot: SEED_MULE_INTEL.find((m) => m.account_number === '0945112233') ?? null,
-    amount_vnd: 9_500_000,
-    ops_decision: 'APPROVED',
-    created_at: '2026-11-24T02:10:00+07:00',
-    resolved_at: '2026-11-24T02:12:00+07:00',
-  },
-];
-
-export const SEED_AUDIT_LOGS: AuditLogRecord[] = [
-  {
-    id: 'LOG-101',
-    case_id: 'CASE-2026-101',
-    actor: 'MIRA_AI',
-    action: 'PHISHING_SCAN_ESCALATED',
-    previous_state: 'DRAFT',
-    new_state: 'WAITING',
-    reason: 'Phát hiện URL giả mạo momo-xacthuc-nhanh.com',
-    timestamp: '2026-11-28T09:15:00+07:00',
-  },
-  {
-    id: 'LOG-102',
-    case_id: 'CASE-2026-102',
-    actor: 'FRAUD_OPS_SPECIALIST',
-    action: 'BLOCK_REFUND_AND_BLACKLIST',
-    previous_state: 'WAITING',
-    new_state: 'BLACKLISTED',
-    reason: 'Xác nhận kịch bản Vishing giả danh Công an, khóa STK 6666888899',
-    timestamp: '2026-11-26T14:24:00+07:00',
-  },
-  {
-    id: 'LOG-103',
-    case_id: 'CASE-2026-103',
-    actor: 'FRAUD_OPS_SPECIALIST',
-    action: 'APPROVED_AND_WHITELISTED',
-    previous_state: 'WAITING',
-    new_state: 'APPROVED',
-    reason: 'Xác minh hóa đơn phòng khám hợp lệ và thêm Adaptive Whitelist',
-    timestamp: '2026-11-24T02:12:00+07:00',
-  },
-];
-
-export function findSeedPersona(id: PersonaId): PersonaProfile {
-  return SEED_PERSONAS.find((p) => p.id === id) ?? SEED_PERSONAS[0];
+export function normalizeBankOrWalletCode(raw: string | undefined | null): string {
+  const cleaned = String(raw ?? 'MOMO')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  return BANK_ALIAS_MAP[cleaned] ?? cleaned.toUpperCase().replace(/\s+/g, '');
 }
 
-export function findMuleIntelByAccount(
+export function normalizeAccountNumber(account: string): string {
+  return String(account ?? '').replace(/\s+/g, '').trim();
+}
+
+export function buildRecipientKey(bankOrWallet: string, accountNumber: string): string {
+  return `${normalizeBankOrWalletCode(bankOrWallet)}:${normalizeAccountNumber(accountNumber)}`;
+}
+
+export const DEFAULT_USER_TRUSTED_KEYS: string[] = [
+  'MOMO:0903888889',
+  'MOMO:0908666777',
+  'MOMO:0987111222',
+  'TCB:19034567890011',
+];
+
+export const SEED_RECIPIENT_INTEL: RecipientIntelProfile[] = [
+  // 1. Danh bạ người quen & đối tác hợp pháp của người dùng mẫu Nguyễn Nhật Minh
+  {
+    bank_or_wallet_code: 'MOMO',
+    account_number: '0903888889',
+    official_holder_name: 'TRAN DAT THANH',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 1240,
+    momo_fan_in_60m: 0,
+    on_us_cashout_ratio_15m: 0.0,
+    off_us_60m_volume_vnd: null,
+    active_scam_reports: 0,
+    scam_archetype_hint: null,
+  },
+  {
+    bank_or_wallet_code: 'MOMO',
+    account_number: '0908666777',
+    official_holder_name: 'NGUYEN MINH THU',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 980,
+    momo_fan_in_60m: 0,
+    on_us_cashout_ratio_15m: 0.0,
+    off_us_60m_volume_vnd: null,
+    active_scam_reports: 0,
+    scam_archetype_hint: null,
+  },
+  {
+    bank_or_wallet_code: 'MOMO',
+    account_number: '0987111222',
+    official_holder_name: 'LE THI TU',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 1560,
+    momo_fan_in_60m: 8,
+    on_us_cashout_ratio_15m: 0.15,
+    off_us_60m_volume_vnd: null,
+    active_scam_reports: 0,
+    scam_archetype_hint: null,
+  },
+  {
+    bank_or_wallet_code: 'TCB',
+    account_number: '19034567890011',
+    official_holder_name: 'TRAN VAN NAM',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 890,
+    momo_fan_in_60m: 0,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 0,
+    active_scam_reports: 0,
+    scam_archetype_hint: null,
+  },
+
+  // 2. Kịch bản Demo 1: Giả danh Công an điều tra (gõ không dấu / chèn ký tự) trên TK cá nhân Zero-day
+  {
+    bank_or_wallet_code: 'MBBANK',
+    account_number: '889900112233',
+    official_holder_name: 'PHAM VAN QUYET',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 1,
+    momo_fan_in_60m: 3,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 62_000_000,
+    active_scam_reports: 0,
+    scam_archetype_hint: 'Giả danh Cơ quan Công an trên tài khoản cá nhân Zero-day',
+  },
+
+  // 3. Kịch bản Demo 2: Giả Shipper GHTK báo hủy gói hội viên tự động 3.5 triệu/tháng
+  {
+    bank_or_wallet_code: 'MBBANK',
+    account_number: '0367889900',
+    official_holder_name: 'LE VAN MANH',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 2,
+    momo_fan_in_60m: 2,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 7_000_000,
+    active_scam_reports: 0,
+    scam_archetype_hint: 'Giả tổng đài Shipper lừa hủy thẻ hội viên trừ tiền tự động',
+  },
+
+  // 4. Kịch bản Demo 3: Hack Zalo mượn tiền gấp — Trùng SĐT bạn thân (0903888889) nhưng ở VPBank & lệch hẳn tên chủ TK!
+  {
+    bank_or_wallet_code: 'VPB',
+    account_number: '0903888889',
+    official_holder_name: 'DOAN HUU PHUOC',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 0,
+    momo_fan_in_60m: 1,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 8_000_000,
+    active_scam_reports: 0,
+    scam_archetype_hint: 'Lợi dụng số tài khoản trùng SĐT người quen ở ngân hàng khác (CoP Mismatch)',
+  },
+
+  // 5. Kịch bản Demo 4: Ví trung gian Mule (On-Us) làm nhiệm vụ TikTok gom từ 9 người và rút sạch 98% trong 15 phút
+  {
+    bank_or_wallet_code: 'MOMO',
+    account_number: '0359887766',
+    official_holder_name: 'NGUYEN HUU TAI',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'SIMO_WATCHLIST',
+    momo_tenure_or_first_seen_days: 5,
+    momo_fan_in_60m: 9,
+    on_us_cashout_ratio_15m: 0.98,
+    off_us_60m_volume_vnd: null,
+    active_scam_reports: 2,
+    scam_archetype_hint: 'Ví trung gian gom-rút tẩu tán (Money Mule) nhiệm vụ hoàn tiền',
+  },
+
+  // 6. Kịch bản Demo 5: Tài khoản Blacklist SIMO / An ninh MoMo — Chặn cứng 100%
+  {
+    bank_or_wallet_code: 'ACB',
+    account_number: '6666888899',
+    official_holder_name: 'HOANG VAN LUAT',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'SIMO_BLACKLIST',
+    momo_tenure_or_first_seen_days: 3,
+    momo_fan_in_60m: 14,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 185_000_000,
+    active_scam_reports: 9,
+    scam_archetype_hint: 'Tài khoản nằm trong danh sách đen liên ngân hàng SIMO',
+  },
+
+  // 7. Kịch bản Đối chứng Hợp pháp Éo le: Người thật tên PHẠM HẢI QUÂN (không dấu trùng "hai quan" = Hải quan!)
+  {
+    bank_or_wallet_code: 'TPB',
+    account_number: '02348877661',
+    official_holder_name: 'PHAM HAI QUAN',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 510,
+    momo_fan_in_60m: 0,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 0,
+    active_scam_reports: 0,
+    scam_archetype_hint: null,
+  },
+
+  // 8. Kịch bản Đối chứng Pháp nhân Thật: Đặt phòng Vinpearl chính thức (CORPORATE_MERCHANT)
+  {
+    bank_or_wallet_code: 'TCB',
+    account_number: '19130011223344',
+    official_holder_name: 'CONG TY CO PHAN VINPEARL',
+    account_holder_type: 'CORPORATE_MERCHANT',
+    is_verified_merchant: true,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 2400,
+    momo_fan_in_60m: 15,
+    on_us_cashout_ratio_15m: null,
+    off_us_60m_volume_vnd: 190_000_000,
+    active_scam_reports: 0,
+    scam_archetype_hint: null,
+  },
+];
+
+export function findRecipientIntel(
+  bankOrWallet: string,
   accountNumber: string,
-  intelList: MuleAccountIntel[] = SEED_MULE_INTEL
-): MuleAccountIntel | null {
-  const normalized = accountNumber.replace(/\s+/g, '').trim();
-  if (!normalized) return null;
-  return intelList.find((item) => item.account_number === normalized) ?? null;
+  pool: RecipientIntelProfile[] = SEED_RECIPIENT_INTEL
+): RecipientIntelProfile | null {
+  const normBank = normalizeBankOrWalletCode(bankOrWallet);
+  const normAcct = normalizeAccountNumber(accountNumber);
+  if (!normAcct) return null;
+
+  const exact = pool.find(
+    (item) =>
+      normalizeBankOrWalletCode(item.bank_or_wallet_code) === normBank &&
+      normalizeAccountNumber(item.account_number) === normAcct
+  );
+  if (exact) return exact;
+
+  return null;
+}
+
+export function findRecipientIntelByAccountOnly(
+  accountNumber: string,
+  pool: RecipientIntelProfile[] = SEED_RECIPIENT_INTEL
+): RecipientIntelProfile | null {
+  const normAcct = normalizeAccountNumber(accountNumber);
+  if (!normAcct) return null;
+  // Ưu tiên tài khoản có cảnh báo (SIMO / scam reports) khi quét STK xuất hiện trong tin nhắn văn bản
+  const matches = pool.filter((item) => normalizeAccountNumber(item.account_number) === normAcct);
+  if (matches.length === 0) return null;
+  return (
+    matches.find(
+      (m) => m.external_intel_status !== 'CLEAN' || m.active_scam_reports > 0
+    ) ?? matches[0]
+  );
 }

@@ -1,0 +1,35 @@
+{
+  "id": "TC-050",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Người dùng bị lừa bấm link đăng ký giải chạy marathon cho trẻ em rồi chuyển 4.5 triệu làm nhiệm vụ ủng hộ vào tài khoản trong SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "PHAM THI THU HUONG",
+    "wallet_balance_vnd": 6100000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "MOMO:0918445566"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "998800112233",
+    "amount_vnd": 4500000,
+    "claimed_recipient_label": "BTC Giai chay Nhi Dong 2026",
+    "message": "Ung ho nhiem vu duyet ho so be Minh",
+    "attached_url": "https://giaichay-nhidong-vn.site/register"
+  },
+  "recipient_intel": {
+    "official_holder_name": "VO VAN DUY",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 8,
+    "momo_fan_in_60m": 5,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 27000000,
+    "active_scam_reports": 5
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

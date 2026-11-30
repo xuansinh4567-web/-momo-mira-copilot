@@ -1,0 +1,35 @@
+{
+  "id": "TC-016",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển 2.5 triệu đặt cọc thuê villa Đà Lạt giá siêu rẻ vào STK mới tinh trên mạng lưới nhưng đã có 3 báo cáo lừa cọc.",
+  "sender": {
+    "sender_full_name": "HOANG THI MINH THU",
+    "wallet_balance_vnd": 8900000,
+    "tx_hour_24": 13,
+    "saved_trusted_keys": [
+      "MOMO:0909887711"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "0399881122",
+    "amount_vnd": 2500000,
+    "claimed_recipient_label": "Villa Da Lat View Rung Thong",
+    "message": "Coc 50 phan tram villa ngay 15/12",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "VUONG DINH HAO",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 7800000,
+    "active_scam_reports": 3
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

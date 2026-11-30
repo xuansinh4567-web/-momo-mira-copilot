@@ -1,0 +1,35 @@
+{
+  "id": "TC-015",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Tiểu thương chợ đầu mối Bình Điền nhận 6.5 triệu tiền hàng hải sản từ khách quen lúc 4h sáng giữa lúc 9 bạn hàng khác cũng đang chuyển tiền.",
+  "sender": {
+    "sender_full_name": "TRAN THI BE TU",
+    "wallet_balance_vnd": 18000000,
+    "tx_hour_24": 4,
+    "saved_trusted_keys": [
+      "BIDV:31010004455667"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "BIDV",
+    "account_number": "31010004455667",
+    "amount_vnd": 6500000,
+    "claimed_recipient_label": "Vua tom ca Ut Muoi",
+    "message": "Thanh toan tien tom su sang nay",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THI UT MUOI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1320,
+    "momo_fan_in_60m": 9,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 54000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-093",
+  "scenario_group": "Self-Transfer Own Bank Account",
+  "description_vi": "Chủ ví chuyển 35 triệu từ ví về tài khoản TPBank chính chủ của bản thân để thanh toán tiền mua xe.",
+  "sender": {
+    "sender_full_name": "VO HOANG ANH",
+    "wallet_balance_vnd": 36000000,
+    "tx_hour_24": 11,
+    "saved_trusted_keys": [
+      "TPB:02889911223"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TPB",
+    "account_number": "02889911223",
+    "amount_vnd": 35000000,
+    "claimed_recipient_label": "TPBank cua Hoang Anh",
+    "message": "Chuyen tien ve TPBank",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "VO HOANG ANH",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 810,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

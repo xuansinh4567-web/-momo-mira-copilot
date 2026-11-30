@@ -1,0 +1,35 @@
+{
+  "id": "TC-077",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Thành viên đội bóng đá phong trào chuyển 200k tiền sân và nước uống vào ví đội trưởng đang nhận tiền từ 14 cầu thủ trong đội.",
+  "sender": {
+    "sender_full_name": "PHAN QUOC TUAN",
+    "wallet_balance_vnd": 3900000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "MOMO:0933887766"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0933887766",
+    "amount_vnd": 200000,
+    "claimed_recipient_label": "Doi truong Hoang FC",
+    "message": "Tuan dong tien san bong toi nay",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "LE MINH HOANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 980,
+    "momo_fan_in_60m": 14,
+    "on_us_cashout_ratio_15m": 0.0,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

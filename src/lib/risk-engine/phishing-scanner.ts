@@ -1,185 +1,321 @@
-import { MuleAccountIntel } from '@/types/mira';
 import {
-  COERCIVE_KEYWORDS_NORMALIZED,
-  OFFICIAL_MOMO_EFFECTIVE_DOMAINS,
-  TWO_PART_PUBLIC_SUFFIXES,
+  buildRecipientKey,
+  findRecipientIntelByAccountOnly,
+  SEED_RECIPIENT_INTEL,
+} from '@/lib/db/seed-data';
+import {
+  PhishingAccountMatch,
+  PhishingDomainMatch,
+  PhishingScanResult,
+  PhishingSeverity,
+  RecipientIntelProfile,
+} from '@/types/mira';
+import {
+  ALLOWLISTED_BENIGN_DOMAINS,
+  LURE_MEMO_NO_ACCENT,
+  OFFICIAL_MOMO_DOMAINS,
 } from './constants';
-import { PhishingAccountMatch, PhishingDomainMatch, PhishingScanResult } from '@/types/mira';
 
-export function normalizeVietnameseText(input: string): string {
-  return input
+export function normalizeNoAccent(text: string): string {
+  return (text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'd')
+    .replace(/[đĐ]/g, 'd')
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-export function detectCoerciveKeywords(text?: string): string[] {
-  if (!text || !text.trim()) return [];
-  const normalized = normalizeVietnameseText(text);
-  const matched: string[] = [];
+/**
+ * Giải mã chuỗi cố tình chèn dấu chấm/gạch/số thay chữ ("C.o.n.g A.n", "V1en K1em S@t", "C_u_c_T_h_u_e", "M0M0-B@o-Ve")
+ * nhưng vẫn giữ nguyên vẹn mã phòng, biển số xe, lớp học ("P302", "59T2", "5A2", "HK1").
+ */
+export function deobfuscateVietnameseText(text: string): string {
+  let out = normalizeNoAccent(text);
+  out = out.replace(/[._\-]+/g, ' ');
 
-  for (const entry of COERCIVE_KEYWORDS_NORMALIZED) {
-    if (normalized.includes(entry.phrase)) {
-      matched.push(entry.label);
-    }
+  const collapsedRuns = out.replace(
+    /(?:^|\s)([a-z0-9@])(?:\s+[a-z0-9@]){2,}(?=\s|$)/g,
+    (match) => ' ' + match.replace(/\s+/g, '')
+  );
+  out = `${out} ${collapsedRuns}`;
+
+  out = out
+    .split(/\s+/)
+    .map((tok) => {
+      let t = tok.replace(/@/g, 'a').replace(/\$/g, 's');
+      if (
+        t.length >= 3 &&
+        /[a-z]/.test(t) &&
+        /[013]/.test(t) &&
+        !/^(?:p\d+|\d+[a-z]\d+[a-z]?|[a-z]{1,2}\d{1,3})$/.test(t)
+      ) {
+        t = t.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e');
+      }
+      return t;
+    })
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return out;
+}
+
+function getEffectiveDomain(hostname: string): string {
+  const clean = hostname.toLowerCase().replace(/\.+$/, '');
+  if (clean.endsWith('.com.vn') || clean.endsWith('.net.vn') || clean.endsWith('.gov.vn')) {
+    const parts = clean.split('.');
+    return parts.slice(-3).join('.');
   }
-  return matched;
+  const parts = clean.split('.');
+  return parts.length >= 2 ? parts.slice(-2).join('.') : clean;
 }
 
-export function extractEffectiveSecondLevelDomain(hostname: string): string {
-  const cleanHost = hostname.toLowerCase().replace(/\.+$/, '');
-  const parts = cleanHost.split('.').filter(Boolean);
-  if (parts.length <= 2) return cleanHost;
-
-  const lastTwo = `${parts[parts.length - 2]}.${parts[parts.length - 1]}`;
-  if (TWO_PART_PUBLIC_SUFFIXES.has(lastTwo) && parts.length >= 3) {
-    return `${parts[parts.length - 3]}.${lastTwo}`;
-  }
-  return lastTwo;
+export function isOfficialMoMoHost(hostname: string, username = ''): boolean {
+  if (username) return false;
+  const clean = hostname.toLowerCase().replace(/\.+$/, '');
+  return OFFICIAL_MOMO_DOMAINS.some(
+    (official) => clean === official || clean.endsWith(`.${official}`)
+  );
 }
 
-function isBrandLookalike(value: string): boolean {
-  const lower = value.toLowerCase();
-  if (lower.includes('momo')) return true;
-  // Bắt biến thể typosquatting kiểu m0mo, mom0, mmomo
-  return /m[o0]m[o0]|mm[o0]m[o0]|vi[-_]?momo/.test(lower);
-}
-
-const URL_REGEX = /(?:https?:\/\/|www\.)[^\s<>"')\]}]+/gi;
-const BARE_DOMAIN_REGEX =
-  /\b([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9-]+)*\.(?:com|vn|net|org|xyz|info|top|click|site|online|vip|cc|io)(?:\/[^\s<>"')\]}]*)?)\b/gi;
-const ACCOUNT_NUMBER_REGEX = /\b\d{8,16}\b/g;
-
-export function analyzeUrlDomain(rawUrl: string): PhishingDomainMatch {
-  const cleaned = rawUrl.replace(/[.,;!?)]+$/, '');
-  const withProtocol = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
-
-  let hostname = '';
-  let fullPath = '';
+export function isAllowlistedSafeUrl(rawUrl: string): boolean {
   try {
-    const parsed = new URL(withProtocol);
-    hostname = parsed.hostname.toLowerCase();
-    fullPath = `${parsed.hostname}${parsed.pathname}${parsed.search}`.toLowerCase();
+    const parsed = new URL(rawUrl);
+    if (parsed.username) return false;
+    const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+    return ALLOWLISTED_BENIGN_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
   } catch {
-    hostname = cleaned.toLowerCase().split('/')[0] ?? cleaned.toLowerCase();
-    fullPath = cleaned.toLowerCase();
+    return false;
   }
+}
 
-  const effectiveDomain = extractEffectiveSecondLevelDomain(hostname);
-  const isOfficial = OFFICIAL_MOMO_EFFECTIVE_DOMAINS.has(effectiveDomain);
+export function inspectPaymentUrl(rawUrl: string): PhishingDomainMatch {
+  const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+  try {
+    const parsed = new URL(normalizedUrl);
+    const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+    const effective = getEffectiveDomain(host);
+    const fullLower = `${parsed.username}@${host}${parsed.pathname}`.toLowerCase();
 
-  if (isOfficial) {
+    if (isOfficialMoMoHost(host, parsed.username)) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: true,
+        flag: 'OFFICIAL_DOMAIN',
+        reason: 'Tên miền chính thức của MoMo.',
+      };
+    }
+
+    if (isAllowlistedSafeUrl(normalizedUrl)) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'OFFICIAL_DOMAIN',
+        reason: 'Tên miền tiện ích phổ thông hợp lệ.',
+      };
+    }
+
+    if (parsed.username) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'BRAND_IMPERSONATION_DOMAIN',
+        reason: `URL dùng thủ thuật chèn "${parsed.username}@" trước tên miền lạ (${effective}) để đánh lừa thị giác.`,
+      };
+    }
+
+    if (host.includes('xn--')) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'STRUCTURAL_PHISHING_URL',
+        reason: `Tên miền Punycode quốc tế hóa (${host}) giả dạng mặt chữ thương hiệu.`,
+      };
+    }
+
+    if (
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
+      host.startsWith('[') ||
+      (parsed.port && parsed.port !== '80' && parsed.port !== '443')
+    ) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'STRUCTURAL_PHISHING_URL',
+        reason: `Liên kết thanh toán trỏ thẳng vào máy chủ IP trần / cổng lạ (${host}${parsed.port ? ':' + parsed.port : ''}).`,
+      };
+    }
+
+    if (/\.(apk|exe|bat|scr|msi)(\?|$)/i.test(parsed.pathname)) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'STRUCTURAL_PHISHING_URL',
+        reason: 'Liên kết phát tán tệp cài đặt độc hại (.apk/.exe) chiếm quyền điều khiển điện thoại.',
+      };
+    }
+
+    if (/\.(gov\.vn|com\.vn|vn)\./.test(host)) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'BRAND_IMPERSONATION_DOMAIN',
+        reason: `Giả mạo tên miền phụ cơ quan nhà nước/ngân hàng nhưng thực chất thuộc "${effective}".`,
+      };
+    }
+
+    if (
+      /m[o0]m[o0]|napas|vcb|vietcombank|bidv|techcombank|vpbank|acb|mbbank|dichvucong|phatnguoi|vneid|sinhtrac|dinhdanh|mokhoa|xacminh|xacthuc|hoantien|hoivien|baomat|ghtk|ghn/.test(
+        fullLower
+      )
+    ) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'BRAND_IMPERSONATION_DOMAIN',
+        reason: `Tên miền "${effective}" giả mạo tổ chức tài chính / dịch vụ công / đơn vị vận chuyển.`,
+      };
+    }
+
+    if (/\.(icu|top|xyz|click|vip|buzz|loan|work|rest)$/.test(host)) {
+      return {
+        raw_url: rawUrl,
+        hostname: host,
+        effective_domain: effective,
+        is_official_momo: false,
+        flag: 'STRUCTURAL_PHISHING_URL',
+        reason: `Tên miền đuôi rủi ro cao (${effective}) thường dùng cho chiến dịch phát tán link lừa đảo.`,
+      };
+    }
+
     return {
-      raw_url: cleaned,
-      hostname,
-      effective_domain: effectiveDomain,
-      is_official_momo: true,
-      flag: 'OFFICIAL_DOMAIN',
-      reason: `Tên miền chính thức thuộc sở hữu MoMo (${effectiveDomain}).`,
-    };
-  }
-
-  if (isBrandLookalike(fullPath)) {
-    return {
-      raw_url: cleaned,
-      hostname,
-      effective_domain: effectiveDomain,
+      raw_url: rawUrl,
+      hostname: host,
+      effective_domain: effective,
       is_official_momo: false,
-      flag: 'BRAND_IMPERSONATION_DOMAIN',
-      reason: `Tên miền gốc "${effectiveDomain}" chứa hoặc nhái thương hiệu MoMo nhưng KHÔNG thuộc momo.vn / momo.com.vn (Typosquatting).`,
+      flag: 'SUSPICIOUS_URL',
+      reason: `Liên kết ngoài chưa xác thực (${effective}). Tuyệt đối không nhập OTP hay mật khẩu.`,
+    };
+  } catch {
+    return {
+      raw_url: rawUrl,
+      hostname: rawUrl,
+      effective_domain: rawUrl,
+      is_official_momo: false,
+      flag: 'STRUCTURAL_PHISHING_URL',
+      reason: 'Định dạng URL bất thường hoặc bị che giấu.',
     };
   }
+}
 
-  return {
-    raw_url: cleaned,
-    hostname,
-    effective_domain: effectiveDomain,
-    is_official_momo: false,
-    flag: 'SUSPICIOUS_URL',
-    reason: `Đường dẫn ngoài hệ sinh thái MoMo (${effectiveDomain}), cần kiểm tra kỹ trước khi truy cập.`,
-  };
+export function hasMaliciousOrSpoofedUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl) return false;
+  const match = inspectPaymentUrl(rawUrl);
+  return (
+    match.flag === 'BRAND_IMPERSONATION_DOMAIN' || match.flag === 'STRUCTURAL_PHISHING_URL'
+  );
+}
+
+function extractUrls(text: string): string[] {
+  const urlRegex =
+    /(?:https?:\/\/[^\s<>"')]+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com\.vn|net\.vn|gov\.vn|vn|com|net|org|top|xyz|click|vip|icu|info)(?:\/[^\s<>"')]*)?)/gi;
+  const matches = text.match(urlRegex) ?? [];
+  return Array.from(new Set(matches.map((u) => u.replace(/[.,;!?]+$/, ''))));
+}
+
+function extractAccountNumbers(text: string): string[] {
+  const matches = text.match(/\b\d{8,16}\b/g) ?? [];
+  return Array.from(new Set(matches));
 }
 
 export function scanPhishingMessage(
   rawText: string,
-  muleIntelList: MuleAccountIntel[] = []
+  intelPool: RecipientIntelProfile[] = SEED_RECIPIENT_INTEL
 ): PhishingScanResult {
-  const text = rawText.trim();
-  const seenUrls = new Set<string>();
-  const urlMatches: PhishingDomainMatch[] = [];
+  const urls = extractUrls(rawText);
+  const urlsFound: PhishingDomainMatch[] = urls.map(inspectPaymentUrl);
 
-  for (const match of text.matchAll(URL_REGEX)) {
-    const cleaned = match[0].replace(/[.,;!?)]+$/, '');
-    if (!seenUrls.has(cleaned.toLowerCase())) {
-      seenUrls.add(cleaned.toLowerCase());
-      urlMatches.push(analyzeUrlDomain(cleaned));
-    }
-  }
-
-  for (const match of text.matchAll(BARE_DOMAIN_REGEX)) {
-    const candidate = match[1];
-    const lower = candidate.toLowerCase();
-    const alreadyCovered = Array.from(seenUrls).some((existing) => existing.includes(lower));
-    if (!alreadyCovered) {
-      seenUrls.add(lower);
-      urlMatches.push(analyzeUrlDomain(candidate));
-    }
-  }
-
-  const intelMap = new Map(muleIntelList.map((item) => [item.account_number.trim(), item]));
+  const candidateAccounts = extractAccountNumbers(rawText);
   const flaggedAccounts: PhishingAccountMatch[] = [];
-  const seenAccounts = new Set<string>();
-
-  for (const match of text.matchAll(ACCOUNT_NUMBER_REGEX)) {
-    const acct = match[0];
-    if (seenAccounts.has(acct)) continue;
-    const intel = intelMap.get(acct);
-    if (intel && (intel.risk_status === 'SUSPECTED_MULE' || intel.risk_status === 'BLACKLISTED')) {
-      seenAccounts.add(acct);
-      flaggedAccounts.push({ account_number: acct, intel });
+  for (const acct of candidateAccounts) {
+    const intel = findRecipientIntelByAccountOnly(acct, intelPool);
+    if (intel && (intel.external_intel_status !== 'CLEAN' || intel.active_scam_reports > 0)) {
+      flaggedAccounts.push({
+        account_key: buildRecipientKey(intel.bank_or_wallet_code, intel.account_number),
+        account_number: acct,
+        intel,
+      });
     }
   }
 
-  const coerciveKeywords = detectCoerciveKeywords(text);
-  const hasBrandImpersonation = urlMatches.some((u) => u.flag === 'BRAND_IMPERSONATION_DOMAIN');
-  const hasSuspiciousUrl = urlMatches.some((u) => u.flag === 'SUSPICIOUS_URL');
-  const hasFlaggedAccount = flaggedAccounts.length > 0;
+  const deobfText = deobfuscateVietnameseText(rawText);
+  const extraScamHints = [
+    'khoa vi',
+    'cap nhat sinh trac',
+    'xac thuc tai khoan',
+    'cong an dieu tra',
+    'vien kiem sat',
+    'hoan thue',
+    'huy the hoi vien',
+  ];
+  const coerciveMatched = Array.from(
+    new Set(
+      [...LURE_MEMO_NO_ACCENT, ...extraScamHints].filter((kw) => deobfText.includes(kw))
+    )
+  );
 
-  let severity: PhishingScanResult['severity'] = 'SAFE';
-  if (hasBrandImpersonation || hasFlaggedAccount || (hasSuspiciousUrl && coerciveKeywords.length > 0)) {
+  const hasMaliciousUrl = urlsFound.some(
+    (u) => u.flag === 'BRAND_IMPERSONATION_DOMAIN' || u.flag === 'STRUCTURAL_PHISHING_URL'
+  );
+  const hasBlacklistedAccount = flaggedAccounts.some(
+    (a) => a.intel.external_intel_status === 'SIMO_BLACKLIST'
+  );
+  const hasSuspiciousUrl = urlsFound.some((u) => u.flag === 'SUSPICIOUS_URL');
+  const hasWatchlistAccount = flaggedAccounts.length > 0;
+
+  let severity: PhishingSeverity = 'SAFE';
+  if (
+    hasMaliciousUrl ||
+    hasBlacklistedAccount ||
+    (hasWatchlistAccount && coerciveMatched.length > 0) ||
+    ((hasSuspiciousUrl || candidateAccounts.length > 0) && coerciveMatched.length >= 1)
+  ) {
     severity = 'CRITICAL';
-  } else if (hasSuspiciousUrl || coerciveKeywords.length > 0) {
+  } else if (hasSuspiciousUrl || hasWatchlistAccount || coerciveMatched.length >= 1) {
     severity = 'SUSPICIOUS';
   }
 
-  let summaryVi = 'Không phát hiện liên kết giả mạo hay số tài khoản cảnh báo trong nội dung.';
+  let summaryVi = 'Không phát hiện tên miền giả mạo hay tài khoản lừa đảo trong nội dung bạn gửi.';
   if (severity === 'CRITICAL') {
-    const firstSpoof = urlMatches.find((u) => u.flag === 'BRAND_IMPERSONATION_DOMAIN');
-    if (firstSpoof) {
-      summaryVi = `CẢNH BÁO NGUY HIỂM: Phát hiện liên kết giả mạo thương hiệu MoMo (${firstSpoof.effective_domain}). Tuyệt đối không bấm mở hoặc nhập OTP/CCCD.`;
-    } else if (hasFlaggedAccount) {
-      summaryVi = `CẢNH BÁO NGUY HIỂM: Tin nhắn chứa STK ${flaggedAccounts[0].account_number} nằm trong danh sách cảnh báo ${flaggedAccounts[0].intel.risk_status}.`;
-    } else {
-      summaryVi =
-        'CẢNH BÁO NGUY HIỂM: Nội dung kết hợp đường dẫn lạ và ngôn từ đe dọa/khẩn cấp điển hình của lừa đảo.';
-    }
+    summaryVi =
+      'CẢNH BÁO ĐỎ TỪ MIRA AI: Phát hiện dấu hiệu lừa đảo giả mạo / chiếm đoạt tài sản! Tuyệt đối KHÔNG bấm link lạ, KHÔNG cài tệp .apk và KHÔNG chuyển tiền xác minh.';
   } else if (severity === 'SUSPICIOUS') {
     summaryVi =
-      'Nội dung có dấu hiệu bất thường (chứa link ngoài hoặc từ khóa thúc ép). Hãy kiểm tra kỹ trước khi thực hiện.';
+      'CẢNH BÁO NGHI VẤN: Nội dung chứa dấu hiệu thúc giục tài chính hoặc tài khoản/liên kết cần kiểm chứng. Hãy xác minh lại qua tổng đài chính thức trước khi chuyển tiền.';
   }
 
   return {
     severity,
-    urls_found: urlMatches,
+    urls_found: urlsFound,
     flagged_accounts: flaggedAccounts,
-    coercive_keywords_matched: coerciveKeywords,
+    coercive_keywords_matched: coerciveMatched,
     summary_vi: summaryVi,
-    recommended_report_to_ops: severity === 'CRITICAL',
   };
 }
-
-export const scanPhishingAndMule = scanPhishingMessage;

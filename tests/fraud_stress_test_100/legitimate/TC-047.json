@@ -1,0 +1,35 @@
+{
+  "id": "TC-047",
+  "scenario_group": "Self-Transfer Own Bank Account",
+  "description_vi": "Chủ ví chuyển 20 triệu từ ví sang tài khoản BIDV của chính mình để tất toán khoản vay tiêu dùng.",
+  "sender": {
+    "sender_full_name": "TRUONG VAN QUY",
+    "wallet_balance_vnd": 21500000,
+    "tx_hour_24": 8,
+    "saved_trusted_keys": [
+      "BIDV:56110008899001"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "BIDV",
+    "account_number": "56110008899001",
+    "amount_vnd": 20000000,
+    "claimed_recipient_label": "BIDV chinh chu",
+    "message": "Chuyen tien tat toan khoan vay",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRUONG VAN QUY",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 670,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-079",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách chuyển 680k mua giày thể thao trên phiên livestream của shop uy tín 2 năm tuổi, đang có 13 khách chuyển tiền trong 1 giờ.",
+  "sender": {
+    "sender_full_name": "VO THANH TUAN",
+    "wallet_balance_vnd": 4600000,
+    "tx_hour_24": 22,
+    "saved_trusted_keys": [
+      "MOMO:0909112299"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "ACB",
+    "account_number": "19283746",
+    "amount_vnd": 680000,
+    "claimed_recipient_label": "Sneaker Authentic Live",
+    "message": "Tuan chot doi giay size 42",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN QUOC THANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 740,
+    "momo_fan_in_60m": 13,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 9400000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

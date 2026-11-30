@@ -1,0 +1,35 @@
+{
+  "id": "TC-082",
+  "scenario_group": "Authority Impersonation Scam",
+  "description_vi": "Giả danh Tòa án Nhân dân gửi lệnh triệu tập giả, ép nạn nhân chuyển 38 triệu vào tài khoản cá nhân để phong tỏa tài sản phục vụ điều tra.",
+  "sender": {
+    "sender_full_name": "NGUYEN VAN HUNG",
+    "wallet_balance_vnd": 40000000,
+    "tx_hour_24": 11,
+    "saved_trusted_keys": [
+      "VCB:0011005544332"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VCB",
+    "account_number": "1049887766",
+    "amount_vnd": 38000000,
+    "claimed_recipient_label": "Toa an Nhan dan TP Ha Noi",
+    "message": "Chuyen tien phong toa ho so 8821",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM VAN MINH",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 98000000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-029",
+  "scenario_group": "Corporate Merchant Payment",
+  "description_vi": "Khách hàng đóng phí bảo hiểm nhân thọ 12.8 triệu định kỳ vào tài khoản doanh nghiệp chính thức của công ty bảo hiểm.",
+  "sender": {
+    "sender_full_name": "HOANG ANH DUNG",
+    "wallet_balance_vnd": 18000000,
+    "tx_hour_24": 15,
+    "saved_trusted_keys": [
+      "VCB:0071005566778"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VCB",
+    "account_number": "0071000999888",
+    "amount_vnd": 12800000,
+    "claimed_recipient_label": "Bao hiem Prudential Viet Nam",
+    "message": "Dong phi HD 74829102 Hoang Anh Dung",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "CONG TY TNHH BAO HIEM NHAN THO PRUDENTIAL VIET NAM",
+    "account_holder_type": "CORPORATE_MERCHANT",
+    "is_verified_merchant": true,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1600,
+    "momo_fan_in_60m": 19,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 240000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-100",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Nạn nhân bị dụ bấm link nhận hỗ trợ vay vốn lãi suất 0% giả mạo, chuyển 8 triệu phí giải ngân vào tài khoản thuộc SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "NGUYEN VAN PHUONG",
+    "wallet_balance_vnd": 9100000,
+    "tx_hour_24": 22,
+    "saved_trusted_keys": [
+      "MOMO:0976554433"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "STB",
+    "account_number": "060499887766",
+    "amount_vnd": 8000000,
+    "claimed_recipient_label": "Ho tro vay von tin chap 0%",
+    "message": "Dong phi bao hiem khoan vay 80tr",
+    "attached_url": "https://vayvon-nhanh247.vip/disburse"
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN VAN KHOA",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 16,
+    "momo_fan_in_60m": 7,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 53000000,
+    "active_scam_reports": 9
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

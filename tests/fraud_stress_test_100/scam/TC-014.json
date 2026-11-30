@@ -1,0 +1,35 @@
+{
+  "id": "TC-014",
+  "scenario_group": "Task and Mule Account Scam",
+  "description_vi": "Nạn nhân nạp 35 triệu vào sàn đầu tư tiền ảo qua tài khoản ngân hàng trung gian đang gom hơn 210 triệu từ 7 ví lạ trong 1 giờ.",
+  "sender": {
+    "sender_full_name": "NGUYEN QUOC BAO",
+    "wallet_balance_vnd": 36000000,
+    "tx_hour_24": 16,
+    "saved_trusted_keys": [
+      "VCB:0381000555666"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MSB",
+    "account_number": "04001019887766",
+    "amount_vnd": 35000000,
+    "claimed_recipient_label": "Nap USDT san BinancePro",
+    "message": "UID 994821 mua USDT",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "LY VAN SANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 4,
+    "momo_fan_in_60m": 7,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 215000000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

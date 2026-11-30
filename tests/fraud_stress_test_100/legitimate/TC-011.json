@@ -1,0 +1,36 @@
+{
+  "id": "TC-011",
+  "scenario_group": "Late-Night High-Value Purchase",
+  "description_vi": "Khách chuyển 22 triệu lúc 1h30 sáng (95% số dư ví) đặt cọc mua xe máy SH cũ cho người bán có lịch sử nhận giao dịch sạch 3 năm.",
+  "sender": {
+    "sender_full_name": "PHAN THANH TUNG",
+    "wallet_balance_vnd": 23100000,
+    "tx_hour_24": 1,
+    "saved_trusted_keys": [
+      "MOMO:0902445566",
+      "VCB:0011002233445"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0903667788",
+    "amount_vnd": 22000000,
+    "claimed_recipient_label": "Anh Hai cua hang xe may cu",
+    "message": "Tung ck mua xe SH 125i bien 59P2",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRUONG QUOC HAI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1080,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": 0.12,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

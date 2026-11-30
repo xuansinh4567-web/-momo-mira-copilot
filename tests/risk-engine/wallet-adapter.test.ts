@@ -1,157 +1,109 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultWalletState } from '@/data/mock-wallet';
-import { canConfirmWakeupPrompt, evaluateWalletTransfer } from '@/lib/risk-engine';
+import { canConfirmCoolingOff, evaluateWalletTransfer } from '@/lib/risk-engine';
 
-describe('evaluateWalletTransfer - Pre-Transfer Wallet Integration', () => {
-  it('Chặn tự động STK trong Blacklist (6666888899) ngay trong luồng ví trước khi trừ tiền', () => {
+describe('MIRA V2.2 Wallet Adapter & Crowd-Immunity', () => {
+  it('cho qua mượt 0/100 khi chuyển cho bạn đồng nghiệp trong danh bạ tin cậy (kể cả lúc đêm khuya vét ví)', () => {
     const wallet = createDefaultWalletState();
     const res = evaluateWalletTransfer(wallet, {
-      recipient_account: '6666888899',
-      recipient_name: 'HOANG VAN LUAT',
-      amount: 100_000,
-      device_context: { is_in_call: false, is_off_hours: false },
-      now_ms: Date.parse('2026-11-28T14:00:00+07:00'),
-    });
-
-    expect(res.action_tier).toBe('BLOCKED_BLACKLIST');
-    expect(res.pillar_scores.total).toBe(100);
-  });
-
-  it('Tạm giữ 15 phút (CRITICAL_ESCROW_HOLD) khi chuyển tới Mule Account 9988776655', () => {
-    const wallet = createDefaultWalletState();
-    const res = evaluateWalletTransfer(wallet, {
-      recipient_account: '9988776655',
-      recipient_name: 'NGUYEN VAN HUNG',
-      amount: 3_000_000,
-      message: 'Chuyen tien phuc vu dieu tra',
-      device_context: { is_in_call: true, is_off_hours: false },
-      now_ms: Date.parse('2026-11-28T14:00:00+07:00'),
-    });
-
-    expect(res.action_tier).toBe('CRITICAL_ESCROW_HOLD');
-    expect(res.pillar_scores.total).toBeGreaterThanOrEqual(80);
-  });
-
-  it('Cộng dồn giao dịch chia nhỏ trong 60p từ lịch sử ví và không auto-trust người mới trong recent_contacts', () => {
-    const wallet = createDefaultWalletState();
-    const nowMs = Date.parse('2026-11-28T14:30:00+07:00');
-    wallet.recent_contacts = [
-      {
-        id: 'rc_stranger',
-        name: 'Người mới quen',
-        phone_or_account: '0999111222',
-        channel: 'Ví MoMo',
-        avatar_bg: 'bg-pink-500',
-        initials: 'NM',
-      },
-      ...wallet.recent_contacts,
-    ];
-    wallet.transactions = [
-      {
-        id: 'CK_PREV_1',
-        title: 'Chuyển đến Người mới quen',
-        counterparty: 'Người mới quen',
-        counterparty_account: '0999111222',
-        direction: 'out',
-        category: 'Chuyển tiền',
-        amount: 150_000,
-        fee: 0,
-        note: 'Dot 1',
-        source_label: 'Ví MoMo',
-        status: 'Thành công',
-        created_at: new Date(nowMs - 10 * 60 * 1000).toISOString(),
-      },
-      {
-        id: 'CK_BLOCKED_IGNORE',
-        title: 'Giao dịch bị chặn không tính vào tổng',
-        counterparty: 'Đối tượng chặn',
-        counterparty_account: '6666888899',
-        direction: 'out',
-        category: 'Chuyển tiền',
-        amount: 5_000_000,
-        fee: 0,
-        note: 'Blocked',
-        source_label: 'Ví MoMo',
-        status: 'Bị chặn',
-        created_at: new Date(nowMs - 5 * 60 * 1000).toISOString(),
-      },
-      ...wallet.transactions,
-    ];
-
-    const res = evaluateWalletTransfer(wallet, {
-      recipient_account: '0999111222',
-      recipient_name: 'Người mới quen',
-      amount: 100_000,
-      device_context: { is_in_call: true, is_off_hours: false },
-      now_ms: nowMs,
-    });
-
-    expect(res.is_trusted_recipient).toBe(false);
-    expect(res.eval_amount).toBe(250_000);
-    expect(res.materiality_exempt).toBe(false);
-    expect(res.action_tier).toBe('WAKE_UP_PROMPT');
-  });
-
-  it('Tôn trọng danh sách tin cậy tùy chỉnh kể cả khi trusted_account_numbers = []', () => {
-    const emptyTrustWallet = {
-      ...createDefaultWalletState(),
-      trusted_account_numbers: [],
-    };
-    const resEmpty = evaluateWalletTransfer(emptyTrustWallet, {
-      recipient_account: '0903888889', // Đạt Thành trong seed nhưng đã xóa khỏi whitelist ví
+      channel: 'momo',
+      recipient_account: '0903888889',
       recipient_name: 'Đạt Thành',
-      amount: 200_000,
-      device_context: { is_in_call: false, is_off_hours: false },
-      now_ms: Date.parse('2026-11-28T14:00:00+07:00'),
+      amount: 5_000_000,
+      message: 'Trả tiền mua đồ hộ',
     });
 
-    expect(resEmpty.is_trusted_recipient).toBe(false);
-    expect(resEmpty.pillar_scores.receiver).toBe(15);
-    expect(resEmpty.pillar_scores.total).toBe(15);
-
-    const customTrustWallet = {
-      ...createDefaultWalletState(),
-      trusted_account_numbers: ['0999888777'],
-    };
-    const resCustom = evaluateWalletTransfer(customTrustWallet, {
-      recipient_account: '0999888777',
-      amount: 500_000,
-      device_context: { is_in_call: false, is_off_hours: false },
-      now_ms: Date.parse('2026-11-28T14:00:00+07:00'),
-    });
-    expect(resCustom.is_trusted_recipient).toBe(true);
-    expect(resCustom.pillar_scores.receiver).toBe(-25);
-    expect(resCustom.pillar_scores.total).toBe(0);
+    expect(res.score).toBe(0);
+    expect(res.action_tier).toBe('ALLOW_SMOOTHLY');
   });
 
-  it('Tự động nối cảnh báo phishing gần đây từ WalletState và các cờ ngữ cảnh đầy đủ', () => {
-    const nowMs = Date.parse('2026-11-28T15:00:00+07:00');
-    const walletWithRecentPhishing = {
-      ...createDefaultWalletState(),
-      last_phishing_alert_at: new Date(nowMs - 10 * 60 * 1000).toISOString(),
-    };
+  it('bắt cứng khi số tài khoản trùng SĐT bạn thân (0903888889) nhưng ở ngân hàng khác & chủ TK khác hẳn', () => {
+    const wallet = createDefaultWalletState();
+    const res = evaluateWalletTransfer(wallet, {
+      channel: 'bank',
+      bank_name: 'VPBank',
+      recipient_account: '0903888889',
+      recipient_name: 'Anh Thành mượn gấp',
+      amount: 2_000_000,
+      message: 'Chuyen gap cho anh muon dung goi',
+    });
 
-    const res = evaluateWalletTransfer(walletWithRecentPhishing, {
-      recipient_account: '0999444555',
-      amount: 3_000_000,
-      device_context: {
-        is_in_call: false,
-        recent_call_ended_within_5m: true,
-        is_off_hours: false,
-        fast_paste_detected: true,
+    expect(res.score).toBeGreaterThanOrEqual(65);
+    expect(res.reason_codes).toContain('CROSS_CHANNEL_ACCOUNT_COLLISION');
+    expect(res.official_holder_name).toBe('DOAN HUU PHUOC');
+  });
+
+  it('miễn trừ thông minh cho người thật tên PHẠM HẢI QUÂN (không bắt nhầm thành giả Hải quan)', () => {
+    const wallet = createDefaultWalletState();
+    const res = evaluateWalletTransfer(wallet, {
+      channel: 'bank',
+      bank_name: 'TPBank',
+      recipient_account: '02348877661',
+      recipient_name: 'Anh Pham Hai Quan freelancer',
+      amount: 1_500_000,
+      message: 'Thanh toan thiet ke web',
+    });
+
+    expect(res.score).toBe(0);
+    expect(res.action_tier).toBe('ALLOW_SMOOTHLY');
+    expect(res.official_holder_name).toBe('PHAM HAI QUAN');
+  });
+
+  it('tự động nâng cấp bảo vệ cộng đồng (Crowd-Immunity) khi người dùng bấm Báo cáo lừa đảo cho 1 STK lạ', () => {
+    const baseWallet = createDefaultWalletState();
+
+    // Lần đầu gặp STK hoàn toàn mới, tên khớp bình thường -> chỉ 15đ (ALLOW_SMOOTHLY)
+    const beforeReport = evaluateWalletTransfer(baseWallet, {
+      channel: 'bank',
+      bank_name: 'Vietcombank',
+      recipient_account: '998811223344',
+      recipient_name: 'NGUYEN VAN LA',
+      amount: 800_000,
+      message: 'Mua hang online',
+    });
+    expect(beforeReport.action_tier).toBe('ALLOW_SMOOTHLY');
+
+    // Sau khi 1 người dùng bấm "Báo cáo lừa đảo", hệ thống tự động kích hoạt WARN_USER (>= 65)
+    const after1Report = evaluateWalletTransfer(
+      {
+        ...baseWallet,
+        community_scam_reports: { 'VCB:998811223344': 1 },
       },
-      now_ms: nowMs,
-    });
+      {
+        channel: 'bank',
+        bank_name: 'Vietcombank',
+        recipient_account: '998811223344',
+        recipient_name: 'NGUYEN VAN LA',
+        amount: 800_000,
+        message: 'Mua hang online',
+      }
+    );
+    expect(after1Report.score).toBeGreaterThanOrEqual(65);
+    expect(after1Report.action_tier).toBe('WARN_USER');
 
-    expect(res.risk_flags).toContain('ACTIVE_OR_RECENT_CALL_DURING_TX');
-    expect(res.risk_flags).toContain('FAST_PASTE_OR_PHISHING');
-    expect(res.pillar_scores.context).toBe(30); // +20 recent_call_5m + 10 phishing/paste
-    expect(res.pillar_scores.total).toBeGreaterThanOrEqual(80);
+    // Sau khi có >= 2 người báo cáo, tự động đẩy lên CRITICAL_COOLING_OFF (>= 85) kèm khóa đếm ngược 15s!
+    const after2Reports = evaluateWalletTransfer(
+      {
+        ...baseWallet,
+        community_scam_reports: { 'VCB:998811223344': 2 },
+      },
+      {
+        channel: 'bank',
+        bank_name: 'Vietcombank',
+        recipient_account: '998811223344',
+        recipient_name: 'NGUYEN VAN LA',
+        amount: 800_000,
+        message: 'Mua hang online',
+      }
+    );
+    expect(after2Reports.score).toBeGreaterThanOrEqual(85);
+    expect(after2Reports.action_tier).toBe('CRITICAL_COOLING_OFF');
+    expect(after2Reports.cooling_off_seconds).toBe(15);
   });
 
-  it('Khóa xác nhận sớm trong suốt thời gian đếm ngược 30 giây', () => {
-    expect(canConfirmWakeupPrompt(30)).toBe(false);
-    expect(canConfirmWakeupPrompt(1)).toBe(false);
-    expect(canConfirmWakeupPrompt(0)).toBe(true);
+  it('khóa nút xác nhận khi thời gian đếm ngược bình tĩnh chưa về 0', () => {
+    expect(canConfirmCoolingOff(15)).toBe(false);
+    expect(canConfirmCoolingOff(1)).toBe(false);
+    expect(canConfirmCoolingOff(0)).toBe(true);
   });
 });

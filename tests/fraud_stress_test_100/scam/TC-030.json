@@ -1,0 +1,35 @@
+{
+  "id": "TC-030",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Nạn nhân bị lừa nâng cấp hạn mức thẻ tín dụng qua link giả mạo, chuyển 9.5 triệu phí kích hoạt vào tài khoản đã vào SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "VO THANH BINH",
+    "wallet_balance_vnd": 11000000,
+    "tx_hour_24": 16,
+    "saved_trusted_keys": [
+      "MOMO:0914556677"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "LPB",
+    "account_number": "022889900112",
+    "amount_vnd": 9500000,
+    "claimed_recipient_label": "Ho tro nang han muc the tin dung",
+    "message": "Chuyen phi chung minh tai chinh mo the",
+    "attached_url": "https://nanghanmuc-the24h.online/verify"
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VAN HIEP",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 15,
+    "momo_fan_in_60m": 4,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 38000000,
+    "active_scam_reports": 5
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

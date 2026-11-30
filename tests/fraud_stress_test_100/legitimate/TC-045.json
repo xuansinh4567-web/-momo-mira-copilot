@@ -1,0 +1,35 @@
+{
+  "id": "TC-045",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách chuyển 550k mua đồ gia dụng từ phiên mega-live tối của một shop cá nhân có thâm niên 520 ngày và 15 đơn/giờ.",
+  "sender": {
+    "sender_full_name": "BUI THI NGOC HA",
+    "wallet_balance_vnd": 4100000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "MOMO:0989776655"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "19032244668899",
+    "amount_vnd": 550000,
+    "claimed_recipient_label": "Gia dung thong minh Kho Si",
+    "message": "Ha chot don noi chien khong dau mini",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN THI THANH THUY",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 520,
+    "momo_fan_in_60m": 15,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 8900000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

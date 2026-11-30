@@ -1,0 +1,36 @@
+{
+  "id": "TC-058",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Kẻ gian hack Facebook đồng nghiệp nhắn nhờ chuyển 7 triệu trả tiền hàng gấp vào STK Techcombank trùng số điện thoại nhưng tên chủ tài khoản lạ hoắc.",
+  "sender": {
+    "sender_full_name": "TRAN NGOC LINH",
+    "wallet_balance_vnd": 9200000,
+    "tx_hour_24": 14,
+    "saved_trusted_keys": [
+      "MOMO:0938776655",
+      "VCB:0071003322110"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "0938776655",
+    "amount_vnd": 7000000,
+    "claimed_recipient_label": "Chi Nga phong ke toan",
+    "message": "Linh chuyen ho chi Nga 7tr",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM VAN DUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 14000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "WARN_USER"
+}

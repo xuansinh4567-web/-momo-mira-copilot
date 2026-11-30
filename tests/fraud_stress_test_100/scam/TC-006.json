@@ -1,0 +1,35 @@
+{
+  "id": "TC-006",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển cọc 3.2 triệu mua vé concert Anh Trai Say Hi giá rẻ vào tài khoản ACB mới xuất hiện và đã có 2 báo cáo lừa đảo.",
+  "sender": {
+    "sender_full_name": "PHAM NGOC BAO TRAM",
+    "wallet_balance_vnd": 5400000,
+    "tx_hour_24": 22,
+    "saved_trusted_keys": [
+      "MOMO:0912334455"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "ACB",
+    "account_number": "24681357",
+    "amount_vnd": 3200000,
+    "claimed_recipient_label": "Pass ve concert Fanzone",
+    "message": "Coc 2 ve Fanzone A",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "HOANG MINH DUC",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 3,
+    "momo_fan_in_60m": 4,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 11500000,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

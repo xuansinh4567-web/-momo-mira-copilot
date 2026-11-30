@@ -1,0 +1,35 @@
+{
+  "id": "TC-081",
+  "scenario_group": "Self-Transfer Own Bank Account",
+  "description_vi": "Chủ ví tự chuyển 12 triệu từ ví về tài khoản Sacombank chính chủ của mình lúc 0h30 sáng.",
+  "sender": {
+    "sender_full_name": "TRAN QUOC TOAN",
+    "wallet_balance_vnd": 12500000,
+    "tx_hour_24": 0,
+    "saved_trusted_keys": [
+      "STB:060122334455"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "STB",
+    "account_number": "060122334455",
+    "amount_vnd": 12000000,
+    "claimed_recipient_label": "Sacombank Tran Quoc Toan",
+    "message": "Chuyen tien ve the Sacombank",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN QUOC TOAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 620,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

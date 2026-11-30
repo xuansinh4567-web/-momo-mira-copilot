@@ -1,0 +1,35 @@
+{
+  "id": "TC-046",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển 2 triệu đặt cọc mua máy ảnh cũ giá rẻ bất thường trên Chợ Tốt vào ví nội bộ mới tạo 4 ngày và có tỷ lệ rút tiền tức thì 95%.",
+  "sender": {
+    "sender_full_name": "NGUYEN THANH PHAT",
+    "wallet_balance_vnd": 6500000,
+    "tx_hour_24": 17,
+    "saved_trusted_keys": [
+      "MOMO:0902889911"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0394556677",
+    "amount_vnd": 2000000,
+    "claimed_recipient_label": "Ban may anh Fujifilm XT30",
+    "message": "Coc giu may anh Fujifilm",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "HOANG VAN LUONG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 4,
+    "momo_fan_in_60m": 4,
+    "on_us_cashout_ratio_15m": 0.95,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "TC-078",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Kẻ gian hack Facebook sếp nữ nhắn nhờ chuyển 14 triệu thanh toán hoa tươi đối tác vào STK VPBank trùng số điện thoại sếp nhưng tên chủ tài khoản là nam giới lạ.",
+  "sender": {
+    "sender_full_name": "NGUYEN THI LAN ANH",
+    "wallet_balance_vnd": 16500000,
+    "tx_hour_24": 15,
+    "saved_trusted_keys": [
+      "MOMO:0903665544",
+      "TCB:19038877665544"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VPB",
+    "account_number": "0903665544",
+    "amount_vnd": 14000000,
+    "claimed_recipient_label": "Chi Huong Giam doc",
+    "message": "Em Lan Anh ck thanh toan ho chi Huong",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN VAN KHANH",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 26000000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

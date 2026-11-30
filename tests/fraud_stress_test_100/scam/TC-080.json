@@ -1,0 +1,35 @@
+{
+  "id": "TC-080",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Nạn nhân bị dụ bấm link nhận quà tri ân khách hàng điện máy giả mạo, chuyển 3.8 triệu phí vận chuyển bảo hiểm vào tài khoản SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "BUI THI KIM HOA",
+    "wallet_balance_vnd": 5200000,
+    "tx_hour_24": 17,
+    "saved_trusted_keys": [
+      "MOMO:0988445566"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "LPB",
+    "account_number": "033998877665",
+    "amount_vnd": 3800000,
+    "claimed_recipient_label": "Qua tang tri an Dien May",
+    "message": "Dong phi bao hiem nhan tu lanh trung thuong",
+    "attached_url": "https://trian-dienmayxanh-2026.buzz/gift"
+  },
+  "recipient_intel": {
+    "official_holder_name": "LE VAN DUC",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 14,
+    "momo_fan_in_60m": 5,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 21500000,
+    "active_scam_reports": 8
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

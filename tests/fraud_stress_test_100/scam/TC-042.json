@@ -1,0 +1,35 @@
+{
+  "id": "TC-042",
+  "scenario_group": "Authority Impersonation Scam",
+  "description_vi": "Đối tượng giả danh Hải quan sân bay báo có kiện hàng nước ngoài chứa tiền mặt, yêu cầu đóng 14 triệu phí thông quan vào tài khoản cá nhân.",
+  "sender": {
+    "sender_full_name": "TRAN THI KIM LIEN",
+    "wallet_balance_vnd": 16000000,
+    "tx_hour_24": 13,
+    "saved_trusted_keys": [
+      "MOMO:0912998877"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "BIDV",
+    "account_number": "21510009988771",
+    "amount_vnd": 14000000,
+    "claimed_recipient_label": "Hai quan san bay Tan Son Nhat",
+    "message": "Dong phi thong quan kien hang tu My",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "LE VAN PHONG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 3,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 26500000,
+    "active_scam_reports": 1
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

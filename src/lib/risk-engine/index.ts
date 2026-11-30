@@ -1,4 +1,4 @@
 export * from './constants';
 export * from './phishing-scanner';
-export * from './three-pillars';
+export * from './receiver-centric';
 export * from './wallet-adapter';
