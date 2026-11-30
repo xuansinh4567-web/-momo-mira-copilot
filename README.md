@@ -4,6 +4,27 @@
 
 ---
 
+## 🚀 Chạy nhanh bằng Docker
+
+Cần Docker Desktop đang chạy. Từ thư mục gốc repo:
+
+```bash
+docker compose up --build -d
+```
+
+Mở **http://localhost:3000**. Đổi cổng nếu 3000 đã bận: `MIRA_PORT=3002 docker compose up --build -d` (PowerShell: `$env:MIRA_PORT=3002; docker compose up --build -d`).
+
+- Xem log: `docker compose logs -f`
+- Dừng: `docker compose down`
+- Biến môi trường server-side (Gemini, Supabase) đọc từ file `.env` nếu có (copy từ `.env.example`). File `.env` không bao giờ được copy vào image.
+- Biến `NEXT_PUBLIC_*` được nhúng lúc build, nên đổi các biến này thì phải build lại.
+
+Kịch bản test nhanh: mở **Chuyển tiền**, bấm `Test Mule` / `Test Người lạ` / `Test Blacklist` để xem popup cảnh báo của MIRA.
+
+Chạy không cần Docker: `npm ci && npm run dev` (http://localhost:3000).
+
+---
+
 ## 📚 1. Bộ Tài liệu Yêu cầu Sản phẩm & Đặc tả Nghiệp vụ (Chuẩn `srs-agent` / `ba-skills`)
 
 Bộ tài liệu nghiệp vụ của dự án được chuẩn hóa và tự kiểm tra logic theo phương pháp **[srs-agent](https://github.com/phong-baruby/ba-skills/blob/f26e0874f5bcf6e31d26044134cc4a562cb4fadf/skills/srs-agent/SKILL.md)** (`READ_EXISTING → GAP_ANALYSIS → STRUCTURE → VERIFY → OUTPUT`):

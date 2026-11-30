@@ -13,7 +13,6 @@ import {
   CreditCard,
   Droplets,
   Landmark,
-  Lock,
   Moon,
   PhoneCall,
   PhoneOff,
@@ -23,7 +22,6 @@ import {
   ScanLine,
   ShieldAlert,
   ShieldBan,
-  ShieldCheck,
   Smartphone,
   Sparkles,
   Tag,
@@ -40,8 +38,10 @@ import {
   WalletTransaction,
 } from '@/types/wallet';
 import { DeviceContext, RiskEvaluationResult } from '@/types/mira';
-import { canConfirmWakeupPrompt, evaluateWalletTransfer } from '@/lib/risk-engine';
+import { evaluateWalletTransfer, explainTransferRisk } from '@/lib/risk-engine';
+import { findMuleIntelByAccount } from '@/lib/db/seed-data';
 import { cn, formatVnd } from '@/lib/utils';
+import { RiskInlineHint, RiskPopup } from './RiskWarning';
 
 interface WalletFlowModalProps {
   activeFlow: ActiveFlowModal;
@@ -638,7 +638,9 @@ function TransferFlow({
   ) => void;
 }) {
   const [channel, setChannel] = useState<'momo' | 'bank'>(initialMode);
-  const [step, setStep] = useState<'input' | 'confirm' | 'wakeup'>('input');
+  const [step, setStep] = useState<'input' | 'confirm'>('input');
+  const [popup, setPopup] = useState<null | 'early' | 'final'>(null);
+  const [earlyDismissedAcct, setEarlyDismissedAcct] = useState<string | null>(null);
   const [recipientAccount, setRecipientAccount] = useState(
     prefillRecipient?.phone_or_account ?? ''
   );
@@ -658,12 +660,12 @@ function TransferFlow({
   const amount = parseDigitsAmount(amountRaw);
 
   useEffect(() => {
-    if (step !== 'wakeup') return;
+    if (popup !== 'final') return;
     const timer = window.setInterval(() => {
       setWakeupCountdown((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [step]);
+  }, [popup]);
 
   const buildDeviceContext = (overrides?: Partial<DeviceContext>): DeviceContext => ({
     is_in_call: overrides?.is_in_call ?? isInCall,
@@ -682,6 +684,61 @@ function TransferFlow({
       device_context: buildDeviceContext(overrides),
     });
 
+  // Kiểm tra người nhận ngay khi nhập xong STK: tài khoản bị báo cáo/bị khóa thì bật popup sớm
+  useEffect(() => {
+    if (step !== 'input' || popup) return;
+    const acct = recipientAccount.replace(/\s+/g, '').trim();
+    const intel = findMuleIntelByAccount(acct);
+    if (!intel || intel.risk_status === 'CLEAN' || acct === earlyDismissedAcct) return;
+    const timer = window.setTimeout(() => {
+      setRiskEval(computeTransferRisk());
+      setPopup('early');
+    }, 350);
+    return () => window.clearTimeout(timer);
+    // computeTransferRisk đọc state mới nhất tại thời điểm hẹn giờ chạy
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipientAccount, step, popup, earlyDismissedAcct]);
+
+  const riskExplanation = useMemo(() => {
+    if (!riskEval) return null;
+    const acct = recipientAccount.replace(/\s+/g, '').trim();
+    const priorTransfers = wallet.transactions.filter(
+      (tx) =>
+        tx.direction === 'out' &&
+        tx.status === 'Thành công' &&
+        tx.counterparty_account.replace(/\s+/g, '').trim() === acct
+    );
+    return explainTransferRisk({
+      evaluation: riskEval,
+      intel: findMuleIntelByAccount(acct),
+      amount,
+      walletBalance: wallet.wallet_balance,
+      recipientName: recipientName.trim(),
+      recipientAccount: acct,
+      bankName: channel === 'bank' ? bankName : 'Ví MoMo',
+      message: note.trim(),
+      deviceContext: buildDeviceContext(),
+      priorTransfersToRecipient: priorTransfers.length,
+      lastTransferAt: priorTransfers[0]?.created_at ?? null,
+    });
+    // buildDeviceContext đọc trực tiếp các state công tắc bên dưới
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    riskEval,
+    recipientAccount,
+    recipientName,
+    amount,
+    wallet,
+    channel,
+    bankName,
+    note,
+    isInCall,
+    recentCallEnded5m,
+    isOffHours,
+    fastPasteDetected,
+    recentPhishingAlert30m,
+  ]);
+
   const handlePickContact = (contact: RecentContact) => {
     setChannel(contact.channel === 'Ngân hàng' ? 'bank' : 'momo');
     setRecipientAccount(contact.phone_or_account);
@@ -692,9 +749,18 @@ function TransferFlow({
     setError('');
   };
 
-  const handleFillTestScenario = (preset: 'blacklist' | 'mule') => {
+  const handleFillTestScenario = (preset: 'blacklist' | 'mule' | 'stranger') => {
     setChannel('bank');
-    if (preset === 'blacklist') {
+    if (preset === 'stranger') {
+      setBankName('Vietcombank');
+      setRecipientAccount('0977123456');
+      setRecipientName('TRAN THI BICH');
+      setAmountRaw(String(Math.max(1000, Math.floor(wallet.wallet_balance * 0.85 / 1000) * 1000)));
+      setNote('Chuyen tien coc nha');
+      setIsInCall(false);
+      setRecentCallEnded5m(true);
+      setFastPasteDetected(true);
+    } else if (preset === 'blacklist') {
       setBankName('ACB');
       setRecipientAccount('6666888899');
       setRecipientName('HOANG VAN LUAT');
@@ -745,11 +811,13 @@ function TransferFlow({
 
   const commitTransfer = (
     status: WalletTransaction['status'],
-    evaluation: RiskEvaluationResult
+    evaluation: RiskEvaluationResult,
+    notePrefix?: string
   ) => {
     const cleanName = recipientName.trim();
     const cleanAccount = recipientAccount.trim();
-    const cleanNote = note.trim() || 'Chuyển tiền qua MoMo';
+    const baseNote = note.trim() || 'Chuyển tiền qua MoMo';
+    const cleanNote = notePrefix ? `${notePrefix} · ${baseNote}` : baseNote;
     const isBank = channel === 'bank';
 
     const tx: WalletTransaction = {
@@ -810,17 +878,13 @@ function TransferFlow({
     const latestEval = computeTransferRisk();
     setRiskEval(latestEval);
 
-    if (latestEval.action_tier === 'BLOCKED_BLACKLIST') {
-      commitTransfer('Bị chặn', latestEval);
-      return;
-    }
-
     if (
+      latestEval.action_tier === 'BLOCKED_BLACKLIST' ||
       latestEval.action_tier === 'WAKE_UP_PROMPT' ||
       latestEval.action_tier === 'CRITICAL_ESCROW_HOLD'
     ) {
       setWakeupCountdown(30);
-      setStep('wakeup');
+      setPopup('final');
       return;
     }
 
@@ -828,10 +892,14 @@ function TransferFlow({
   };
 
   const handleWakeupConfirmGenuine = () => {
-    if (!canConfirmWakeupPrompt(wakeupCountdown)) {
+    if (wakeupCountdown > 0) {
       return;
     }
     const evaluation = riskEval ?? computeTransferRisk();
+    if (evaluation.action_tier === 'BLOCKED_BLACKLIST') {
+      commitTransfer('Bị chặn', evaluation);
+      return;
+    }
     if (evaluation.action_tier === 'CRITICAL_ESCROW_HOLD') {
       commitTransfer('Tạm giữ 15 phút', evaluation);
       return;
@@ -841,15 +909,20 @@ function TransferFlow({
 
   const handleWakeupEscrowHold = () => {
     const evaluation = riskEval ?? computeTransferRisk();
-    commitTransfer('Tạm giữ 15 phút', evaluation);
+    commitTransfer('Tạm giữ 15 phút', evaluation, 'Người dùng nghi bị lừa');
   };
 
-  const headerTitle =
-    step === 'input'
-      ? 'Chuyển tiền'
-      : step === 'confirm'
-        ? 'Xác nhận chuyển tiền'
-        : 'Khiên Cảnh Tỉnh MIRA 30s';
+  // Mức Nguy hiểm: luôn giữ tiền 15 phút, ghi lại câu trả lời để đội an ninh ưu tiên xử lý
+  const handleChallengeAnswer = (pressured: boolean) => {
+    const evaluation = riskEval ?? computeTransferRisk();
+    commitTransfer(
+      'Tạm giữ 15 phút',
+      evaluation,
+      pressured ? 'Người dùng xác nhận đang bị hối thúc' : undefined
+    );
+  };
+
+  const headerTitle = step === 'input' ? 'Chuyển tiền' : 'Xác nhận chuyển tiền';
 
   return (
     <>
@@ -924,6 +997,13 @@ function TransferFlow({
                     className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 hover:bg-amber-100 cursor-pointer"
                   >
                     Test Mule
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleFillTestScenario('stranger')}
+                    className="rounded-full bg-sky-50 px-2 py-0.5 text-[9px] font-bold text-sky-700 hover:bg-sky-100 cursor-pointer"
+                  >
+                    Test Người lạ
                   </button>
                 </div>
               </div>
@@ -1074,7 +1154,7 @@ function TransferFlow({
             Tiếp tục
           </button>
         </form>
-      ) : step === 'confirm' ? (
+      ) : (
         <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
             <p className="text-center text-xs font-semibold text-slate-500">Số tiền chuyển</p>
@@ -1082,10 +1162,16 @@ function TransferFlow({
               {formatVnd(amount)}
             </p>
 
+            {riskExplanation && (
+              <div className="mt-3">
+                <RiskInlineHint explanation={riskExplanation} />
+              </div>
+            )}
+
             {/* Bối cảnh bảo vệ MIRA giả lập */}
             <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-2.5">
               <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                Kiểm tra bối cảnh MIRA (Trước khi chuyển)
+                Giả lập tín hiệu điện thoại (chỉ để demo)
               </p>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
                 <button
@@ -1184,33 +1270,6 @@ function TransferFlow({
                 <AlertTriangle className="size-3" /> Vừa gặp cảnh báo phishing trong 30p
               </button>
 
-              {riskEval && (
-                <div
-                  className={cn(
-                    'mt-2 flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[10px] font-bold',
-                    riskEval.action_tier === 'BLOCKED_BLACKLIST' ||
-                      riskEval.action_tier === 'CRITICAL_ESCROW_HOLD'
-                      ? 'bg-rose-100 text-rose-800'
-                      : riskEval.action_tier === 'WAKE_UP_PROMPT'
-                        ? 'bg-amber-100 text-amber-800'
-                        : riskEval.action_tier === 'NOTICE'
-                          ? 'bg-sky-100 text-sky-800'
-                          : 'bg-emerald-100 text-emerald-800'
-                  )}
-                >
-                  <span className="flex items-center gap-1">
-                    {riskEval.action_tier === 'SAFE' || riskEval.action_tier === 'NOTICE' ? (
-                      <ShieldCheck className="size-3.5" />
-                    ) : riskEval.action_tier === 'BLOCKED_BLACKLIST' ? (
-                      <ShieldBan className="size-3.5" />
-                    ) : (
-                      <ShieldAlert className="size-3.5" />
-                    )}
-                    MIRA 3 Trụ cột: {riskEval.pillar_scores.total}/100 ({riskEval.action_tier})
-                  </span>
-                  <span>{riskEval.latency_ms}ms</span>
-                </div>
-              )}
             </div>
 
             <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-3 text-xs">
@@ -1243,99 +1302,33 @@ function TransferFlow({
             </button>
           </div>
         </div>
-      ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
-          <div className="rounded-2xl border-2 border-rose-300 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-extrabold text-rose-700">
-                <ShieldAlert className="size-3.5" /> Dừng lại {wakeupCountdown}s để kiểm tra!
-              </span>
-              <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">
-                {riskEval?.pillar_scores.total ?? 65}/100
-              </span>
-            </div>
+      )}
 
-            <p className="mt-3 text-sm font-extrabold text-slate-900">
-              {riskEval?.action_tier === 'CRITICAL_ESCROW_HOLD'
-                ? 'Phát hiện rủi ro RẤT CAO (Nghi vấn Mule / Hội tụ nhiều trụ cột)'
-                : 'Giao dịch bất thường — MIRA cần xác nhận trước khi chuyển'}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              Bạn đang chuẩn bị chuyển{' '}
-              <span className="font-extrabold text-rose-700">{formatVnd(amount)}</span> đến{' '}
-              <span className="font-bold text-slate-900">{recipientName.trim()}</span> (
-              {recipientAccount.trim()}).
-            </p>
-
-            {riskEval && (
-              <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-50 p-2.5 text-center text-[10px]">
-                <div className="rounded-lg bg-white p-1.5 ring-1 ring-slate-200">
-                  <span className="block text-slate-500">Người gửi</span>
-                  <span className="font-extrabold text-slate-900">
-                    {riskEval.pillar_scores.sender}/45
-                  </span>
-                </div>
-                <div className="rounded-lg bg-white p-1.5 ring-1 ring-slate-200">
-                  <span className="block text-slate-500">Bối cảnh</span>
-                  <span className="font-extrabold text-slate-900">
-                    {riskEval.pillar_scores.context}/35
-                  </span>
-                </div>
-                <div className="rounded-lg bg-white p-1.5 ring-1 ring-slate-200">
-                  <span className="block text-slate-500">Người nhận</span>
-                  <span className="font-extrabold text-slate-900">
-                    {riskEval.pillar_scores.receiver}/45
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-3 flex flex-col gap-1.5 rounded-xl bg-amber-50 p-3 text-[11px] text-amber-950">
-              <p className="font-bold">Hãy trả lời nhanh 2 câu hỏi tự bảo vệ:</p>
-              <p>• Người kia có đang thúc giục qua điện thoại, tự xưng Công an/Ngân hàng?</p>
-              <p>• Họ có yêu cầu bạn giữ bí mật hoặc chuyển vào STK lạ để &quot;xác minh&quot;?</p>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full rounded-2xl bg-emerald-600 py-3 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700 cursor-pointer"
-              >
-                🛡️ Dừng lại &amp; Hủy giao dịch ngay
-              </button>
-              <button
-                type="button"
-                onClick={handleWakeupEscrowHold}
-                className="w-full rounded-2xl border border-amber-300 bg-amber-50 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
-              >
-                🚨 Có dấu hiệu bị ép / Yêu cầu giữ tiền kiểm tra 15p
-              </button>
-              <button
-                type="button"
-                disabled={!canConfirmWakeupPrompt(wakeupCountdown)}
-                onClick={handleWakeupConfirmGenuine}
-                className={cn(
-                  'flex w-full items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-xs font-bold transition',
-                  !canConfirmWakeupPrompt(wakeupCountdown)
-                    ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                    : 'cursor-pointer border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                )}
-              >
-                {!canConfirmWakeupPrompt(wakeupCountdown) ? (
-                  <>
-                    <Lock className="size-3.5" /> Chờ hết {wakeupCountdown}s suy xét mới được tiếp
-                    tục
-                  </>
-                ) : riskEval?.action_tier === 'CRITICAL_ESCROW_HOLD' ? (
-                  'Tôi vẫn muốn tiếp tục (MIRA sẽ tạm giữ 15p để bảo vệ)'
-                ) : (
-                  '✅ Không bị ai ép buộc — Đây là giao dịch thật'
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+      {popup && riskExplanation && (
+        <RiskPopup
+          key={popup}
+          variant={popup}
+          explanation={riskExplanation}
+          amount={amount}
+          countdown={wakeupCountdown}
+          onCancelFlow={
+            popup === 'final' && riskEval?.action_tier === 'BLOCKED_BLACKLIST'
+              ? () => commitTransfer('Bị chặn', riskEval)
+              : onClose
+          }
+          onChangeRecipient={() => {
+            setPopup(null);
+            setRecipientAccount('');
+            setRecipientName('');
+          }}
+          onDismissEarly={() => {
+            setEarlyDismissedAcct(recipientAccount.replace(/\s+/g, '').trim());
+            setPopup(null);
+          }}
+          onHold={handleWakeupEscrowHold}
+          onProceed={handleWakeupConfirmGenuine}
+          onChallengeAnswer={handleChallengeAnswer}
+        />
       )}
     </>
   );

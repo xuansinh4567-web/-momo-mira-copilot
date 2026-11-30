@@ -83,6 +83,34 @@ export interface BudgetItem {
   current_spent: number;
 }
 
+/** Một sự kiện trong dòng thời gian gần đây của tài khoản nhận (hiển thị cho người dùng). */
+export interface ReceiverHistoryEvent {
+  /** Nhãn thời gian tương đối, ví dụ "45 phút trước". */
+  when: string;
+  text: string;
+  tone: 'bad' | 'warn' | 'neutral' | 'good';
+}
+
+/**
+ * Hồ sơ lịch sử giao dịch của tài khoản nhận (góc nhìn hệ thống MoMo, đã ẩn danh hóa).
+ * Dữ liệu mẫu phục vụ demo; ngoài thực tế lấy từ sổ cái + kho báo cáo lừa đảo.
+ */
+export interface ReceiverHistoryProfile {
+  account_age_days: number;
+  ekyc_verified: boolean;
+  total_reports: number;
+  reports_last_7d: number;
+  /** Số người gửi khác nhau trong 24h qua. */
+  unique_senders_24h: number;
+  /** Tổng tiền nhận vào trong 24h qua (VND). */
+  inflow_24h_vnd: number;
+  /** Tiền về thường bị chuyển đi sau bao nhiêu phút (null nếu không có dấu hiệu rút nhanh). */
+  avg_cashout_minutes: number | null;
+  /** Số giao dịch hai chiều ổn định với người khác (tín hiệu tốt). */
+  regular_counterparties?: number;
+  recent_events: ReceiverHistoryEvent[];
+}
+
 export interface MuleAccountIntel {
   account_number: string;
   account_holder_name: string;
@@ -91,6 +119,7 @@ export interface MuleAccountIntel {
   recent_incoming_victim_count: number;
   reported_scam_type: string | null;
   notes: string;
+  history?: ReceiverHistoryProfile;
 }
 
 export interface DeviceContext {

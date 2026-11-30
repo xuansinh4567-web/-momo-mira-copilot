@@ -1,0 +1,12 @@
+services:
+  mira:
+    build: .
+    image: mira-risk-demo:latest
+    container_name: mira-risk-demo
+    ports:
+      - "${MIRA_PORT:-3000}:3000"
+    # Biến môi trường server-side (Gemini, Supabase) đọc từ file .env nếu có
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

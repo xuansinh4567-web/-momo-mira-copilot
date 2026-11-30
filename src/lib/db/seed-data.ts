@@ -177,6 +177,14 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 0,
     reported_scam_type: null,
     notes: 'Tài khoản cá nhân hoạt động ổn định 4 năm, không có báo cáo lừa đảo.',
+    history: {
+      account_age_days: 1460, ekyc_verified: true, total_reports: 0, reports_last_7d: 0,
+      unique_senders_24h: 2, inflow_24h_vnd: 350_000, avg_cashout_minutes: null, regular_counterparties: 38,
+      recent_events: [
+        { when: '4 năm', text: 'Tài khoản hoạt động ổn định, đã xác thực eKYC', tone: 'good' },
+        { when: '30 ngày', text: 'Giao dịch hai chiều đều đặn với 38 người quen', tone: 'good' },
+      ],
+    },
   },
   {
     account_number: '0908666777',
@@ -222,6 +230,14 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 0,
     reported_scam_type: null,
     notes: 'Người bán máy ảnh Second-hand xác thực CCCD, không có tiền sử khiếu nại.',
+    history: {
+      account_age_days: 1095, ekyc_verified: true, total_reports: 0, reports_last_7d: 0,
+      unique_senders_24h: 3, inflow_24h_vnd: 4_200_000, avg_cashout_minutes: null, regular_counterparties: 61,
+      recent_events: [
+        { when: '3 năm', text: 'Người bán đồ cũ, xác thực CCCD, 61 người mua đánh giá tốt', tone: 'good' },
+        { when: '24h qua', text: 'Nhận 3 khoản thanh toán, không bị khiếu nại', tone: 'neutral' },
+      ],
+    },
   },
   {
     account_number: '19035566778899',
@@ -251,6 +267,16 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 4,
     reported_scam_type: 'AUTHORITY_IMPERSONATION',
     notes: 'Tài khoản nhận bất thường 4 giao dịch từ 4 nạn nhân khác tỉnh thành trong 45 phút qua và tẩu tán nhanh.',
+    history: {
+      account_age_days: 23, ekyc_verified: true, total_reports: 4, reports_last_7d: 4,
+      unique_senders_24h: 9, inflow_24h_vnd: 63_500_000, avg_cashout_minutes: 6,
+      recent_events: [
+        { when: '12 phút trước', text: 'Một người dùng ở Đà Nẵng báo bị giả danh Công an lừa chuyển 8.000.000đ', tone: 'bad' },
+        { when: '45 phút qua', text: 'Nhận tiền từ 4 người lạ ở 4 tỉnh khác nhau, cùng nội dung "phục vụ điều tra"', tone: 'bad' },
+        { when: 'Sau ~6 phút', text: 'Mỗi khoản tiền về đều bị chuyển tiếp sang 3 tài khoản khác', tone: 'bad' },
+        { when: '23 ngày trước', text: 'Tài khoản mới được mở', tone: 'warn' },
+      ],
+    },
   },
   {
     account_number: '8877665544',
@@ -260,6 +286,15 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 3,
     reported_scam_type: 'TASK_SCAM',
     notes: 'Tài khoản gom tiền từ kịch bản tuyển CTV làm nhiệm vụ tăng hoa hồng Shopee/TikTok.',
+    history: {
+      account_age_days: 41, ekyc_verified: true, total_reports: 3, reports_last_7d: 3,
+      unique_senders_24h: 14, inflow_24h_vnd: 21_800_000, avg_cashout_minutes: 15,
+      recent_events: [
+        { when: 'Hôm qua', text: '3 người báo bị dụ "làm nhiệm vụ nhận hoa hồng" rồi mất tiền', tone: 'bad' },
+        { when: '24h qua', text: 'Nhận tiền từ 14 người khác nhau, mỗi khoản 200k–3 triệu', tone: 'bad' },
+        { when: 'Sau ~15 phút', text: 'Tiền về bị rút ra gần như ngay lập tức', tone: 'warn' },
+      ],
+    },
   },
   {
     account_number: '7766554433',
@@ -269,6 +304,14 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 5,
     reported_scam_type: 'DEPOSIT_SCAM',
     notes: 'Tài khoản mới mở 10 ngày, nhận hàng loạt tiền cọc nhỏ lẻ không hoàn trả.',
+    history: {
+      account_age_days: 10, ekyc_verified: false, total_reports: 5, reports_last_7d: 5,
+      unique_senders_24h: 11, inflow_24h_vnd: 9_400_000, avg_cashout_minutes: 20,
+      recent_events: [
+        { when: '3 ngày qua', text: '5 người báo đã đặt cọc nhưng không nhận được hàng', tone: 'bad' },
+        { when: '10 ngày trước', text: 'Tài khoản mới mở, chưa xác thực danh tính đầy đủ', tone: 'warn' },
+      ],
+    },
   },
 
   // Tài khoản ĐÃ BỊ BLACKLIST (Chặn thẳng 100/100 theo RULE-09)
@@ -280,6 +323,14 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 11,
     reported_scam_type: 'AUTHORITY_IMPERSONATION',
     notes: 'Đã khóa vĩnh viễn bởi Trung tâm An ninh MoMo: mạo danh Cán bộ Công an / VKS.',
+    history: {
+      account_age_days: 58, ekyc_verified: true, total_reports: 11, reports_last_7d: 6,
+      unique_senders_24h: 0, inflow_24h_vnd: 0, avg_cashout_minutes: 4,
+      recent_events: [
+        { when: '2 ngày trước', text: 'MoMo đã khóa tài khoản: mạo danh cán bộ Công an / Viện kiểm sát', tone: 'bad' },
+        { when: 'Trước khi khóa', text: '11 nạn nhân báo cáo, tổng thiệt hại hơn 240 triệu đồng', tone: 'bad' },
+      ],
+    },
   },
   {
     account_number: '1122334455',
@@ -289,6 +340,14 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 8,
     reported_scam_type: 'INVESTMENT_SCAM',
     notes: 'Blacklist vĩnh viễn: đường dây lừa đảo sàn đầu tư tài chính giả mạo.',
+    history: {
+      account_age_days: 120, ekyc_verified: true, total_reports: 8, reports_last_7d: 2,
+      unique_senders_24h: 0, inflow_24h_vnd: 0, avg_cashout_minutes: 10,
+      recent_events: [
+        { when: 'Tuần trước', text: 'MoMo đã khóa tài khoản: sàn đầu tư vàng giả mạo, hứa lãi cao', tone: 'bad' },
+        { when: 'Trước khi khóa', text: '8 người báo không rút được tiền đầu tư', tone: 'bad' },
+      ],
+    },
   },
   {
     account_number: '0000999888',
@@ -298,6 +357,14 @@ export const SEED_MULE_INTEL: MuleAccountIntel[] = [
     recent_incoming_victim_count: 9,
     reported_scam_type: 'PHISHING_BIOMETRIC',
     notes: 'Blacklist vĩnh viễn: gắn với tên miền giả mạo momo-xacthuc-nhanh.com.',
+    history: {
+      account_age_days: 6, ekyc_verified: false, total_reports: 9, reports_last_7d: 9,
+      unique_senders_24h: 0, inflow_24h_vnd: 0, avg_cashout_minutes: 3,
+      recent_events: [
+        { when: 'Hôm qua', text: 'MoMo đã khóa tài khoản: gắn với trang giả mạo momo-xacthuc-nhanh.com', tone: 'bad' },
+        { when: '6 ngày trước', text: 'Tài khoản mới mở, 9 người báo bị lừa "cập nhật sinh trắc"', tone: 'bad' },
+      ],
+    },
   },
 ];
 
