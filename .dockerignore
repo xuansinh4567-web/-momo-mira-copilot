@@ -1,0 +1,25 @@
+# Không đưa vào build context
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+.git
+.github
+.claude
+*.log
+npm-debug.log*
+
+# Secret: không bao giờ copy vào image (truyền qua env khi chạy)
+.env
+.env.*
+!.env.example
+
+# Tài liệu & cấu hình agent không cần cho runtime
+docs
+tasks
+BA-Blueprint-Agent
+Development-Agent
+CLAUDE.md
+Team_Review_Report.md

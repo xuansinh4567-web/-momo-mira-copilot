@@ -31,6 +31,14 @@ export type V2RiskReasonCode =
   | 'TRUSTED_ACCOUNT_ATO_ANOMALY'
   | 'ZERO_DAY_HIGH_TICKET_ESCALATION';
 
+/** Một sự kiện trong dòng thời gian gần đây của tài khoản nhận (hiển thị cho người dùng, chỉ để diễn giải). */
+export interface ReceiverHistoryEvent {
+  /** Nhãn thời gian tương đối, ví dụ "45 phút trước". */
+  when: string;
+  text: string;
+  tone: 'bad' | 'warn' | 'neutral' | 'good';
+}
+
 export interface RecipientIntelProfile {
   bank_or_wallet_code: string;
   account_number: string;
@@ -44,6 +52,8 @@ export interface RecipientIntelProfile {
   off_us_60m_volume_vnd: number | null;
   active_scam_reports: number;
   scam_archetype_hint?: string | null;
+  /** Dòng thời gian hoạt động gần đây (dữ liệu mẫu demo), không tham gia chấm điểm. */
+  recent_events?: ReceiverHistoryEvent[];
 }
 
 export interface V2SenderContext {

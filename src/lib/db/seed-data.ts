@@ -125,6 +125,11 @@ export const SEED_RECIPIENT_INTEL: RecipientIntelProfile[] = [
     off_us_60m_volume_vnd: 62_000_000,
     active_scam_reports: 0,
     scam_archetype_hint: 'Giả danh Cơ quan Công an trên tài khoản cá nhân Zero-day',
+    recent_events: [
+      { when: 'Hôm qua', text: 'Tài khoản cá nhân mới mở, lần đầu xuất hiện trên hệ thống thanh toán', tone: 'warn' },
+      { when: '60 phút qua', text: 'Nhận dồn dập 3 lệnh từ các ví MoMo lạ, tổng 62 triệu đồng', tone: 'bad' },
+      { when: 'Các lệnh trước', text: 'Nội dung đều nhắc tới "tạm giữ", "xác minh hồ sơ điều tra"', tone: 'bad' },
+    ],
   },
 
   // 3. Kịch bản Demo 2: Giả Shipper GHTK báo hủy gói hội viên tự động 3.5 triệu/tháng
@@ -141,6 +146,10 @@ export const SEED_RECIPIENT_INTEL: RecipientIntelProfile[] = [
     off_us_60m_volume_vnd: 7_000_000,
     active_scam_reports: 0,
     scam_archetype_hint: 'Giả tổng đài Shipper lừa hủy thẻ hội viên trừ tiền tự động',
+    recent_events: [
+      { when: '2 ngày trước', text: 'Tài khoản cá nhân mới xuất hiện, chưa có lịch sử ổn định', tone: 'warn' },
+      { when: '60 phút qua', text: 'Nhận 2 lệnh từ ví lạ, tổng 7 triệu đồng, cùng nội dung "hủy gói hội viên"', tone: 'bad' },
+    ],
   },
 
   // 4. Kịch bản Demo 3: Hack Zalo mượn tiền gấp — Trùng SĐT bạn thân (0903888889) nhưng ở VPBank & lệch hẳn tên chủ TK!
@@ -157,6 +166,11 @@ export const SEED_RECIPIENT_INTEL: RecipientIntelProfile[] = [
     off_us_60m_volume_vnd: 8_000_000,
     active_scam_reports: 0,
     scam_archetype_hint: 'Lợi dụng số tài khoản trùng SĐT người quen ở ngân hàng khác (CoP Mismatch)',
+    recent_events: [
+      { when: 'Hôm nay', text: 'Tài khoản VPBank mới xuất hiện lần đầu, trùng dãy số với ví MoMo người quen của bạn', tone: 'bad' },
+      { when: 'Chủ thật', text: 'Tên chủ tài khoản là DOAN HUU PHUOC, không phải người quen bạn đã lưu', tone: 'bad' },
+      { when: '60 phút qua', text: 'Đã nhận 8 triệu đồng với nội dung "mượn gấp"', tone: 'warn' },
+    ],
   },
 
   // 5. Kịch bản Demo 4: Ví trung gian Mule (On-Us) làm nhiệm vụ TikTok gom từ 9 người và rút sạch 98% trong 15 phút
@@ -173,6 +187,12 @@ export const SEED_RECIPIENT_INTEL: RecipientIntelProfile[] = [
     off_us_60m_volume_vnd: null,
     active_scam_reports: 2,
     scam_archetype_hint: 'Ví trung gian gom-rút tẩu tán (Money Mule) nhiệm vụ hoàn tiền',
+    recent_events: [
+      { when: '15 phút qua', text: 'Rút ra 98% số tiền vừa nhận, gần như ngay lập tức', tone: 'bad' },
+      { when: '60 phút qua', text: 'Nhận tiền từ 9 ví MoMo khác nhau', tone: 'bad' },
+      { when: 'Gần đây', text: '2 người dùng MoMo báo cáo bị dụ "làm nhiệm vụ hoàn tiền"', tone: 'bad' },
+      { when: '5 ngày trước', text: 'Ví mới mở, đang nằm trong danh sách theo dõi liên ngân hàng (SIMO)', tone: 'warn' },
+    ],
   },
 
   // 6. Kịch bản Demo 5: Tài khoản Blacklist SIMO / An ninh MoMo — Chặn cứng 100%
@@ -189,6 +209,10 @@ export const SEED_RECIPIENT_INTEL: RecipientIntelProfile[] = [
     off_us_60m_volume_vnd: 185_000_000,
     active_scam_reports: 9,
     scam_archetype_hint: 'Tài khoản nằm trong danh sách đen liên ngân hàng SIMO',
+    recent_events: [
+      { when: 'Gần đây', text: 'Bị đưa vào danh sách đen liên ngân hàng (SIMO) / An ninh MoMo', tone: 'bad' },
+      { when: 'Trước khi khóa', text: '9 người dùng báo cáo, nhận 185 triệu đồng từ 14 ví trong 60 phút', tone: 'bad' },
+    ],
   },
 
   // 7. Kịch bản Đối chứng Hợp pháp Éo le: Người thật tên PHẠM HẢI QUÂN (không dấu trùng "hai quan" = Hải quan!)
