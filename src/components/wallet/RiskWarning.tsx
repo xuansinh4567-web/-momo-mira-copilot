@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sparkles,
   UserRound,
+  X,
   XCircle,
 } from 'lucide-react';
 import type {
@@ -108,29 +109,73 @@ function ToneIcon({ tone, className }: { tone: SignalTone; className?: string })
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. Gợi ý một dòng trên màn Xác nhận (cảnh báo chính nằm trong popup)        */
+/* 1. Thẻ tóm tắt rủi ro trên màn Xác nhận (bấm để xem hồ sơ người nhận)       */
 /* -------------------------------------------------------------------------- */
 
-export function RiskInlineHint({ explanation }: { explanation: RiskExplanation }) {
+export function RiskSummaryCard({
+  explanation,
+  onOpenDetail,
+}: {
+  explanation: RiskExplanation;
+  onOpenDetail: () => void;
+}) {
   const style = LIGHT_STYLE[explanation.light];
-  const willInterrupt =
+  const isRisky =
     explanation.light === 'warning' || explanation.light === 'danger' || explanation.light === 'blocked';
+  const reasons = explanation.topReasons.slice(0, 2);
+  const positive = explanation.groups.flatMap((g) => g.signals).find((s) => s.tone === 'good');
+
   return (
-    <div
+    <button
+      type="button"
+      onClick={onOpenDetail}
       className={cn(
-        'flex items-center gap-2 rounded-xl border px-2.5 py-2 text-[11px]',
+        'group w-full rounded-xl border px-3 py-2.5 text-left transition hover:shadow-sm cursor-pointer',
         style.ring,
         style.soft
       )}
     >
-      <span className={cn('size-2 shrink-0 rounded-full', style.solid)} />
-      <span className="flex items-center gap-1 font-bold text-slate-500">
-        <Sparkles className="size-3 text-[#A50064]" /> MIRA
-      </span>
-      <span className={cn('min-w-0 flex-1 truncate font-semibold', style.text)}>
-        {willInterrupt ? 'Phát hiện dấu hiệu rủi ro' : explanation.headline}
-      </span>
-    </div>
+      <div className="flex items-start gap-2">
+        <span
+          className={cn(
+            'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-white',
+            style.solid
+          )}
+        >
+          <style.Icon className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wide text-slate-500">
+            <Sparkles className="size-3 text-[#A50064]" /> MIRA · {style.label}
+          </p>
+          <p className={cn('text-[12px] font-extrabold leading-snug', style.text)}>
+            {explanation.headline}
+          </p>
+        </div>
+      </div>
+
+      {isRisky && reasons.length > 0 ? (
+        <ul className="mt-1.5 flex flex-col gap-1 pl-8">
+          {reasons.map((r) => (
+            <li key={r.text} className="flex gap-1.5 text-[10.5px] leading-snug text-slate-700">
+              <ToneIcon tone={r.tone} className="mt-px size-3" />
+              <span>{r.text}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        positive && (
+          <p className="mt-1 flex gap-1.5 pl-8 text-[10.5px] leading-snug text-slate-600">
+            <ToneIcon tone="good" className="mt-px size-3" />
+            {positive.text}
+          </p>
+        )
+      )}
+
+      <p className="mt-1.5 flex items-center gap-0.5 pl-8 text-[10.5px] font-bold text-[#A50064] group-hover:underline">
+        Xem hồ sơ tài khoản nhận <ChevronRight className="size-3.5" />
+      </p>
+    </button>
   );
 }
 
@@ -275,6 +320,117 @@ function SignalGroupList({ groups }: { groups: RiskGroup[] }) {
   );
 }
 
+/** Nội dung hồ sơ đầy đủ: dùng chung cho lớp chi tiết của popup và màn hồ sơ trên màn Xác nhận. */
+function RiskDetailContent({
+  explanation,
+  onlyReceiver = false,
+}: {
+  explanation: RiskExplanation;
+  onlyReceiver?: boolean;
+}) {
+  return (
+    <>
+      <ReceiverDossierCard explanation={explanation} />
+      <SignalGroupList
+        groups={
+          onlyReceiver
+            ? explanation.groups.filter((g) => g.key === 'receiver')
+            : explanation.groups
+        }
+      />
+      {explanation.scamPattern && (
+        <section className="rounded-2xl border border-[#F5C2DD] bg-[#FDF0F7] p-3">
+          <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#A50064]">
+            <Lightbulb className="size-3.5" /> {explanation.scamPattern.title}
+          </p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-slate-700">
+            {explanation.scamPattern.tip}
+          </p>
+        </section>
+      )}
+      {explanation.engineEvidence.length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            Bằng chứng từ MIRA (điểm {explanation.score}/100)
+          </p>
+          <ul className="mt-1.5 flex flex-col gap-1 text-[10.5px] leading-snug text-slate-700">
+            {explanation.engineEvidence.map((item) => (
+              <li key={item}>• {item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/**
+ * Màn hồ sơ tài khoản nhận mở từ thẻ tóm tắt trên màn Xác nhận.
+ * Khác popup cảnh báo: đây là màn xem thông tin, người dùng tự mở nên đóng được bằng X hoặc bấm nền.
+ */
+export function RiskDetailSheet({
+  explanation,
+  onClose,
+}: {
+  explanation: RiskExplanation;
+  onClose: () => void;
+}) {
+  const style = LIGHT_STYLE[explanation.light];
+  return (
+    <div
+      className="mira-backdrop-in absolute inset-0 z-[55] flex flex-col justify-end bg-slate-950/60 pt-16 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mira-detail-title"
+    >
+      <button
+        type="button"
+        aria-label="Đóng hồ sơ"
+        onClick={onClose}
+        className="min-h-6 flex-1 cursor-default"
+      />
+      <div className="flex max-h-[88%] flex-col overflow-hidden rounded-t-[26px] bg-[#F5F6FA] shadow-2xl">
+        <div className="flex items-center gap-2.5 border-b border-slate-100 bg-white px-4 py-3">
+          <span
+            className={cn(
+              'flex size-8 shrink-0 items-center justify-center rounded-full text-white',
+              style.solid
+            )}
+          >
+            <style.Icon className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 id="mira-detail-title" className="text-sm font-extrabold text-slate-900">
+              Hồ sơ tài khoản nhận
+            </h3>
+            <p className={cn('truncate text-[11px] font-semibold', style.text)}>
+              {explanation.headline}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5">
+          <RiskDetailContent explanation={explanation} />
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full rounded-2xl bg-slate-900 py-3 text-xs font-extrabold text-white hover:bg-slate-800 cursor-pointer"
+          >
+            Đã hiểu, quay lại
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* 3. Popup cảnh báo chặn giữa màn hình                                        */
 /* -------------------------------------------------------------------------- */
@@ -282,17 +438,12 @@ function SignalGroupList({ groups }: { groups: RiskGroup[] }) {
 type PopupLayer = 'summary' | 'detail' | 'challenge';
 
 function topReasons(explanation: RiskExplanation, onlyReceiver: boolean) {
-  const groups = onlyReceiver
-    ? explanation.groups.filter((g) => g.key === 'receiver')
-    : explanation.groups;
-  const rank = (s: { tone: SignalTone }) => (s.tone === 'bad' ? 0 : 1);
-  const risky = groups.map((g) =>
-    g.signals.filter((s) => s.tone === 'bad' || s.tone === 'warn').sort((a, b) => rank(a) - rank(b))
-  );
-  // Lấy lý do nặng nhất của từng nhóm trước, để popup thể hiện đủ người nhận / bối cảnh / số tiền
-  const picked = risky.map((list) => list[0]).filter(Boolean);
-  const rest = risky.flatMap((list) => list.slice(1)).sort((a, b) => rank(a) - rank(b));
-  return [...picked.sort((a, b) => rank(a) - rank(b)), ...rest].slice(0, 3);
+  if (!onlyReceiver) return explanation.topReasons;
+  // Popup sớm chỉ nói về người nhận
+  return (explanation.groups.find((g) => g.key === 'receiver')?.signals ?? [])
+    .filter((s) => s.tone === 'bad' || s.tone === 'warn')
+    .sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'bad' ? -1 : 1))
+    .slice(0, 3);
 }
 
 function topFacts(explanation: RiskExplanation): DossierFact[] {
@@ -479,36 +630,7 @@ export function RiskPopup({
               >
                 <ChevronLeft className="size-3.5" /> Quay lại cảnh báo
               </button>
-              <ReceiverDossierCard explanation={explanation} />
-              <SignalGroupList
-                groups={
-                  isEarly
-                    ? explanation.groups.filter((g) => g.key === 'receiver')
-                    : explanation.groups
-                }
-              />
-              {explanation.scamPattern && (
-                <section className="rounded-2xl border border-[#F5C2DD] bg-[#FDF0F7] p-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#A50064]">
-                    <Lightbulb className="size-3.5" /> {explanation.scamPattern.title}
-                  </p>
-                  <p className="mt-1 text-[10.5px] leading-relaxed text-slate-700">
-                    {explanation.scamPattern.tip}
-                  </p>
-                </section>
-              )}
-              {explanation.engineEvidence.length > 0 && (
-                <section className="rounded-2xl border border-slate-200 bg-white p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                    Bằng chứng từ MIRA (điểm {explanation.score}/100)
-                  </p>
-                  <ul className="mt-1.5 flex flex-col gap-1 text-[10.5px] leading-snug text-slate-700">
-                    {explanation.engineEvidence.map((item) => (
-                      <li key={item}>• {item}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+              <RiskDetailContent explanation={explanation} onlyReceiver={isEarly} />
             </div>
           )}
 

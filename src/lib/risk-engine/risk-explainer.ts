@@ -72,6 +72,24 @@ export interface RiskExplanation {
   receiverBlocked: boolean;
   /** Cảnh báo riêng về người nhận (bật ngay khi nhập STK), null nếu không có dấu hiệu xấu. */
   receiverAlert: { headline: string; subline: string } | null;
+  /** Tối đa 3 lý do nặng nhất, ưu tiên mỗi nhóm một lý do (dùng cho thẻ tóm tắt và popup). */
+  topReasons: RiskSignal[];
+  /** Nhãn đánh dấu trực tiếp trên các dòng chi tiết của màn Xác nhận. */
+  rowFlags: RowFlags;
+}
+
+export interface RowTag {
+  label: string;
+  tone: SignalTone;
+}
+
+export interface RowFlags {
+  /** Dòng "Tên bạn nhập": lệch với chủ tài khoản thật / mạo danh tổ chức. */
+  claimedLabel: RowTag | null;
+  /** Dòng "Chủ TK chính thức": tài khoản mới, bị báo cáo, SIMO... */
+  officialHolder: RowTag | null;
+  /** Dòng "Lời nhắn": nội dung giống kịch bản lừa đảo / có link giả. */
+  message: RowTag | null;
 }
 
 export interface ExplainTransferInput {
@@ -610,24 +628,58 @@ function buildReceiverAlert(intel: RecipientIntelProfile): RiskExplanation['rece
   return null;
 }
 
+function pickTopReasons(groups: RiskGroup[], limit = 3): RiskSignal[] {
+  const rank = (s: RiskSignal) => (s.tone === 'bad' ? 0 : 1);
+  const risky = groups.map((g) =>
+    g.signals.filter((s) => s.tone === 'bad' || s.tone === 'warn').sort((a, b) => rank(a) - rank(b))
+  );
+  const picked = risky.map((list) => list[0]).filter(Boolean).sort((a, b) => rank(a) - rank(b));
+  const rest = risky.flatMap((list) => list.slice(1)).sort((a, b) => rank(a) - rank(b));
+  return [...picked, ...rest].slice(0, limit);
+}
+
+function buildRowFlags(codes: Set<V2RiskReasonCode>, dossier: ReceiverDossier): RowFlags {
+  const claimedLabel: RowTag | null =
+    codes.has('STATE_ESCROW_COERCION_TRAP') || codes.has('ENTITY_IMPERSONATION_ON_INDIVIDUAL')
+      ? { label: 'Không phải tổ chức', tone: 'bad' }
+      : codes.has('COP_PAYEE_NAME_MISMATCH') || codes.has('CROSS_CHANNEL_ACCOUNT_COLLISION')
+        ? { label: 'Không khớp chủ TK', tone: 'bad' }
+        : null;
+
+  const officialHolder: RowTag | null =
+    dossier.badge.tone === 'bad' || dossier.badge.tone === 'warn' ? dossier.badge : null;
+
+  const message: RowTag | null = codes.has('MALICIOUS_OR_SPOOFED_URL')
+    ? { label: 'Có link giả mạo', tone: 'bad' }
+    : codes.has('SCAM_COERCION_LURE_SEMANTICS') || codes.has('STATE_ESCROW_COERCION_TRAP')
+      ? { label: 'Giống kịch bản lừa đảo', tone: 'bad' }
+      : null;
+
+  return { claimedLabel, officialHolder, message };
+}
+
 export function explainTransferRisk(input: ExplainTransferInput): RiskExplanation {
   const codes = new Set(input.evaluation.reason_codes);
   const light = lightFromTier(input.evaluation.action_tier);
   const { headline, subline } = buildHeadline(light, input, codes);
   const patternKey = pickPattern(input, codes);
   const pattern = patternKey ? PATTERNS[patternKey] : null;
+  const groups = [
+    buildReceiverGroup(input, codes),
+    buildContextGroup(input, codes),
+    buildAmountGroup(input, codes),
+  ];
+  const receiver = buildDossier(input, codes);
 
   return {
     light,
     score: input.evaluation.score,
     headline,
     subline,
-    groups: [
-      buildReceiverGroup(input, codes),
-      buildContextGroup(input, codes),
-      buildAmountGroup(input, codes),
-    ],
-    receiver: buildDossier(input, codes),
+    groups,
+    receiver,
+    topReasons: pickTopReasons(groups),
+    rowFlags: buildRowFlags(codes, receiver),
     scamPattern: pattern ? { title: pattern.title, tip: pattern.tip } : null,
     engineEvidence: input.evaluation.evidence_bullets_vi,
     challengeQuestion: pattern?.challenge ?? DEFAULT_CHALLENGE,

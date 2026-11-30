@@ -66,6 +66,22 @@ describe('explainTransferRisk (MIRA V2.2)', () => {
     expect(explanation.engineEvidence.length).toBeGreaterThan(0);
   });
 
+  it('đánh dấu mâu thuẫn trên các dòng chi tiết của màn Xác nhận', () => {
+    const { explanation } = explain({
+      bank: 'MBBANK',
+      account: '889900112233',
+      label: 'Can bo Bo Cong An xac minh',
+      amount: 2_500_000,
+      message: 'Chuyen tien tam giu xac minh ho so dieu tra',
+    });
+    expect(explanation.rowFlags.claimedLabel?.label).toBe('Không phải tổ chức');
+    expect(explanation.rowFlags.officialHolder?.label).toBe('Tài khoản mới');
+    expect(explanation.rowFlags.message?.label).toBe('Giống kịch bản lừa đảo');
+    expect(explanation.topReasons.length).toBeGreaterThan(0);
+    expect(explanation.topReasons.length).toBeLessThanOrEqual(3);
+    expect(explanation.topReasons.every((r) => r.tone === 'bad' || r.tone === 'warn')).toBe(true);
+  });
+
   it('ví Mule nhiệm vụ: bật cảnh báo sớm và giải thích dòng tiền gom-rút', () => {
     const { intel, explanation } = explain({
       bank: 'MOMO',
@@ -119,6 +135,8 @@ describe('explainTransferRisk (MIRA V2.2)', () => {
     expect(explanation.light).toBe('safe');
     expect(explanation.receiverAlert).toBeNull();
     expect(explanation.groups.every((g) => g.status !== 'bad')).toBe(true);
+    expect(explanation.rowFlags).toEqual({ claimedLabel: null, officialHolder: null, message: null });
+    expect(explanation.topReasons).toEqual([]);
   });
 
   it('tên thật "Phạm Hải Quân": không bị nhầm là giả danh Hải quan', () => {
