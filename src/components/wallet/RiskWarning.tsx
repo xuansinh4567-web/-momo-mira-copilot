@@ -283,12 +283,16 @@ function ReceiverDossierCard({ explanation }: { explanation: RiskExplanation }) 
   );
 }
 
-function SignalGroupList({ groups }: { groups: RiskGroup[] }) {
+function SignalGroupList({
+  groups,
+  title = 'Vì sao MIRA cảnh báo',
+}: {
+  groups: RiskGroup[];
+  title?: string;
+}) {
   return (
     <section className="flex flex-col gap-2">
-      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-        Vì sao MIRA cảnh báo
-      </p>
+      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{title}</p>
       {groups.map((group) => {
         const Icon = GROUP_ICON[group.key];
         return (
@@ -337,6 +341,7 @@ function RiskDetailContent({
             ? explanation.groups.filter((g) => g.key === 'receiver')
             : explanation.groups
         }
+        title={explanation.light === 'safe' ? 'MIRA đã kiểm tra những gì' : undefined}
       />
       {explanation.scamPattern && (
         <section className="rounded-2xl border border-[#F5C2DD] bg-[#FDF0F7] p-3">
