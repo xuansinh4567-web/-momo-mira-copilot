@@ -1,0 +1,1334 @@
+{
+  "BA-Blueprint-Agent/agent.yaml": {
+    "mtime": 1795873088.2728558,
+    "seen": 1796051287.5495086,
+    "ast_hash": "49bf34dabb4f93fceb559b3745cda8cc",
+    "semantic_hash": ""
+  },
+  "Development-Agent/agent.yaml": {
+    "mtime": 1795876007.7988036,
+    "seen": 1796051287.5495148,
+    "ast_hash": "8ff9d5a175f90fbb5f280ab9b1a7e475",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1796057273.5598528,
+    "seen": 1796057609.4120228,
+    "ast_hash": "aa6d78482eec028da44ebaa2ae2bd8b7",
+    "semantic_hash": ""
+  },
+  "eslint.config.mjs": {
+    "mtime": 1795878025.928277,
+    "seen": 1796051287.5495193,
+    "ast_hash": "6c4307ffa009658f5c97f5629094c0c2",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1796008218.2316678,
+    "seen": 1796051287.549521,
+    "ast_hash": "12b36c0cbafbe891b108e77461e7feca",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1795887171.194353,
+    "seen": 1796051287.5495222,
+    "ast_hash": "da8afd3ec797f2f4b0cfae0e8d61d9b3",
+    "semantic_hash": ""
+  },
+  "src/app/layout.tsx": {
+    "mtime": 1795878025.9608343,
+    "seen": 1796051287.5495234,
+    "ast_hash": "2aaed3c3a55ddf90f5990a8edb7845e1",
+    "semantic_hash": ""
+  },
+  "src/app/page.tsx": {
+    "mtime": 1795878025.9658346,
+    "seen": 1796051287.5495245,
+    "ast_hash": "36217103fda3e2f624ba8100be1775cf",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/HistoryTab.tsx": {
+    "mtime": 1796008218.2316678,
+    "seen": 1796051287.5495255,
+    "ast_hash": "7d4191297f24f6cc1558edf3e26b17f7",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/HomeTab.tsx": {
+    "mtime": 1796008218.2326696,
+    "seen": 1796051287.5495265,
+    "ast_hash": "ce049ac389ed3530b1080bc2ad56ef46",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/IosVirtualKeyboard.tsx": {
+    "mtime": 1795878025.9858344,
+    "seen": 1796051287.549528,
+    "ast_hash": "2ad8816c2f26b63f11084fffedaf71bc",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/MiraChatModal.tsx": {
+    "mtime": 1796057236.4479425,
+    "seen": 1796057609.4129448,
+    "ast_hash": "69bee60e544fccf8da0ef9b7ae321cf6",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/MiraOrbIcon.tsx": {
+    "mtime": 1795878025.9998403,
+    "seen": 1796051287.54953,
+    "ast_hash": "86f068ac3d368b93ed34fd01037e8828",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/MoMoSimulatorApp.tsx": {
+    "mtime": 1796008218.2336676,
+    "seen": 1796051287.5495312,
+    "ast_hash": "1cea21f884af71bc6673aa39287027fa",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/OffersTab.tsx": {
+    "mtime": 1795878026.0158784,
+    "seen": 1796051287.5495322,
+    "ast_hash": "83bb82d15050536a3fcd8ebecffb9847",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/ProfileTab.tsx": {
+    "mtime": 1795878026.022502,
+    "seen": 1796051287.5495331,
+    "ast_hash": "8d8853c4bcb530e3d80ee3585dc530b6",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/RiskWarning.tsx": {
+    "mtime": 1796008218.2336676,
+    "seen": 1796051287.5495346,
+    "ast_hash": "a252ecde0268396d7f4e5cfcb5ead018",
+    "semantic_hash": ""
+  },
+  "src/components/wallet/WalletFlowModal.tsx": {
+    "mtime": 1796008218.234668,
+    "seen": 1796051287.5495355,
+    "ast_hash": "31e9801e3c15caae266484a03a56bc3f",
+    "semantic_hash": ""
+  },
+  "src/data/mock-wallet.ts": {
+    "mtime": 1795878026.0295012,
+    "seen": 1796051287.5495367,
+    "ast_hash": "f5014fe5894409c8561d6aed2d56446c",
+    "semantic_hash": ""
+  },
+  "src/lib/db/seed-data.ts": {
+    "mtime": 1796008218.235668,
+    "seen": 1796051287.549538,
+    "ast_hash": "69f7c144c62b2dbc2e7ef30792da0460",
+    "semantic_hash": ""
+  },
+  "src/lib/risk-engine/constants.ts": {
+    "mtime": 1796008218.235668,
+    "seen": 1796051287.5495389,
+    "ast_hash": "a60dfe2bb1d5703db58cc71da087a51d",
+    "semantic_hash": ""
+  },
+  "src/lib/risk-engine/index.ts": {
+    "mtime": 1796008218.235668,
+    "seen": 1796051287.54954,
+    "ast_hash": "d0b709901cf2d2afeec9f7efe0c66042",
+    "semantic_hash": ""
+  },
+  "src/lib/risk-engine/phishing-scanner.ts": {
+    "mtime": 1796008218.235668,
+    "seen": 1796051287.549542,
+    "ast_hash": "371def253042a84103ef75b1e196c5d7",
+    "semantic_hash": ""
+  },
+  "src/lib/risk-engine/receiver-centric.ts": {
+    "mtime": 1796008218.2366679,
+    "seen": 1796051287.5495434,
+    "ast_hash": "ce0e545428df38b514f3d21ed0bf7bd5",
+    "semantic_hash": ""
+  },
+  "src/lib/risk-engine/risk-explainer.ts": {
+    "mtime": 1796008218.2366679,
+    "seen": 1796051287.549545,
+    "ast_hash": "06d973f852b8b0ddbdbb75df52fe37a1",
+    "semantic_hash": ""
+  },
+  "src/lib/risk-engine/wallet-adapter.ts": {
+    "mtime": 1796008218.2376726,
+    "seen": 1796051287.549546,
+    "ast_hash": "550dd47d6f27f58ee22f59d74c0465a1",
+    "semantic_hash": ""
+  },
+  "src/lib/utils.ts": {
+    "mtime": 1795878026.0357907,
+    "seen": 1796051287.5495474,
+    "ast_hash": "2562f5ac679520e9ce92fbfc541f9729",
+    "semantic_hash": ""
+  },
+  "src/lib/wallet-storage.ts": {
+    "mtime": 1795878026.0417912,
+    "seen": 1796051287.5495486,
+    "ast_hash": "e6b5e3d3b5f3b5e91bbd04af45e5ffc0",
+    "semantic_hash": ""
+  },
+  "src/types/mira.ts": {
+    "mtime": 1796008218.2376726,
+    "seen": 1796051287.5495498,
+    "ast_hash": "3752fec7151f8a53e868d36435a603dd",
+    "semantic_hash": ""
+  },
+  "src/types/wallet.ts": {
+    "mtime": 1796008218.2376726,
+    "seen": 1796051287.549551,
+    "ast_hash": "3554596df9a32ce2fe38f747dea4b9ef",
+    "semantic_hash": ""
+  },
+  "tests/adversarial_self_test_100/all_100_adversarial.json": {
+    "mtime": 1796008218.2396765,
+    "seen": 1796051287.5495522,
+    "ast_hash": "b300e33ecb027314bfe454867618ffb6",
+    "semantic_hash": ""
+  },
+  "tests/benchmark_batch1_100/all_100_cases.json": {
+    "mtime": 1796008218.2396765,
+    "seen": 1796051287.5495534,
+    "ast_hash": "e60880eecd5093fb795f2654f6bbf095",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/all_100_cases.json": {
+    "mtime": 1796008218.2406764,
+    "seen": 1796051287.5495543,
+    "ast_hash": "758c11fa4fa6642e69cb7f0103a3cecf",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-001.json": {
+    "mtime": 1796008218.2406764,
+    "seen": 1796051287.5495558,
+    "ast_hash": "e498b5b2278eb2e7e8adb4f61b89e2cc",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-004.json": {
+    "mtime": 1796008218.241677,
+    "seen": 1796051287.549557,
+    "ast_hash": "693eedf420f985890049ac5455af9b69",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-005.json": {
+    "mtime": 1796008218.241677,
+    "seen": 1796051287.5495582,
+    "ast_hash": "9c9f6acbd281d6f33ea69319366af8e3",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-007.json": {
+    "mtime": 1796008218.241677,
+    "seen": 1796051287.5495596,
+    "ast_hash": "2b8bb574ff9c086cf5561deccaca1eab",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-009.json": {
+    "mtime": 1796008218.241677,
+    "seen": 1796051287.5495605,
+    "ast_hash": "7e8f01e0d739c5bd349293752f274b35",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-011.json": {
+    "mtime": 1796008218.241677,
+    "seen": 1796051287.5495617,
+    "ast_hash": "4bdc8d61c7944685fac72ce958de9735",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-013.json": {
+    "mtime": 1796008218.2426763,
+    "seen": 1796051287.549563,
+    "ast_hash": "522f801e212809cce805d4aefe2de96c",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-015.json": {
+    "mtime": 1796008218.2426763,
+    "seen": 1796051287.5495641,
+    "ast_hash": "134e96b2261c0f3113ae2f8fff72a098",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-017.json": {
+    "mtime": 1796008218.2426763,
+    "seen": 1796051287.549565,
+    "ast_hash": "5047eb759f28d29f3926ba8cda34e60b",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-019.json": {
+    "mtime": 1796008218.2426763,
+    "seen": 1796051287.5495663,
+    "ast_hash": "b296cf2b84cf85f64148956d07613725",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-021.json": {
+    "mtime": 1796008218.2436764,
+    "seen": 1796051287.549568,
+    "ast_hash": "1a01354b48be6b0988c32e59733eb0bd",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-023.json": {
+    "mtime": 1796008218.2436764,
+    "seen": 1796051287.5495691,
+    "ast_hash": "96a56a7d444ebe1d7e50b24de5f7e68e",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-025.json": {
+    "mtime": 1796008218.2436764,
+    "seen": 1796051287.54957,
+    "ast_hash": "5b2b01d8ca0f65488710fdd42d59ef19",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-027.json": {
+    "mtime": 1796008218.2436764,
+    "seen": 1796051287.549571,
+    "ast_hash": "68a661f5934c9a1bf208055df89a665f",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-029.json": {
+    "mtime": 1796008218.2436764,
+    "seen": 1796051287.549572,
+    "ast_hash": "f8210233bead36bc2c365636750a7f4e",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-031.json": {
+    "mtime": 1796008218.2446768,
+    "seen": 1796051287.5495734,
+    "ast_hash": "0fda8bff0f6b8a1f30176c1f1111c503",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-033.json": {
+    "mtime": 1796008218.2446768,
+    "seen": 1796051287.5495744,
+    "ast_hash": "e0c8a74ab44abe0405c9f8f6055e73dd",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-035.json": {
+    "mtime": 1796008218.2446768,
+    "seen": 1796051287.5495753,
+    "ast_hash": "ee0e2c0ef52b12f5dcdb99b69687922f",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-037.json": {
+    "mtime": 1796008218.2446768,
+    "seen": 1796051287.5495765,
+    "ast_hash": "c2f376da109b377f3dffef81de925df2",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-039.json": {
+    "mtime": 1796008218.24568,
+    "seen": 1796051287.5495775,
+    "ast_hash": "045bc0eac33105cb5efebb5fc466d512",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-041.json": {
+    "mtime": 1796008218.24568,
+    "seen": 1796051287.5495784,
+    "ast_hash": "b0231b48829ce133262f651bb6cf4dde",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-043.json": {
+    "mtime": 1796008218.24568,
+    "seen": 1796051287.5495799,
+    "ast_hash": "10cf1e89fc2059894773baf28b02ae0a",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-045.json": {
+    "mtime": 1796008218.24568,
+    "seen": 1796051287.5495808,
+    "ast_hash": "96f5489e89fb2f544d16c4109b71a57d",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-047.json": {
+    "mtime": 1796008218.24568,
+    "seen": 1796051287.549582,
+    "ast_hash": "22ac33777c482e4dfaebea12d1254484",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-049.json": {
+    "mtime": 1796008218.24568,
+    "seen": 1796051287.5495832,
+    "ast_hash": "5fa0d4264ebd79db0404c595d1b83181",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-051.json": {
+    "mtime": 1796008218.24668,
+    "seen": 1796051287.5495844,
+    "ast_hash": "e91101c8de2b73fa8e2723e0b53e7d72",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-053.json": {
+    "mtime": 1796008218.24668,
+    "seen": 1796051287.5495853,
+    "ast_hash": "2e06ccbdae128ff00a9efce23fc3cc99",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-055.json": {
+    "mtime": 1796008218.24668,
+    "seen": 1796051287.5495865,
+    "ast_hash": "72e03a57a2e45cffad195720fd66ad7e",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-057.json": {
+    "mtime": 1796008218.24668,
+    "seen": 1796051287.5495875,
+    "ast_hash": "2f393c02a29f3f9827ce4df83a17f55d",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-059.json": {
+    "mtime": 1796008218.24668,
+    "seen": 1796051287.5495884,
+    "ast_hash": "6ecf9b643573bea2348a9e3bb14a03c5",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-061.json": {
+    "mtime": 1796008218.24668,
+    "seen": 1796051287.5495894,
+    "ast_hash": "8fa7a6e3c63ed1cd085fd38841d8f5ab",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-063.json": {
+    "mtime": 1796008218.24768,
+    "seen": 1796051287.5495908,
+    "ast_hash": "440438a6a9e5da006128ca42a58e93e3",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-065.json": {
+    "mtime": 1796008218.24768,
+    "seen": 1796051287.549592,
+    "ast_hash": "7f45ff989a8a24775cc6bdcc5ee3472f",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-067.json": {
+    "mtime": 1796008218.24768,
+    "seen": 1796051287.549593,
+    "ast_hash": "16938f4a66ce454e76ab89f24b0973e9",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-069.json": {
+    "mtime": 1796008218.24768,
+    "seen": 1796051287.5495944,
+    "ast_hash": "72ec7caee89ed931d69558045f527ddc",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-071.json": {
+    "mtime": 1796008218.24768,
+    "seen": 1796051287.5495954,
+    "ast_hash": "22b77bc4755dba4a5dbe32762bb0d58b",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-073.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.5495963,
+    "ast_hash": "a9319e20d6babde6b8dcb214157cd751",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-075.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.5495977,
+    "ast_hash": "aa099190676c3439a8c60dd3e8611e08",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-077.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.5495987,
+    "ast_hash": "b242dc79e482f126d823b7c45a864526",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-079.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.5496,
+    "ast_hash": "4b0a72909642b84d1acb864477a1cadd",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-081.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.549601,
+    "ast_hash": "4c678cfbfc96d6bb5780584882a0c7d4",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-083.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.549602,
+    "ast_hash": "871ffc1e4e1420326ceb4ddd159e2390",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-085.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.5496032,
+    "ast_hash": "07cfd351510af992c7ac50c3dab16e39",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-087.json": {
+    "mtime": 1796008218.2486975,
+    "seen": 1796051287.5496042,
+    "ast_hash": "49c575c6a188b5d0c90dca0a53b194c1",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-089.json": {
+    "mtime": 1796008218.2502012,
+    "seen": 1796051287.5496054,
+    "ast_hash": "df21bbc253657b1b2e39762279ab7982",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-091.json": {
+    "mtime": 1796008218.2502012,
+    "seen": 1796051287.5496063,
+    "ast_hash": "59109e48cd5d9edc7c3fb82a6d5007a4",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-093.json": {
+    "mtime": 1796008218.2502012,
+    "seen": 1796051287.5496078,
+    "ast_hash": "69affcf894aacf7be2357f6aa4ffb48e",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-095.json": {
+    "mtime": 1796008218.2502012,
+    "seen": 1796051287.5496087,
+    "ast_hash": "586247e7ef2d732ca3151048fc64eaa6",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-097.json": {
+    "mtime": 1796008218.2502012,
+    "seen": 1796051287.5496097,
+    "ast_hash": "009e3c7343aec192fa0b31e0f80e8e08",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/TC-099.json": {
+    "mtime": 1796008218.2502012,
+    "seen": 1796051287.5496109,
+    "ast_hash": "52023bd9f5f2a57c1f58c3f0850ae7ff",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/legitimate/legitimate_50.json": {
+    "mtime": 1796008218.2512443,
+    "seen": 1796051287.5496118,
+    "ast_hash": "cc816056e98d3a6c053c87db452f110b",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-002.json": {
+    "mtime": 1796008218.2512443,
+    "seen": 1796051287.549613,
+    "ast_hash": "86f5908560bf1673a13f4937d725179d",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-003.json": {
+    "mtime": 1796008218.2512443,
+    "seen": 1796051287.5496142,
+    "ast_hash": "b477f0dec211ccca19ab8f7561823001",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-006.json": {
+    "mtime": 1796008218.252401,
+    "seen": 1796051287.549616,
+    "ast_hash": "d508683db12b111ee75bf3403f9affff",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-008.json": {
+    "mtime": 1796008218.252401,
+    "seen": 1796051287.549617,
+    "ast_hash": "3739e98c87fbc094e8fed13a7c0032a4",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-010.json": {
+    "mtime": 1796008218.252401,
+    "seen": 1796051287.5496182,
+    "ast_hash": "c253a3f2b3eb5a366829b93c7cb58778",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-012.json": {
+    "mtime": 1796008218.252401,
+    "seen": 1796051287.5496192,
+    "ast_hash": "82c7ecd413d8c54aab2a1706b64e702f",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-014.json": {
+    "mtime": 1796008218.253401,
+    "seen": 1796051287.5496204,
+    "ast_hash": "71f19f51a3d1f2b38b9107425f9af978",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-016.json": {
+    "mtime": 1796008218.253401,
+    "seen": 1796051287.5496218,
+    "ast_hash": "b8a6350d97e75c69bc7446a88d56f9d5",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-018.json": {
+    "mtime": 1796008218.253401,
+    "seen": 1796051287.5496228,
+    "ast_hash": "db2e303b99de3cf6ac18b5828cd95735",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-020.json": {
+    "mtime": 1796008218.253401,
+    "seen": 1796051287.5496237,
+    "ast_hash": "59fe3f655865c5671c13da8967aed14e",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-022.json": {
+    "mtime": 1796008218.253401,
+    "seen": 1796051287.549625,
+    "ast_hash": "86dba909327fd3103bc48fd8817533c0",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-024.json": {
+    "mtime": 1796008218.2544007,
+    "seen": 1796051287.549626,
+    "ast_hash": "6e893ce03a3bbde6b01cdaa4774ee9a8",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-026.json": {
+    "mtime": 1796008218.2544007,
+    "seen": 1796051287.5496268,
+    "ast_hash": "dcca8d06b29c714fdc2eada45c8b72b6",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-028.json": {
+    "mtime": 1796008218.2544007,
+    "seen": 1796051287.5496283,
+    "ast_hash": "9af21684463a63ce0cac0bf86c3f06a8",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-030.json": {
+    "mtime": 1796008218.2544007,
+    "seen": 1796051287.5496292,
+    "ast_hash": "675cf89c4c555cb84a08634c4f2d0161",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-032.json": {
+    "mtime": 1796008218.255401,
+    "seen": 1796051287.5496302,
+    "ast_hash": "e9acb9ecaaaa7d9a8e5c9e25546ac58f",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-034.json": {
+    "mtime": 1796008218.255401,
+    "seen": 1796051287.549631,
+    "ast_hash": "0acc4c5aaed250380d99a9c8e149c5d1",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-036.json": {
+    "mtime": 1796008218.255401,
+    "seen": 1796051287.5496325,
+    "ast_hash": "d9995479f5b9e4d390d8e2ccc2691efa",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-038.json": {
+    "mtime": 1796008218.255401,
+    "seen": 1796051287.5496333,
+    "ast_hash": "7f53d9ea67be4df59f538deed72376b8",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-040.json": {
+    "mtime": 1796008218.255401,
+    "seen": 1796051287.5496345,
+    "ast_hash": "d5dfdbe77587ebe86ce859fe4123a4a5",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-042.json": {
+    "mtime": 1796008218.255401,
+    "seen": 1796051287.5496356,
+    "ast_hash": "1218008e0691f0d8ac9514c425424d00",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-044.json": {
+    "mtime": 1796008218.2564013,
+    "seen": 1796051287.5496366,
+    "ast_hash": "29577301e9ac1e50d06ab701c64b4e40",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-046.json": {
+    "mtime": 1796008218.2564013,
+    "seen": 1796051287.5496376,
+    "ast_hash": "e0f9bd510f213d9abf8a1ecd5464ec80",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-048.json": {
+    "mtime": 1796008218.2564013,
+    "seen": 1796051287.549639,
+    "ast_hash": "be8d9c9fb72ff40979feb6a1197d28d5",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-050.json": {
+    "mtime": 1796008218.2564013,
+    "seen": 1796051287.54964,
+    "ast_hash": "8339ae07025ca5a9022dbf5adb5123f0",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-052.json": {
+    "mtime": 1796008218.2564013,
+    "seen": 1796051287.549641,
+    "ast_hash": "3718718df73347a17d9b621d14ebfab6",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-054.json": {
+    "mtime": 1796008218.2564013,
+    "seen": 1796051287.549642,
+    "ast_hash": "143309bd73844b033f9aec446713171f",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-056.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.549643,
+    "ast_hash": "7cce52a1e142a723d430b9e69d780e55",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-058.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496442,
+    "ast_hash": "c1ca9ed39be71e55723d7ca6e35ba69a",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-060.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496454,
+    "ast_hash": "5f12edf7ccc77012e70b0fcd810e7777",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-062.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496464,
+    "ast_hash": "409ebffeff0616d001352015ecc749d6",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-064.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496473,
+    "ast_hash": "b7f12f2c82f56b6f8c58aafd16df7799",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-066.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496483,
+    "ast_hash": "f94d31872dd19af9c127d32a29445947",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-068.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496495,
+    "ast_hash": "076572eb2d79b53785a9adad8707cef7",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-070.json": {
+    "mtime": 1796008218.2574015,
+    "seen": 1796051287.5496507,
+    "ast_hash": "6f1cdccbc4434de10a2c36df2e167d03",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-072.json": {
+    "mtime": 1796008218.2589047,
+    "seen": 1796051287.5496516,
+    "ast_hash": "a8ff9b056a996e063beae32ab4a64545",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-074.json": {
+    "mtime": 1796008218.2589047,
+    "seen": 1796051287.5496528,
+    "ast_hash": "4e821938f17c1c2b44d3e77563826063",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-076.json": {
+    "mtime": 1796008218.2589047,
+    "seen": 1796051287.549654,
+    "ast_hash": "18918ca08f19e777db156ca9ac35ba9c",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-078.json": {
+    "mtime": 1796008218.2589047,
+    "seen": 1796051287.549655,
+    "ast_hash": "9d98611bcf2e31c1baf1082e833e17c8",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-080.json": {
+    "mtime": 1796008218.2599103,
+    "seen": 1796051287.5496562,
+    "ast_hash": "02bc9001378e45a3bb3c089bd20da551",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-082.json": {
+    "mtime": 1796008218.2599103,
+    "seen": 1796051287.549657,
+    "ast_hash": "051c3f8593215a0b3ed195f3ea79f261",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-084.json": {
+    "mtime": 1796008218.2599103,
+    "seen": 1796051287.549658,
+    "ast_hash": "65b0d0068215f1a538222f8eefad43b2",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-086.json": {
+    "mtime": 1796008218.2599103,
+    "seen": 1796051287.5496595,
+    "ast_hash": "3100d877d4da1be969e8e4d9094912d5",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-088.json": {
+    "mtime": 1796008218.2599103,
+    "seen": 1796051287.5496604,
+    "ast_hash": "f030f78b4101a8a53fe049242bcacc42",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-090.json": {
+    "mtime": 1796008218.2599103,
+    "seen": 1796051287.5496614,
+    "ast_hash": "25c9c10b2dda5af432222fc174945310",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-092.json": {
+    "mtime": 1796008218.2609107,
+    "seen": 1796051287.5496628,
+    "ast_hash": "5b8c7b6c95c473237c0319bdff0a4b15",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-094.json": {
+    "mtime": 1796008218.2609107,
+    "seen": 1796051287.5496635,
+    "ast_hash": "24518666820cb2fa7928d1a406553e0e",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-096.json": {
+    "mtime": 1796008218.2609107,
+    "seen": 1796051287.5496647,
+    "ast_hash": "73908038fb01a1f24e839f9b88ada3e5",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-098.json": {
+    "mtime": 1796008218.2609107,
+    "seen": 1796051287.5496657,
+    "ast_hash": "1232ac684e6f19a8dd9a846025ba39e4",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/TC-100.json": {
+    "mtime": 1796008218.2609107,
+    "seen": 1796051287.549667,
+    "ast_hash": "f018d1cf2c0440a09ab28ae3fbf48949",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/scam/scam_50.json": {
+    "mtime": 1796008218.2619097,
+    "seen": 1796051287.5496678,
+    "ast_hash": "d7a12afb587bba4ae74fdaeadff9acfb",
+    "semantic_hash": ""
+  },
+  "tests/risk-engine/phishing-scanner.test.ts": {
+    "mtime": 1796008218.2619097,
+    "seen": 1796051287.5496688,
+    "ast_hash": "2c7f702cf0534c42f63f4a922ab3966d",
+    "semantic_hash": ""
+  },
+  "tests/risk-engine/receiver-centric-300.test.ts": {
+    "mtime": 1796008218.2619097,
+    "seen": 1796051287.54967,
+    "ast_hash": "c6309ffb25be6ddb9b86e623479283b0",
+    "semantic_hash": ""
+  },
+  "tests/risk-engine/risk-explainer.test.ts": {
+    "mtime": 1796008218.2619097,
+    "seen": 1796051287.5496712,
+    "ast_hash": "8be7fd0f52d4f7991d525cc75b4d683c",
+    "semantic_hash": ""
+  },
+  "tests/risk-engine/wallet-adapter.test.ts": {
+    "mtime": 1796008218.2629116,
+    "seen": 1796051287.5496721,
+    "ast_hash": "1ffc69a484364610aea6133a11bea633",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1795878026.0593295,
+    "seen": 1796051287.5496733,
+    "ast_hash": "0a2f4ed9289b65cd3feb4fb4ab3a4fcd",
+    "semantic_hash": ""
+  },
+  "vitest.config.ts": {
+    "mtime": 1795887171.33049,
+    "seen": 1796051287.5496743,
+    "ast_hash": "536ee51c291669788741183ff80d700e",
+    "semantic_hash": ""
+  },
+  ".github/agents/ba-blueprint-agent.agent.md": {
+    "mtime": 1795878025.8910894,
+    "seen": 1796051287.5496755,
+    "ast_hash": "1fc3023c0085432d18f365000fef6809",
+    "semantic_hash": ""
+  },
+  ".github/agents/development-agent.agent.md": {
+    "mtime": 1795878025.8925958,
+    "seen": 1796051287.5496767,
+    "ast_hash": "7d003d4cbdc0833474fab30103507eb1",
+    "semantic_hash": ""
+  },
+  ".github/prompts/ba-blueprint-agent.prompt.md": {
+    "mtime": 1795873039.141075,
+    "seen": 1796051287.5496776,
+    "ast_hash": "d9af388e6fa1aed45ddcee9556ab6021",
+    "semantic_hash": ""
+  },
+  ".github/prompts/blueprint-workflow.prompt.md": {
+    "mtime": 1795873040.3524683,
+    "seen": 1796051287.5496786,
+    "ast_hash": "d7e0aeb42a3ca38e39908ad95d684342",
+    "semantic_hash": ""
+  },
+  ".github/prompts/stitch-ui-design.prompt.md": {
+    "mtime": 1795873041.4039772,
+    "seen": 1796051287.5496795,
+    "ast_hash": "9e226f8e5633e1707ec6a63f5462d5df",
+    "semantic_hash": ""
+  },
+  ".github/prompts/task-dispatch.prompt.md": {
+    "mtime": 1795878025.8925958,
+    "seen": 1796051287.5496807,
+    "ast_hash": "3d8569fc5761ec73103c150889f9ba0e",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1796028273.8385086,
+    "seen": 1796051287.549682,
+    "ast_hash": "ea61a47521d05ffae2fde57acab82d09",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/governance/quality-gates.md": {
+    "mtime": 1795873090.227168,
+    "seen": 1796051287.5496826,
+    "ast_hash": "b5fd486787c7f60344e80a55e87bc099",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/governance/review-checklist.md": {
+    "mtime": 1795873091.1564775,
+    "seen": 1796051287.5496838,
+    "ast_hash": "40eab35a22423e01814f524ff730ea99",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/instructions.md": {
+    "mtime": 1795878025.8936083,
+    "seen": 1796051287.549685,
+    "ast_hash": "edf67f8a9be28cf00b6c0fd8df5ee2db",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/api-generator/SKILL.md": {
+    "mtime": 1795873117.3607748,
+    "seen": 1796051287.549686,
+    "ast_hash": "755f6e3d9ff78dba8fb3d7bd9c393407",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/blueprint-generator/SKILL.md": {
+    "mtime": 1795873118.8466544,
+    "seen": 1796051287.5496871,
+    "ast_hash": "d121c287cecd5a989d7f945b76871949",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/data-model-generator/SKILL.md": {
+    "mtime": 1795873116.3886175,
+    "seen": 1796051287.549688,
+    "ast_hash": "ccd9d8ea46d695cd2ed693dfd5a75e0e",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/functional-analysis/SKILL.md": {
+    "mtime": 1795873113.3723056,
+    "seen": 1796051287.549689,
+    "ast_hash": "5e936e6c543386f36692ec9b361d8859",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/nfr-generator/SKILL.md": {
+    "mtime": 1795873118.308776,
+    "seen": 1796051287.54969,
+    "ast_hash": "36baf0ef511dd0598a44059314fbcfa6",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/process-analysis/SKILL.md": {
+    "mtime": 1795873112.6540287,
+    "seen": 1796051287.5496912,
+    "ast_hash": "26a27f3beb0a7af6e340adab7550a5a5",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/requirement-discovery/SKILL.md": {
+    "mtime": 1795873111.6254432,
+    "seen": 1796051287.5496924,
+    "ast_hash": "9ee2a6b1f1e7fe72d934cae7a94dcb95",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/use-case-generator/SKILL.md": {
+    "mtime": 1795873114.5191796,
+    "seen": 1796051287.5496933,
+    "ast_hash": "e693dba38d2302c245e579304276546f",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/skills/user-story-generator/SKILL.md": {
+    "mtime": 1795873115.3361676,
+    "seen": 1796051287.5496945,
+    "ast_hash": "bef060af2d657b5780e52bfbed16e5fc",
+    "semantic_hash": ""
+  },
+  "BA-Blueprint-Agent/templates/blueprint-template.md": {
+    "mtime": 1795873092.0804386,
+    "seen": 1796051287.5496955,
+    "ast_hash": "26cb02da991c64fb40e6bf522bcd0e9e",
+    "semantic_hash": ""
+  },
+  "Development-Agent/instructions.md": {
+    "mtime": 1795878025.8946016,
+    "seen": 1796051287.5496967,
+    "ast_hash": "74a864d221b8b3e6ffcad449770ed7d3",
+    "semantic_hash": ""
+  },
+  "Development-Agent/templates/delivery-report.md": {
+    "mtime": 1795873095.661353,
+    "seen": 1796051287.5496979,
+    "ast_hash": "37556edb3597ace47d250485c9cc7d43",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796008218.228668,
+    "seen": 1796051287.5496988,
+    "ast_hash": "0676df1e2d7dd97080ab24a67d8f6ae1",
+    "semantic_hash": ""
+  },
+  "docs/01-TAI-LIEU-NGHIEP-VU-PRD.md": {
+    "mtime": 1796008218.2296677,
+    "seen": 1796051287.5496998,
+    "ast_hash": "766fee5832c37ee0da7b06f211a6d127",
+    "semantic_hash": ""
+  },
+  "docs/02-CAPABILITY-MAP-AND-SPEC.md": {
+    "mtime": 1796008218.2296677,
+    "seen": 1796051287.5497012,
+    "ast_hash": "aad175ce9096fb74cf4c727263ec1e76",
+    "semantic_hash": ""
+  },
+  "docs/MIRA-V2-Tong-Quan.html": {
+    "mtime": 1796008218.2306683,
+    "seen": 1796051287.5497024,
+    "ast_hash": "3a93c323b02fb233be7d79768545f87b",
+    "semantic_hash": ""
+  },
+  "docs/decisions/ADR-001-architecture-and-moni-integration.md": {
+    "mtime": 1796008218.2306683,
+    "seen": 1796051287.5497034,
+    "ast_hash": "970400a37d327d45ecd1f841cd23fcf4",
+    "semantic_hash": ""
+  },
+  "docs/specs/README.md": {
+    "mtime": 1796008218.2306683,
+    "seen": 1796051287.5497048,
+    "ast_hash": "d99d2de4c2a1253ac8d72fe8bf212716",
+    "semantic_hash": ""
+  },
+  "docs/subject.md": {
+    "mtime": 1795878025.928277,
+    "seen": 1796051287.5497057,
+    "ast_hash": "8346fb89a1619bebfde6b56eae635167",
+    "semantic_hash": ""
+  },
+  "tasks/TASK-REGISTRY.md": {
+    "mtime": 1795887171.291798,
+    "seen": 1796051287.5497067,
+    "ast_hash": "5bfac91aee4aedff2f8975529baffd09",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-AI-01.md": {
+    "mtime": 1795878026.0488083,
+    "seen": 1796051287.549709,
+    "ast_hash": "18ead43cf8052178cb713e43ce72cebd",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-API-01.md": {
+    "mtime": 1795878026.0488083,
+    "seen": 1796051287.54971,
+    "ast_hash": "bd41a51bbaa3e5720ae6a30c5fabd0a1",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-API-02.md": {
+    "mtime": 1795878026.0498075,
+    "seen": 1796051287.5497115,
+    "ast_hash": "ebd720e78ee3db8e89553963aaeed76a",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-DB-01.md": {
+    "mtime": 1795878026.0498075,
+    "seen": 1796051287.5497124,
+    "ast_hash": "e12decd8b8a27d1d8184db12164b55ac",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-FOUND-01.md": {
+    "mtime": 1795878026.0498075,
+    "seen": 1796051287.5497136,
+    "ast_hash": "9ae3eee3ace0714438250e4a6afca9e7",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-QA-01.md": {
+    "mtime": 1795878026.0498075,
+    "seen": 1796051287.5497148,
+    "ast_hash": "fa250a7e7e777fd9b43024c83c1411f9",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-REL-01.md": {
+    "mtime": 1795878026.050808,
+    "seen": 1796051287.5497158,
+    "ast_hash": "bc0e1cafc1fd1129e2ae99f330c73274",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-REL-02.md": {
+    "mtime": 1795878026.050808,
+    "seen": 1796051287.549717,
+    "ast_hash": "af4bf1ec275e729d028c7edeb569b283",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-RISK-01.md": {
+    "mtime": 1795887171.3003807,
+    "seen": 1796051287.549718,
+    "ast_hash": "3441a422b3659a5659e260f9e14b5e65",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-UI-MOMO-01.md": {
+    "mtime": 1795878026.057321,
+    "seen": 1796051287.549719,
+    "ast_hash": "13ed615b16aa0e2f855d8ca2a957d60f",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-UI-MOMO-02.md": {
+    "mtime": 1795878026.0583296,
+    "seen": 1796051287.54972,
+    "ast_hash": "61033c20036c8d6abedc6b723575d410",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-UI-OPS-01.md": {
+    "mtime": 1795878026.0583296,
+    "seen": 1796051287.5497212,
+    "ast_hash": "a24024d65340b86b4340ae0985a4cbae",
+    "semantic_hash": ""
+  },
+  "tasks/cards/MIRA-UI-OPS-02.md": {
+    "mtime": 1795878026.0583296,
+    "seen": 1796051287.5497227,
+    "ast_hash": "07cdb58cc94f284397a512f1fa69396b",
+    "semantic_hash": ""
+  },
+  "tasks/plan.md": {
+    "mtime": 1795888143.9906838,
+    "seen": 1796051287.5497236,
+    "ast_hash": "2c0689fdbe93e77c93a2d195f2816e1d",
+    "semantic_hash": ""
+  },
+  "tasks/todo.md": {
+    "mtime": 1795888144.0217137,
+    "seen": 1796051287.5497246,
+    "ast_hash": "e106bd625ee871c1ac8a06df88afab3a",
+    "semantic_hash": ""
+  },
+  "tests/fraud_stress_test_100/README.md": {
+    "mtime": 1796008218.2406764,
+    "seen": 1796051287.5497258,
+    "ast_hash": "55ed1d7263d4f8179377452a48fefc4f",
+    "semantic_hash": ""
+  },
+  "public/file.svg": {
+    "mtime": 1795878025.9453118,
+    "seen": 1796051287.549727,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": ""
+  },
+  "public/globe.svg": {
+    "mtime": 1795878025.9453118,
+    "seen": 1796051287.549728,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": ""
+  },
+  "public/next.svg": {
+    "mtime": 1795878025.946319,
+    "seen": 1796051287.5497293,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": ""
+  },
+  "public/vercel.svg": {
+    "mtime": 1795878025.946319,
+    "seen": 1796051287.5497303,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": ""
+  },
+  "public/window.svg": {
+    "mtime": 1795878025.946319,
+    "seen": 1796051287.5497313,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
+  },
+  "src/app/api/mira/chat/route.ts": {
+    "mtime": 1796055471.2061234,
+    "seen": 1796057609.4123595,
+    "ast_hash": "a0c0c1a3945d87fd6ebfdfe1d046bfaa",
+    "semantic_hash": ""
+  },
+  "src/app/api/mira/evals/route.ts": {
+    "mtime": 1796055477.625564,
+    "seen": 1796057609.412362,
+    "ast_hash": "53c4504f48cac477af516b12fee3f452",
+    "semantic_hash": ""
+  },
+  "src/app/api/mira/pre-transfer/route.ts": {
+    "mtime": 1796055469.414848,
+    "seen": 1796057609.4123635,
+    "ast_hash": "629596975eb6706ad6cd5d94071c294d",
+    "semantic_hash": ""
+  },
+  "src/app/api/mira/report-scam/route.ts": {
+    "mtime": 1796055470.2828865,
+    "seen": 1796057609.4123647,
+    "ast_hash": "b557ce3af00ba07454db8daeb99828d8",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/bot.ts": {
+    "mtime": 1796055446.9273226,
+    "seen": 1796057609.4138422,
+    "ast_hash": "1019d8365c70e5ae9f217e9f10f4c1b7",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/cache.ts": {
+    "mtime": 1796055343.9880412,
+    "seen": 1796057609.413844,
+    "ast_hash": "e460007c439787b25fc3890b99d1ba6e",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/decision-engine.ts": {
+    "mtime": 1796055281.2030826,
+    "seen": 1796057609.413846,
+    "ast_hash": "50d5d58f72af65f7fa732dfac93c1bfb",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/evals.ts": {
+    "mtime": 1796055521.738517,
+    "seen": 1796057609.4138472,
+    "ast_hash": "b536bfeb38fd100192f1934fd0e3ed91",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/feature-flags.ts": {
+    "mtime": 1796055278.8967206,
+    "seen": 1796057609.4138486,
+    "ast_hash": "d769f74d2542049bad7663051930570b",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/guardrails.ts": {
+    "mtime": 1796055340.1610265,
+    "seen": 1796057609.4138496,
+    "ast_hash": "4ddc89c31377c339285f8541745c9b11",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/index.ts": {
+    "mtime": 1796055449.025465,
+    "seen": 1796057609.413851,
+    "ast_hash": "c2186465e1e935a5c078e36b49536dfa",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/intel-store.ts": {
+    "mtime": 1796055279.9942582,
+    "seen": 1796057609.4138527,
+    "ast_hash": "a204dabfdb4dc717df6526e1649b465a",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/llm-adapter.ts": {
+    "mtime": 1796057229.4240549,
+    "seen": 1796057609.4138544,
+    "ast_hash": "4851dbb51a4681bc6f50c768f448439b",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/mcp-tools.ts": {
+    "mtime": 1796055403.2700524,
+    "seen": 1796057609.4138558,
+    "ast_hash": "2afecc734374043fa6976881772df180",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/observability.ts": {
+    "mtime": 1796055342.6312482,
+    "seen": 1796057609.413857,
+    "ast_hash": "f2eed353d31f905a3dd3da702c3ae6a6",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/rag.ts": {
+    "mtime": 1796055396.6915798,
+    "seen": 1796057609.4138584,
+    "ast_hash": "ee2a9692edcb20fd5c14ad4665970e26",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/rbac.ts": {
+    "mtime": 1796055341.7550864,
+    "seen": 1796057609.4138594,
+    "ast_hash": "b7d8ab30b4ee22e9b6f16bfebc6061f4",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/report-scam.ts": {
+    "mtime": 1796055446.0667272,
+    "seen": 1796057609.4138606,
+    "ast_hash": "ffd7f162d69ec5e5d881ce311fcbc0d5",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/router.ts": {
+    "mtime": 1796055395.846825,
+    "seen": 1796057609.4138622,
+    "ast_hash": "f8b0c1548091a612b3afdddaeb3b81ff",
+    "semantic_hash": ""
+  },
+  "src/lib/mira/system-prompt.ts": {
+    "mtime": 1796057236.479597,
+    "seen": 1796057609.4138634,
+    "ast_hash": "b7492e97e2b52f286b0197cb7daf1fa6",
+    "semantic_hash": ""
+  },
+  "src/types/mira-security.ts": {
+    "mtime": 1796055277.6351066,
+    "seen": 1796057609.414753,
+    "ast_hash": "d5482859616b99eff210f223354f7c64",
+    "semantic_hash": ""
+  },
+  "tests/mira/api-routes.test.ts": {
+    "mtime": 1796055522.6678677,
+    "seen": 1796057609.42707,
+    "ast_hash": "73b39b40006d298131c510dae8efacc3",
+    "semantic_hash": ""
+  },
+  "tests/mira/decision-engine.test.ts": {
+    "mtime": 1796055395.2061217,
+    "seen": 1796057609.4270725,
+    "ast_hash": "faa0f118ede613636c948dbe8a101ff3",
+    "semantic_hash": ""
+  },
+  "tests/mira/evals.test.ts": {
+    "mtime": 1796055450.6187847,
+    "seen": 1796057609.4270742,
+    "ast_hash": "bbf1957023cdd37f3afad12538979ab0",
+    "semantic_hash": ""
+  },
+  "tests/mira/security-layers.test.ts": {
+    "mtime": 1796055491.5113235,
+    "seen": 1796057609.4270759,
+    "ast_hash": "66c94d6ac8fb29768ca7aec3f4e30ebb",
+    "semantic_hash": ""
+  },
+  "AI_FAST_CONTEXT.md": {
+    "mtime": 1796051329.8641357,
+    "seen": 1796057609.4284995,
+    "ast_hash": "0baf7b4c8045f2d8e306e5c156543fa2",
+    "semantic_hash": ""
+  },
+  "docs/architecture/MIRA-Security-Architecture.md": {
+    "mtime": 1796055231.2503822,
+    "seen": 1796057609.4306996,
+    "ast_hash": "a7f1dc737002ffc011c4500d0e886cb0",
+    "semantic_hash": ""
+  },
+  "miraBot.md": {
+    "mtime": 1796055040.19487,
+    "seen": 1796057609.4310527,
+    "ast_hash": "8bf89aa903b7668b391d292b5103b07b",
+    "semantic_hash": ""
+  },
+  "miraBotDebug.md": {
+    "mtime": 1796057665.1702287,
+    "seen": 1796057668.3377216,
+    "ast_hash": "01daceaec7ad325dac36cdb13475804c",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1795887171.1872177,
+    "seen": 1796051287.5497327,
+    "ast_hash": "3ce7957767727363c083b91fee364b46",
+    "semantic_hash": ""
+  }
+}

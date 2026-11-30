@@ -120,7 +120,11 @@ function looksEnglish(text: string): boolean {
   );
 }
 
-function buildMiraReply(prompt: string, wallet: WalletState, lang: AppLang): MiraMessage {
+function buildMiraReply(
+  prompt: string,
+  wallet: WalletState,
+  lang: AppLang
+): { message: MiraMessage; isGenericFallback: boolean } {
   const raw = prompt.trim();
   const q = raw.toLowerCase();
   const replyInEn = lang === 'en' || looksEnglish(q);
@@ -135,6 +139,7 @@ function buildMiraReply(prompt: string, wallet: WalletState, lang: AppLang): Mir
     /^(alo|a lô|xin chào|chào|chào bạn|hi|hello|hey|mira)[.!?\s]*$/i.test(q);
   const scanResult = scanPhishingMessage(raw, SEED_RECIPIENT_INTEL);
 
+  let isGenericFallback = false;
   if (scanResult.severity !== 'SAFE') {
     const flaggedDomains = scanResult.urls_found
       .filter((u) => !u.is_official_momo)
@@ -314,33 +319,21 @@ function buildMiraReply(prompt: string, wallet: WalletState, lang: AppLang): Mir
       : `Bạn đang có ${unusedVouchers.length} thẻ quà chưa sử dụng trong ví Ưu đãi.`;
     action = { label: replyInEn ? 'View Offers' : 'Xem Ưu đãi của tôi', tab: 'offers' };
   } else {
+    isGenericFallback = true;
     text = replyInEn
       ? `I heard "${raw}". Ask me about your wallet balance, unpaid bills, spending history, or say Transfer / Top-up / QR!`
       : `MIRA đã nhận yêu cầu "${raw}" của ${shortName}. Bạn có thể hỏi về số dư ví, hóa đơn điện/nước, lịch sử chi tiêu hoặc bảo mình mở Chuyển tiền, Nạp ĐT, Quét QR nhé!`;
   }
 
   return {
-    id: createMsgId('mira'),
-    sender: 'mira',
-    text,
-    action,
+    message: {
+      id: createMsgId('mira'),
+      sender: 'mira',
+      text,
+      action,
+    },
+    isGenericFallback,
   };
-}
-
-function buildMessagePair(
-  prompt: string,
-  viaVoice: boolean,
-  wallet: WalletState,
-  lang: AppLang
-): MiraMessage[] {
-  const userMsg: MiraMessage = {
-    id: createMsgId('usr'),
-    sender: 'user',
-    text: prompt,
-    viaVoice,
-  };
-  const replyMsg = buildMiraReply(prompt, wallet, lang);
-  return [userMsg, replyMsg];
 }
 
 export function MiraChatModal({
@@ -362,6 +355,7 @@ export function MiraChatModal({
   const [inputText, setInputText] = useState('');
   const [showQuickMenu, setShowQuickMenu] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isReplying, setIsReplying] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [voiceHint, setVoiceHint] = useState('');
 
@@ -412,15 +406,60 @@ export function MiraChatModal({
 
   const shortName = getShortName(wallet.profile.full_name);
 
-  const submitPrompt = (rawText: string, viaVoice = false) => {
+  const submitPrompt = async (rawText: string, viaVoice = false) => {
     const clean = rawText.trim();
-    if (!clean) return;
+    if (!clean || isReplying) return;
 
-    onAppendMessages(buildMessagePair(clean, viaVoice, wallet, lang));
+    const userMsg: MiraMessage = {
+      id: createMsgId('usr'),
+      sender: 'user',
+      text: clean,
+      viaVoice,
+    };
+    const { message: localReply, isGenericFallback } = buildMiraReply(clean, wallet, lang);
+
     setInputText('');
     setLiveTranscript('');
     setShowQuickMenu(false);
     setVoiceHint('');
+
+    if (!isGenericFallback) {
+      onAppendMessages([userMsg, localReply]);
+      return;
+    }
+
+    // Câu hỏi tự nhiên / chưa khớp lệnh ví -> gọi /api/mira/chat (Gemini + RAG + Guardrails)
+    onAppendMessages([userMsg]);
+    setIsReplying(true);
+    try {
+      const res = await fetch('/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: clean,
+          userScopedActorId: wallet.profile.id,
+          locale: lang,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { answer?: string };
+        if (data.answer) {
+          onAppendMessages([
+            {
+              id: createMsgId('mira'),
+              sender: 'mira',
+              text: data.answer,
+            },
+          ]);
+          return;
+        }
+      }
+      onAppendMessages([localReply]);
+    } catch {
+      onAppendMessages([localReply]);
+    } finally {
+      setIsReplying(false);
+    }
   };
 
   const finalizeVoiceSession = (session: VoiceSessionControl) => {
@@ -738,6 +777,17 @@ export function MiraChatModal({
                 </div>
               );
             })}
+            {isReplying && (
+              <div className="flex flex-col items-start">
+                <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-pink-100 bg-white px-3.5 py-2.5 text-[13px] text-slate-500 shadow-xs">
+                  <div className="mb-1 flex items-center gap-1.5">
+                    <MiraOrbIcon size="sm" className="size-4 animate-pulse" />
+                    <span className="text-[11px] font-bold text-[#A50064]">MIRA AI</span>
+                  </div>
+                  <p>{isEn ? 'Thinking...' : 'MIRA đang trả lời...'}</p>
+                </div>
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
         )}

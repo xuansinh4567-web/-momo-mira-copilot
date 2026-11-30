@@ -11,8 +11,11 @@ import {
   Wifi,
 } from 'lucide-react';
 import { createDefaultWalletState } from '@/data/mock-wallet';
+import { createDefaultDebugForm } from '@/lib/mira/debug-presets';
+import { buildLiveDebugResultFromEval } from '@/lib/mira/debug-client-bridge';
 import { loadWalletState, resetWalletState, saveWalletState } from '@/lib/wallet-storage';
 import { cn } from '@/lib/utils';
+import type { MiraDebugFormState, MiraDebugResult } from '@/types/mira-debug';
 import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
 import { HomeTab } from './HomeTab';
 import { OffersTab } from './OffersTab';
@@ -21,6 +24,7 @@ import { ProfileTab } from './ProfileTab';
 import { WalletFlowModal } from './WalletFlowModal';
 import { MiraOrbIcon } from './MiraOrbIcon';
 import { MiraChatModal, MiraMessage } from './MiraChatModal';
+import { MiraDebugPanel } from './MiraDebugPanel';
 import { IosVirtualKeyboard, VirtualKeyboardMode } from './IosVirtualKeyboard';
 
 // Tỷ lệ iPhone 17 Pro Max (~440 x 956 -> 19.5:9)
@@ -76,6 +80,11 @@ export function MoMoSimulatorApp() {
   const [miraClosing, setMiraClosing] = useState(false);
   const [miraOrigin, setMiraOrigin] = useState<'orb' | 'header'>('orb');
   const [miraMessages, setMiraMessages] = useState<MiraMessage[]>([]);
+
+  // Debug Panel & Live Override
+  const [debugOpen, setDebugOpen] = useState(false);
+  const [debugForm, setDebugForm] = useState<MiraDebugFormState>(() => createDefaultDebugForm());
+  const [liveDebugResult, setLiveDebugResult] = useState<MiraDebugResult | null>(null);
 
   // Kích thước responsive giữ chuẩn tỷ lệ iPhone 17 Pro Max trên desktop
   const [viewport, setViewport] = useState({ isMobile: false, scale: 1 });
@@ -489,8 +498,13 @@ export function MoMoSimulatorApp() {
               {/* Dynamic Island */}
               <div
                 aria-hidden="true"
-                className="flex h-[27px] w-[106px] items-center justify-end rounded-full bg-black pr-2.5 shadow-inner"
+                className="relative flex h-[27px] w-[106px] items-center justify-end rounded-full bg-black pr-2.5 shadow-inner"
               >
+                {process.env.NODE_ENV !== 'production' && debugOpen && (
+                  <span className="absolute left-2 rounded-full bg-amber-400 px-1.5 py-[1px] text-[8px] font-black tracking-tight text-slate-950">
+                    DEBUG
+                  </span>
+                )}
                 <span className="size-2.5 rounded-full bg-[#15182B] ring-1 ring-slate-800" />
               </div>
 
@@ -647,6 +661,14 @@ export function MoMoSimulatorApp() {
                   }
                   setActiveFlow(flow);
                 }}
+                debugForm={
+                  process.env.NODE_ENV !== 'production' && debugOpen ? debugForm : null
+                }
+                onDebugLiveEval={(evalResult, ctx) => {
+                  if (process.env.NODE_ENV !== 'production' && debugOpen) {
+                    setLiveDebugResult(buildLiveDebugResultFromEval(evalResult, debugForm, ctx));
+                  }
+                }}
               />
 
               {/* Màn hình Trợ thủ AI - MIRA (hiệu ứng bật mở mượt từ vị trí icon MIRA) */}
@@ -725,6 +747,36 @@ export function MoMoSimulatorApp() {
             </button>
           </div>
         </div>
+      )}
+      {(process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_MIRA_DEBUG === 'true') && (
+        <MiraDebugPanel
+          isOpen={debugOpen}
+          onOpenChange={setDebugOpen}
+          form={debugForm}
+          onFormChange={setDebugForm}
+          externalResult={liveDebugResult}
+          onFillToPhone={(f) => {
+            setMiraOpen(false);
+            setActiveFlow({
+              type: 'transfer',
+              mode: f.transfer.channel === 'MOMO_ON_US' ? 'momo' : 'bank',
+              prefillRecipient: {
+                id: `debug_${f.presetId}`,
+                name: f.recipient.displayName || 'NGUYEN VAN DEMO',
+                phone_or_account: f.recipient.accountNumber || '0909123456',
+                channel: f.transfer.channel === 'MOMO_ON_US' ? 'Ví MoMo' : 'Ngân hàng',
+                bank_name:
+                  f.transfer.channel === 'MOMO_ON_US'
+                    ? undefined
+                    : f.recipient.bankOrWalletCode || 'Vietcombank',
+                avatar_bg: 'bg-[#D82D8B]',
+                initials: 'DB',
+                amount: f.transfer.amount,
+                note: f.transfer.note || f.content.message || 'Chuyển tiền qua MoMo',
+              },
+            });
+          }}
+        />
       )}
     </div>
   );

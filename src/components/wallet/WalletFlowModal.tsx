@@ -33,7 +33,9 @@ import {
   WalletTransaction,
 } from '@/types/wallet';
 import { V2EvaluationResult } from '@/types/mira';
+import type { MiraDebugFormState } from '@/types/mira-debug';
 import { buildRecipientKey, normalizeBankOrWalletCode } from '@/lib/db/seed-data';
+import { applyDebugOverrideToEvaluation } from '@/lib/mira/debug-client-bridge';
 import {
   canConfirmCoolingOff,
   evaluateWalletTransfer,
@@ -51,6 +53,16 @@ interface WalletFlowModalProps {
   onClose: () => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
   onSwitchFlow: (flow: ActiveFlowModal) => void;
+  debugForm?: MiraDebugFormState | null;
+  onDebugLiveEval?: (
+    evalResult: V2EvaluationResult,
+    ctx: {
+      amountVnd: number;
+      accountNumber: string;
+      bankOrWalletCode: string;
+      channelType: 'MOMO_ON_US' | 'NAPAS_OFF_US';
+    }
+  ) => void;
 }
 
 const DESTINATION_BANKS = [
@@ -146,6 +158,8 @@ export function WalletFlowModal({
   onClose,
   onUpdateWallet,
   onSwitchFlow,
+  debugForm,
+  onDebugLiveEval,
 }: WalletFlowModalProps) {
   if (!activeFlow) return null;
 
@@ -169,6 +183,8 @@ export function WalletFlowModal({
           onClose={onClose}
           onUpdateWallet={onUpdateWallet}
           onSwitchFlow={onSwitchFlow}
+          debugForm={debugForm}
+          onDebugLiveEval={onDebugLiveEval}
         />
       </div>
     </div>
@@ -181,6 +197,8 @@ interface WalletFlowContentProps {
   onClose: () => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
   onSwitchFlow: (flow: ActiveFlowModal) => void;
+  debugForm?: MiraDebugFormState | null;
+  onDebugLiveEval?: WalletFlowModalProps['onDebugLiveEval'];
 }
 
 function WalletFlowContent({
@@ -189,6 +207,8 @@ function WalletFlowContent({
   onClose,
   onUpdateWallet,
   onSwitchFlow,
+  debugForm,
+  onDebugLiveEval,
 }: WalletFlowContentProps) {
   const commitTransaction = (
     tx: WalletTransaction,
@@ -234,6 +254,8 @@ function WalletFlowContent({
           onClose={onClose}
           onCommit={commitTransaction}
           onUpdateWallet={onUpdateWallet}
+          debugForm={debugForm}
+          onDebugLiveEval={onDebugLiveEval}
         />
       );
     case 'bill':
@@ -631,9 +653,11 @@ function TransferFlow({
   onClose,
   onCommit,
   onUpdateWallet,
+  debugForm,
+  onDebugLiveEval,
 }: {
   initialMode: 'momo' | 'bank';
-  prefillRecipient?: RecentContact;
+  prefillRecipient?: RecentContact & { amount?: number; note?: string };
   wallet: WalletState;
   onClose: () => void;
   onCommit: (
@@ -641,6 +665,8 @@ function TransferFlow({
     mutate: (prev: WalletState) => Partial<WalletState>
   ) => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
+  debugForm?: MiraDebugFormState | null;
+  onDebugLiveEval?: WalletFlowModalProps['onDebugLiveEval'];
 }) {
   const [channel, setChannel] = useState<'momo' | 'bank'>(initialMode);
   const [step, setStep] = useState<'input' | 'confirm'>('input');
@@ -652,8 +678,10 @@ function TransferFlow({
   );
   const [recipientName, setRecipientName] = useState(prefillRecipient?.name ?? '');
   const [bankName, setBankName] = useState(prefillRecipient?.bank_name ?? 'Vietcombank');
-  const [amountRaw, setAmountRaw] = useState('100000');
-  const [note, setNote] = useState('Chuyển tiền qua MoMo');
+  const [amountRaw, setAmountRaw] = useState(
+    prefillRecipient?.amount ? String(prefillRecipient.amount) : '100000'
+  );
+  const [note, setNote] = useState(prefillRecipient?.note ?? 'Chuyển tiền qua MoMo');
   const [error, setError] = useState('');
   const [reportedBanner, setReportedBanner] = useState('');
   const [riskEval, setRiskEval] = useState<V2EvaluationResult | null>(null);
@@ -669,15 +697,30 @@ function TransferFlow({
     return () => window.clearInterval(timer);
   }, [popup, coolingOffCountdown]);
 
-  const computeTransferRisk = (): V2EvaluationResult =>
-    evaluateWalletTransfer(wallet, {
+  const computeTransferRisk = (): V2EvaluationResult => {
+    const bankCode = channel === 'bank' ? bankName : 'MOMO';
+    const baseEval = evaluateWalletTransfer(wallet, {
       channel,
-      bank_name: channel === 'bank' ? bankName : 'MOMO',
+      bank_name: bankCode,
       recipient_account: recipientAccount.trim(),
       recipient_name: recipientName.trim(),
       amount,
       message: note.trim() || 'Chuyển tiền qua MoMo',
     });
+    const finalEval = applyDebugOverrideToEvaluation(baseEval, debugForm);
+    onDebugLiveEval?.(finalEval, {
+      amountVnd: amount,
+      accountNumber: recipientAccount.trim(),
+      bankOrWalletCode: normalizeBankOrWalletCode(bankCode),
+      channelType: channel === 'momo' ? 'MOMO_ON_US' : 'NAPAS_OFF_US',
+    });
+    return finalEval;
+  };
+
+  const effectiveRiskEval = useMemo(
+    () => (riskEval ? applyDebugOverrideToEvaluation(riskEval, debugForm) : null),
+    [riskEval, debugForm]
+  );
 
   const resolveIntel = () =>
     resolveWalletRecipientIntel(wallet, {
@@ -706,13 +749,13 @@ function TransferFlow({
   }, [recipientKey, step, popup, earlyDismissedKey]);
 
   const riskExplanation = useMemo(() => {
-    if (!riskEval) return null;
+    if (!effectiveRiskEval) return null;
     const acct = recipientAccount.trim();
     const priorTransfers = wallet.transactions.filter(
       (tx) => tx.direction === 'out' && tx.status === 'Thành công' && tx.counterparty_account === acct
     );
     return explainTransferRisk({
-      evaluation: riskEval,
+      evaluation: effectiveRiskEval,
       intel: resolveIntel(),
       channel,
       amount,
@@ -726,7 +769,7 @@ function TransferFlow({
     });
     // resolveIntel đọc trực tiếp các state liệt kê bên dưới
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [riskEval, recipientAccount, recipientName, amount, wallet, channel, bankName, note]);
+  }, [effectiveRiskEval, recipientAccount, recipientName, amount, wallet, channel, bankName, note]);
 
   const handlePickContact = (contact: RecentContact) => {
     setChannel(contact.channel === 'Ngân hàng' ? 'bank' : 'momo');

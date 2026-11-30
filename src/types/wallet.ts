@@ -7,7 +7,11 @@ export type ActiveFlowModal =
   | null
   | { type: 'topup' }
   | { type: 'withdraw' }
-  | { type: 'transfer'; mode?: 'momo' | 'bank'; prefillRecipient?: RecentContact }
+  | {
+      type: 'transfer';
+      mode?: 'momo' | 'bank';
+      prefillRecipient?: RecentContact & { amount?: number; note?: string };
+    }
   | { type: 'bill'; presetCategory?: 'electricity' | 'water' | 'mobile' }
   | { type: 'qr' }
   | { type: 'lucky_bag' }

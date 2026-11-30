@@ -1,25 +1,25 @@
-# Không đưa vào build context
-node_modules
-.next
-out
-coverage
-playwright-report
-test-results
-.git
-.github
-.claude
-*.log
-npm-debug.log*
+# Dependencies & Build outputs
+node_modules/
+.next/
+out/
+build/
+dist/
 
-# Secret: không bao giờ copy vào image (truyền qua env khi chạy)
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+.claude/
+CLAUDE.md
+
+# Secrets (KHÔNG BAO GIỜ đóng gói .env thật vào Docker image)
 .env
 .env.*
 !.env.example
 
-# Tài liệu & cấu hình agent không cần cho runtime
-docs
-tasks
-BA-Blueprint-Agent
-Development-Agent
-CLAUDE.md
+# Test & Docs artifacts
+coverage/
+playwright-report/
+test-results/
 Team_Review_Report.md
+*.log

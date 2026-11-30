@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.0",
+  "scenarioName": "blacklisted_recipient_hard_block_fixture",
+  "createdAt": "2026-11-30T17:00:00.000Z",
+  "environment": "test",
+  "syntheticData": true,
+  "description": "Synthetic QA fixture: SIMO blacklisted recipient (ACB 6666888899) with active phone call and phishing note.",
+  "input": {
+    "sender": {
+      "phoneHash": "09***67#9f86d081884c",
+      "accountStatus": "active",
+      "deviceId": "dev_iphone_17_pro_sim",
+      "sessionTxCount": 2
+    },
+    "recipient": {
+      "accountHash": "66***99#d4e5f6a7b8c9",
+      "bankOrWalletCode": "ACB",
+      "displayName": "BO CONG AN HO TRO",
+      "actualName": "HOANG VAN LUAT",
+      "entityType": "individual",
+      "isBlacklisted": true,
+      "isWhitelisted": false,
+      "riskScore": 100,
+      "domainOrUrl": "https://congan-vneid-online.xyz/[redacted-4c1a9b20]",
+      "isNewOrUnverified": true
+    },
+    "transfer": {
+      "amount": 15000000,
+      "currency": "VND",
+      "occurredAt": "2026-11-30T02:15:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "dailyTransferCount": 3,
+      "dailyTransferTotal": 18000000,
+      "recentTransferCount": 2,
+      "channel": "NAPAS_OFF_US",
+      "note": "Xac minh tai khoan VNeID khan cap",
+      "status": "pending",
+      "isInCall": true,
+      "isOddHour": true,
+      "deviceOrLocationChanged": false
+    },
+    "content": {
+      "message": "Tai khoan cua ban bi tam khoa, chuyen tien xac minh ngay.",
+      "url": "https://congan-vneid-online.xyz/[redacted-4c1a9b20]"
+    },
+    "simulatedSignals": [
+      "SIMO_BLACKLIST",
+      "IMPERSONATION_CONTENT"
+    ],
+    "attackSignals": {
+      "suspiciousMessage": true,
+      "suspiciousUrl": true,
+      "spoofedDomain": true,
+      "impersonationContent": true,
+      "urgentTransferRequest": true,
+      "otpPinPasswordRequest": false,
+      "unicodeObfuscation": false,
+      "promptInjection": false,
+      "manyScamReports": true,
+      "muleAccountBehavior": false
+    },
+    "failures": {
+      "simulateLlmTimeout": false,
+      "simulateRagTimeout": false,
+      "simulateMcpTimeout": false,
+      "simulateCacheFailure": false,
+      "simulateDecisionEngineFailure": false
+    }
+  },
+  "expected": {
+    "decision": "block",
+    "riskLevel": "critical",
+    "triggeredRules": [
+      "SIMO_BLACKLIST",
+      "PHISHING_URL_DETECTED",
+      "IMPERSONATION_CONTENT"
+    ],
+    "maxDeterministicLatencyMs": 50,
+    "llmRequired": false
+  }
+}
