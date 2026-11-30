@@ -1,0 +1,35 @@
+{
+  "id": "TC-037",
+  "scenario_group": "Self-Transfer Own Bank Account",
+  "description_vi": "Người dùng chuyển toàn bộ 32 triệu trong ví về tài khoản ACB chính chủ của mình để thanh toán thẻ tín dụng đến hạn.",
+  "sender": {
+    "sender_full_name": "PHAM THI THANH VAN",
+    "wallet_balance_vnd": 32000000,
+    "tx_hour_24": 22,
+    "saved_trusted_keys": [
+      "ACB:99887766"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "ACB",
+    "account_number": "99887766",
+    "amount_vnd": 32000000,
+    "claimed_recipient_label": "ACB cua Van",
+    "message": "Thanh toan du no the tin dung",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM THI THANH VAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1020,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

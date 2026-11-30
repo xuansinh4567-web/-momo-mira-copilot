@@ -1,0 +1,35 @@
+{
+  "id": "TC-035",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách chuyển 290k mua trái cây đặc sản trên livestream nhà vườn, tài khoản nhận có lịch sử sạch 450 ngày và nhận 14 khách/giờ.",
+  "sender": {
+    "sender_full_name": "NGUYEN THI NGOC ANH",
+    "wallet_balance_vnd": 3800000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "VCB:0111000334455"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VCB",
+    "account_number": "1015566778",
+    "amount_vnd": 290000,
+    "claimed_recipient_label": "Vuon sau rieng Ri6 Ben Tre",
+    "message": "Ngoc Anh chot 2kg sau rieng tach mui",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "VO VAN SAU",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 450,
+    "momo_fan_in_60m": 14,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 4300000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

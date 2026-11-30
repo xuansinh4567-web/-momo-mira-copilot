@@ -1,0 +1,35 @@
+{
+  "id": "TC-025",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách chuyển 850k mua mỹ phẩm trên TikTok Live vào ví nội bộ của shop mở được 180 ngày, nhận 8 đơn/giờ và tỷ lệ rút tiền thấp.",
+  "sender": {
+    "sender_full_name": "NGUYEN NGOC KHANH VY",
+    "wallet_balance_vnd": 4200000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "MOMO:0907889900"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0934556677",
+    "amount_vnd": 850000,
+    "claimed_recipient_label": "My pham Han Quoc MiuShop",
+    "message": "Vy ck combo serum va kem chong nang",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM THI THU HA",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 185,
+    "momo_fan_in_60m": 8,
+    "on_us_cashout_ratio_15m": 0.15,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

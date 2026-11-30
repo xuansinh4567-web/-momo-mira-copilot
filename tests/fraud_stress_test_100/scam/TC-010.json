@@ -1,0 +1,35 @@
+{
+  "id": "TC-010",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Giao dịch có đính kèm link giả mạo cập nhật sinh trắc học ngân hàng, tài khoản nhận nằm trong danh sách đen SIMO.",
+  "sender": {
+    "sender_full_name": "TRAN VAN CUONG",
+    "wallet_balance_vnd": 12500000,
+    "tx_hour_24": 14,
+    "saved_trusted_keys": [
+      "MOMO:0977665544"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "STB",
+    "account_number": "060299887766",
+    "amount_vnd": 12000000,
+    "claimed_recipient_label": "Ho tro mo khoa sinh trac hoc",
+    "message": "Xac thuc tai khoan khong bi khoa",
+    "attached_url": "https://xacthuc-sinhtrachoc-vcb247.vip/login"
+  },
+  "recipient_intel": {
+    "official_holder_name": "DANG VAN HUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 12,
+    "momo_fan_in_60m": 5,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 47000000,
+    "active_scam_reports": 6
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

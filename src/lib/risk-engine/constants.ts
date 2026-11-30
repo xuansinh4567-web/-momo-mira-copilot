@@ -1,76 +1,161 @@
-export const COLD_START_MIN_TX = 5;
-export const COLD_START_MIN_MAX_TX = 3_000_000;
-export const COLD_START_MIN_AVG_TX = 300_000;
+export const OFFICIAL_MOMO_DOMAINS: readonly string[] = ['momo.vn', 'momo.com.vn'];
 
-export const SMALL_AMOUNT_THRESHOLD_VND = 200_000;
-export const VELOCITY_30M_SMURF_COUNT = 3;
-export const DRAIN_MIN_AMOUNT_VND = 500_000;
-
-export const PILLAR_LIMITS = {
-  SENDER_MIN: 0,
-  SENDER_MAX: 45,
-  CONTEXT_MIN: 0,
-  CONTEXT_MAX: 35,
-  RECEIVER_MIN: -25,
-  RECEIVER_MAX: 45,
-} as const;
-
-export const ESCALATION_FLOORS = {
-  CALL_TO_UNTRUSTED: 65,
-  SUSPECTED_MULE: 80,
-  BLACKLISTED: 100,
-} as const;
-
-export const SCORE_THRESHOLDS = {
-  SAFE_MAX: 34,
-  NOTICE_MAX: 64,
-  WAKE_UP_MAX: 79,
-  CRITICAL_MIN: 80,
-} as const;
-
-export const TRUSTED_RECEIVER_DISCOUNT = -25;
-export const NEW_UNTRUSTED_RECEIVER_SCORE = 15;
-export const SUSPECTED_MULE_SCORE_ADD = 35;
-
-export const OFFICIAL_MOMO_EFFECTIVE_DOMAINS = new Set(['momo.vn', 'momo.com.vn']);
-
-export const TWO_PART_PUBLIC_SUFFIXES = new Set([
-  'com.vn',
-  'net.vn',
-  'org.vn',
-  'edu.vn',
-  'gov.vn',
-  'biz.vn',
-  'info.vn',
-  'co.uk',
-  'org.uk',
-  'gov.uk',
-  'com.au',
-  'co.jp',
-  'com.sg',
-]);
-
-/**
- * Từ khóa cưỡng ép/kịch bản lừa đảo phổ biến (so khớp sau khi bỏ dấu tiếng Việt).
- */
-export const COERCIVE_KEYWORDS_NORMALIZED: readonly { phrase: string; label: string }[] = [
-  { phrase: 'cong an', label: 'Giả danh Công an' },
-  { phrase: 'vien kiem sat', label: 'Giả danh Viện kiểm sát' },
-  { phrase: 'toa an', label: 'Giả danh Tòa án' },
-  { phrase: 'bo cong an', label: 'Giả danh Bộ Công an' },
-  { phrase: 'phuc vu dieu tra', label: 'Ép chuyển tiền điều tra' },
-  { phrase: 'xac minh trong sach', label: 'Lừa chuyển tiền chứng minh trong sạch' },
-  { phrase: 'xac minh tai san', label: 'Lừa xác minh tài sản' },
-  { phrase: 'phong toa tai san', label: 'Đe dọa phong tỏa tài sản' },
-  { phrase: 'giu bi mat tuyet doi', label: 'Cô lập nạn nhân giữ bí mật' },
-  { phrase: 'giu bi mat', label: 'Yêu cầu giữ bí mật' },
-  { phrase: 'lenh bat khan cap', label: 'Đe dọa lệnh bắt khẩn cấp' },
-  { phrase: 'hoa hong nhiem vu', label: 'Lừa đảo nhiệm vụ CTV' },
-  { phrase: 'lam nhiem vu', label: 'Dụ làm nhiệm vụ tăng hoa hồng' },
-  { phrase: 'cap nhat sinh trac', label: 'Phishing cập nhật sinh trắc học' },
-  { phrase: 'khoa vi sau', label: 'Đe dọa khóa ví khẩn cấp' },
-  { phrase: 'nang han muc vip', label: 'Lừa đảo nâng hạn mức' },
+export const ALLOWLISTED_BENIGN_DOMAINS: readonly string[] = [
+  'momo.vn',
+  'momo.com.vn',
+  'google.com',
+  'shopee.vn',
+  'canva.com',
 ];
 
-export const OFFICIAL_BRAND_ALERT_MSG =
-  'Tài khoản nhận này đã bị Trung tâm An ninh MoMo khóa do liên quan đến hoạt động lừa đảo';
+/**
+ * Các cụm có dấu thanh giúp phân biệt từ đồng âm tiếng Việt:
+ * - "tòa án" (cơ quan xét xử) khác "Tòa An Bình Plaza" (tòa chung cư)
+ * - "hoàn thuế / nộp thuế" khác "hoàn thuê xe / tiền thuê nhà"
+ */
+export const ORG_ACCENTED_EXACT: readonly string[] = [
+  'tòa án',
+  'hoàn thuế',
+  'nộp thuế',
+  'tiền thuế',
+  'cán bộ thuế',
+  'thuế hỗ trợ',
+  'công ty du lịch',
+  'đại lý vé',
+  'nhiệm vụ ',
+];
+
+/**
+ * Các cụm từ ghép >= 2 từ hoặc mã cơ quan/pháp nhân bắt buộc (an toàn ngay cả khi gõ không dấu,
+ * sau khi đã đối chiếu miễn trừ với tên khai sinh thật `official_holder_name` từ NAPAS).
+ */
+export const MANDATORY_ORG_NO_ACCENT: readonly string[] = [
+  // 1. Cơ quan Công quyền & Tư pháp
+  'cong an',
+  'bo cong an',
+  'phong dieu tra',
+  'co quan dieu tra',
+  'vien kiem sat',
+  'toa an nhan dan',
+  'trieu tap toa an',
+  'cuc thue',
+  'chi cuc thue',
+  'tong cuc thue',
+  'thue dien tu',
+  'bhxh',
+  'bao hiem xa hoi',
+  'xuat nhap canh',
+  'hai quan',
+  'kho bac',
+  'dich vu cong',
+  'cong xac thuc',
+  'vneid',
+  // 2. Điện / Nước công ích
+  'dien luc',
+  'evn',
+  // 3. Ví điện tử, Ngân hàng, Công ty Tài chính, CIC & Sàn đầu tư
+  'momo xac thuc',
+  'momo mo khoa',
+  'momo bao ve',
+  'momo sinh trac',
+  'ho tro momo',
+  'vcb ho tro',
+  'the tin dung vietcombank',
+  'fe credit',
+  'home credit',
+  'hd saison',
+  'trung tam cic',
+  'ngan hang nha nuoc',
+  'chung khoan ssi',
+  'vang bac sjc',
+  'san exness',
+  'san dau tu',
+  'quy dau tu',
+  'bo phan nap quy',
+  'bo phan thanh khoan',
+  // 4. Đơn vị chuyển phát (điểm nóng giả Shipper hủy thẻ hội viên)
+  'giao hang tiet kiem',
+  'giao hang nhanh',
+  'viettel post',
+  'spx express',
+  'jt express',
+  'j&t express',
+  // 5. Hãng bay, Chuỗi Resort, Bán lẻ lớn, Bệnh viện & Trường Đại học công lập
+  'vietnam airlines',
+  'vietjet',
+  'vinpearl',
+  'dien may xanh',
+  'the gioi di dong',
+  'cgv',
+  'vnexpress marathon',
+  'benh vien',
+  'truong dai hoc',
+  'dai hoc bach khoa',
+  'phong tai vu',
+  'trung tam anh ngu',
+  'kho hang quoc te san bay',
+  // 6. Đầu mối làm nhiệm vụ hoàn tiền CTV
+  'ke toan nhiem vu',
+  'tiktok doi soat',
+  'doi soat hoan tien',
+];
+
+/**
+ * Các cụm thao túng tâm lý / mồi nhử lừa đảo trong nội dung chuyển khoản (đã bỏ dấu & giải mã leetspeak).
+ */
+export const LURE_MEMO_NO_ACCENT: readonly string[] = [
+  'xac minh vu an',
+  'xac minh ho so dieu tra',
+  'phuc vu dieu tra',
+  'tai khoan bao toan',
+  'tai khoan tam giu',
+  'ra soat tai san',
+  'chung minh trong sach',
+  'theo yeu cau cong an',
+  'tam giam',
+  'tam giu xac minh',
+  'kiem tra nguon goc tai khoan',
+  'bao lanh',
+  'kich hoat hoan thue',
+  'mo khoa tien hoan',
+  'rut hoa hong',
+  'so du am',
+  'phi mo khoa',
+  'tranh khoa vi',
+  'chong khoa vi',
+  'dong bo sinh trac hoc',
+  'phi sinh trac hoc',
+  'ky quy de rut',
+  'ky quy xac minh',
+  'loi nhuan usdt',
+  'rut goc va lai',
+  'chong rua tien',
+  'giai phong kien hang',
+  'thong quan kien hang',
+  'huy ho so phat thue',
+  'doi soat don ctv',
+  'giai ngan tien hoan',
+  'lai 3 phan tram moi ngay',
+  '5 phan tram moi ngay',
+  'nang cap nhiem vu',
+  'mo khoa han muc rut',
+  // Giả Shipper hủy gói hội viên tự động
+  'huy goi hoi vien',
+  'the hoi vien buu ta',
+  'huy tru cuoc',
+  'thu phi tu dong hang thang',
+  'cong boi thuong don hang',
+  // Lừa phí giải ngân khoản vay & xóa nợ xấu CIC
+  'sua sai so tai khoan',
+  'phi bao hiem khoan vay',
+  'xoa no xau',
+  'chung minh tai chinh nang han muc',
+];
+
+export const V2_THRESHOLDS = {
+  CAUTION_MIN: 35,
+  CAUTION_MIN_AMOUNT_VND: 500_000,
+  WARN_MIN: 65,
+  CRITICAL_MIN: 80,
+  CRITICAL_COOLING_OFF_SECONDS: 15,
+} as const;

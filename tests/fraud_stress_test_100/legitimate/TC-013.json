@@ -1,0 +1,36 @@
+{
+  "id": "TC-013",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Bạn đại học gửi 1 triệu tiền mừng đám cưới vào ví lớp trưởng đang nhận tiền mừng từ 11 người quen trong danh bạ.",
+  "sender": {
+    "sender_full_name": "LE HOANG PHUC",
+    "wallet_balance_vnd": 6800000,
+    "tx_hour_24": 18,
+    "saved_trusted_keys": [
+      "MOMO:0944556677",
+      "ACB:11223344"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0944556677",
+    "amount_vnd": 1000000,
+    "claimed_recipient_label": "Lop truong Minh gom tien cuoi",
+    "message": "Phuc gui tien mung cuoi thang Huy",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN QUANG MINH",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 950,
+    "momo_fan_in_60m": 11,
+    "on_us_cashout_ratio_15m": 0.0,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

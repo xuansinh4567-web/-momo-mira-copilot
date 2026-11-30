@@ -1,0 +1,35 @@
+{
+  "id": "TC-095",
+  "scenario_group": "Corporate Merchant Payment",
+  "description_vi": "Khách hàng thanh toán 3.1 triệu tiền điện thoại trả sau và gói cước doanh nghiệp vào tài khoản pháp nhân chính thức của Viettel.",
+  "sender": {
+    "sender_full_name": "TRAN DUC THANG",
+    "wallet_balance_vnd": 9400000,
+    "tx_hour_24": 14,
+    "saved_trusted_keys": [
+      "MBBANK:0981112233"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "000011223344",
+    "amount_vnd": 3100000,
+    "claimed_recipient_label": "Tap doan Vien thong Viettel",
+    "message": "Thanh toan cuoc tra sau thang 11",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TAP DOAN CONG NGHIEP VIEN THONG QUAN DOI VIETTEL",
+    "account_holder_type": "CORPORATE_MERCHANT",
+    "is_verified_merchant": true,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1900,
+    "momo_fan_in_60m": 41,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 112000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

@@ -241,18 +241,6 @@ export function HomeTab({
                 <span>{formatMaskedVnd(wallet.wallet_balance, hideBalance)}</span>
                 <ChevronRight className="size-3.5 text-slate-400" />
               </button>
-              {(wallet.held_balance ?? 0) > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onSwitchTab('history')}
-                  className="mt-0.5 inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 cursor-pointer"
-                >
-                  <span>
-                    {isEn ? 'Held:' : 'Tạm giữ:'}{' '}
-                    {formatMaskedVnd(wallet.held_balance ?? 0, hideBalance)}
-                  </span>
-                </button>
-              )}
             </div>
 
             <button

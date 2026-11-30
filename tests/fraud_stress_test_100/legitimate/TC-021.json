@@ -1,0 +1,35 @@
+{
+  "id": "TC-021",
+  "scenario_group": "Late-Night High-Value Purchase",
+  "description_vi": "Khách chuyển 14 triệu tiền cọc thuê căn hộ chung cư lúc 0h45 sáng cho chủ nhà cá nhân sạch sau khi ký hợp đồng muộn.",
+  "sender": {
+    "sender_full_name": "VU THI HAI YEN",
+    "wallet_balance_vnd": 15200000,
+    "tx_hour_24": 0,
+    "saved_trusted_keys": [
+      "VCB:0441000778899"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "19037766554433",
+    "amount_vnd": 14000000,
+    "claimed_recipient_label": "Chi Huong chu nha Vinhomes",
+    "message": "Yen chuyen tien coc thue can ho S205",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THI LAN HUONG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 510,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

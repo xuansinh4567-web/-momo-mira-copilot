@@ -1,0 +1,35 @@
+{
+  "id": "TC-096",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển 2.8 triệu đặt cọc mua vé bóng đá đội tuyển Việt Nam giá gốc vào tài khoản mới mở có 2 báo cáo lừa đảo.",
+  "sender": {
+    "sender_full_name": "PHAM QUOC CUONG",
+    "wallet_balance_vnd": 6100000,
+    "tx_hour_24": 19,
+    "saved_trusted_keys": [
+      "MOMO:0912667788"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "19038811223344",
+    "amount_vnd": 2800000,
+    "claimed_recipient_label": "Pass ve khan dai A My Dinh",
+    "message": "Coc 2 cap ve khan dai A",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VAN DUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 5,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 13200000,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-024",
+  "scenario_group": "Task and Mule Account Scam",
+  "description_vi": "Nạn nhân chuyển 12 triệu làm nhiệm vụ đặt phòng khách sạn ảo vào tài khoản OCB mới xuất hiện hôm nay nhưng đã nhận dồn dập từ 6 ví lạ.",
+  "sender": {
+    "sender_full_name": "TRAN THI KIM CHI",
+    "wallet_balance_vnd": 13500000,
+    "tx_hour_24": 19,
+    "saved_trusted_keys": [
+      "MOMO:0933445566"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "OCB",
+    "account_number": "0099100022334455",
+    "amount_vnd": 12000000,
+    "claimed_recipient_label": "Booking Agoda CTV",
+    "message": "Nap nhiem vu khach san don 5",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN MINH QUAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 0,
+    "momo_fan_in_60m": 6,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 74000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

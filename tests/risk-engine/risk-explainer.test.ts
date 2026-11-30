@@ -1,93 +1,135 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateThreePillars } from '@/lib/risk-engine/three-pillars';
-import { explainTransferRisk } from '@/lib/risk-engine/risk-explainer';
-import { findMuleIntelByAccount } from '@/lib/db/seed-data';
-import type { DeviceContext, RiskEvaluationInput } from '@/types/mira';
+import { evaluateReceiverCentricV2 } from '@/lib/risk-engine/receiver-centric';
+import { explainTransferRisk, isReceiverFlagged } from '@/lib/risk-engine/risk-explainer';
+import { DEFAULT_USER_TRUSTED_KEYS, findRecipientIntel } from '@/lib/db/seed-data';
 
-const persona: RiskEvaluationInput['persona'] = {
-  id: 'lan_tieuthuong',
-  wallet_balance: 5_000_000,
-  avg_tx_amount: 185_000,
-  max_historical_tx: 1_500_000,
-  historical_tx_count: 30,
-  active_hours_range: '06:00-22:00',
-  trusted_contacts: [
-    { name: 'Con gái', account_number: '0903888889', bank_or_wallet_name: 'Ví MoMo', relationship: 'Gia đình' },
-  ],
-  adaptive_verified_whitelist: [],
-};
-
-const quiet: DeviceContext = { is_in_call: false, is_off_hours: false };
-
-function explain(account: string, amount: number, ctx: DeviceContext, message = 'Chuyen tien') {
-  const intel = findMuleIntelByAccount(account);
-  const evaluation = evaluateThreePillars({
-    persona,
-    recipient_account: account,
-    amount,
-    message,
-    device_context: ctx,
-    mule_intel: intel,
+function explain(params: {
+  bank: string;
+  account: string;
+  label: string;
+  amount: number;
+  message: string;
+  balance?: number;
+}) {
+  const intel = findRecipientIntel(params.bank, params.account);
+  if (!intel) throw new Error(`missing seed intel ${params.bank}:${params.account}`);
+  const channel = params.bank === 'MOMO' ? 'momo' : 'bank';
+  const evaluation = evaluateReceiverCentricV2({
+    sender: {
+      sender_full_name: 'NGUYEN NHAT MINH',
+      wallet_balance_vnd: params.balance ?? 5_250_000,
+      saved_trusted_keys: DEFAULT_USER_TRUSTED_KEYS,
+    },
+    transfer: {
+      channel_type: channel === 'momo' ? 'MOMO_ON_US' : 'NAPAS_OFF_US',
+      bank_or_wallet_code: params.bank,
+      account_number: params.account,
+      amount_vnd: params.amount,
+      claimed_recipient_label: params.label,
+      message: params.message,
+    },
+    recipient_intel: intel,
   });
-  return explainTransferRisk({
-    evaluation,
+  return {
     intel,
-    amount,
-    walletBalance: persona.wallet_balance,
-    recipientName: intel?.account_holder_name ?? 'Nguoi nhan',
-    recipientAccount: account,
-    bankName: intel?.bank_or_wallet_name ?? 'Ví MoMo',
-    message,
-    deviceContext: ctx,
-    priorTransfersToRecipient: 0,
-  });
+    evaluation,
+    explanation: explainTransferRisk({
+      evaluation,
+      intel,
+      channel,
+      amount: params.amount,
+      walletBalance: params.balance ?? 5_250_000,
+      recipientLabel: params.label,
+      recipientAccount: params.account,
+      bankName: params.bank,
+      message: params.message,
+      priorTransfersToRecipient: 0,
+    }),
+  };
 }
 
-describe('explainTransferRisk', () => {
-  it('giải thích tài khoản mule bằng lịch sử giao dịch của người nhận', () => {
-    const result = explain('9988776655', 3_000_000, { ...quiet, is_in_call: true }, 'phuc vu dieu tra');
-    expect(result.light).toBe('danger');
-    const receiver = result.groups.find((g) => g.key === 'receiver')!;
+describe('explainTransferRisk (MIRA V2.2)', () => {
+  it('giả danh Công an: nêu rõ tài khoản cá nhân, kịch bản và câu hỏi về Công an', () => {
+    const { explanation } = explain({
+      bank: 'MBBANK',
+      account: '889900112233',
+      label: 'Can bo Bo Cong An xac minh',
+      amount: 2_500_000,
+      message: 'Chuyen tien tam giu xac minh ho so dieu tra',
+    });
+    expect(['warning', 'danger']).toContain(explanation.light);
+    expect(explanation.headline).toContain('tài khoản cá nhân');
+    expect(explanation.groups.find((g) => g.key === 'context')?.status).toBe('bad');
+    expect(explanation.scamPattern?.title).toContain('Công an');
+    expect(explanation.challengeQuestion).toContain('Công an');
+    expect(explanation.receiver.events.length).toBeGreaterThan(0);
+    expect(explanation.engineEvidence.length).toBeGreaterThan(0);
+  });
+
+  it('ví Mule nhiệm vụ: bật cảnh báo sớm và giải thích dòng tiền gom-rút', () => {
+    const { intel, explanation } = explain({
+      bank: 'MOMO',
+      account: '0359887766',
+      label: 'Chi Tai CSKH nhiem vu TikTok',
+      amount: 1_500_000,
+      message: 'Nap tien lam nhiem vu nhan hoa hong',
+    });
+    expect(isReceiverFlagged(intel)).toBe(true);
+    expect(explanation.receiverAlert?.headline).toContain('người báo lừa đảo');
+    const receiver = explanation.groups.find((g) => g.key === 'receiver')!;
     expect(receiver.status).toBe('bad');
-    expect(receiver.signals.some((s) => s.text.includes('báo cáo lừa đảo'))).toBe(true);
-    expect(receiver.signals.some((s) => s.text.includes('chuyển đi ngay'))).toBe(true);
-    expect(result.receiver.events.length).toBeGreaterThan(0);
-    expect(result.scamPattern?.title).toContain('Công an');
+    expect(receiver.signals.some((s) => s.text.includes('Rút ra 98%'))).toBe(true);
+    expect(explanation.receiver.badge.label).toBe('Bị theo dõi');
   });
 
-  it('có cảnh báo sớm về người nhận cho tài khoản bị báo cáo, không có cho tài khoản sạch', () => {
-    const mule = explain('9988776655', 100_000, quiet);
-    expect(mule.receiverAlert?.headline).toContain('4 người báo lừa đảo');
-    expect(mule.recipientStatus).toBe('SUSPECTED_MULE');
-    expect(explain('6666888899', 100_000, quiet).receiverAlert?.headline).toContain('khóa');
-    expect(explain('0903888889', 100_000, quiet).receiverAlert).toBeNull();
+  it('blacklist SIMO: chặn cứng, không cho tiếp tục', () => {
+    const { explanation } = explain({
+      bank: 'ACB',
+      account: '6666888899',
+      label: 'HOANG VAN LUAT',
+      amount: 500_000,
+      message: 'Chuyen khoan',
+    });
+    expect(explanation.light).toBe('blocked');
+    expect(explanation.receiverBlocked).toBe(true);
+    expect(explanation.receiver.badge.label).toBe('Danh sách đen');
   });
 
-  it('câu hỏi Có/Không theo kịch bản lừa đảo, có câu mặc định khi không rõ kịch bản', () => {
-    const authority = explain('9988776655', 3_000_000, { ...quiet, is_in_call: true }, 'phuc vu dieu tra');
-    expect(authority.challengeQuestion).toContain('Công an');
-    const unknown = explain('0977123456', 4_200_000, quiet);
-    expect(unknown.challengeQuestion.length).toBeGreaterThan(10);
+  it('hack Zalo trùng số người quen ở ngân hàng khác: báo không phải người quen', () => {
+    const { explanation } = explain({
+      bank: 'VPB',
+      account: '0903888889',
+      label: 'Anh Thành mượn gấp',
+      amount: 2_000_000,
+      message: 'Chuyen gap cho anh muon dung goi',
+    });
+    expect(explanation.headline).toContain('không phải tài khoản người quen');
+    expect(explanation.scamPattern?.title).toContain('mượn tiền');
   });
 
-  it('tài khoản blacklist được đánh dấu đã chặn', () => {
-    const result = explain('6666888899', 500_000, quiet);
-    expect(result.light).toBe('blocked');
-    expect(result.receiver.badge.label).toBe('Đã bị khóa');
+  it('người quen trong danh bạ: an toàn, không có tín hiệu xấu', () => {
+    const { intel, explanation } = explain({
+      bank: 'MOMO',
+      account: '0903888889',
+      label: 'Đạt Thành',
+      amount: 150_000,
+      message: 'Tien an trua',
+    });
+    expect(isReceiverFlagged(intel)).toBe(false);
+    expect(explanation.light).toBe('safe');
+    expect(explanation.receiverAlert).toBeNull();
+    expect(explanation.groups.every((g) => g.status !== 'bad')).toBe(true);
   });
 
-  it('người quen, số tiền nhỏ là an toàn và có lý do tích cực', () => {
-    const result = explain('0903888889', 150_000, quiet);
-    expect(result.light).toBe('safe');
-    expect(result.groups.every((g) => g.status === 'good' || g.status === 'neutral')).toBe(true);
-  });
-
-  it('người lạ chưa có dữ liệu: nêu rõ lần đầu chuyển và tỷ lệ số dư', () => {
-    const result = explain('0977123456', 4_200_000, { ...quiet, recent_call_ended_within_5m: true });
-    const receiver = result.groups.find((g) => g.key === 'receiver')!;
-    const amount = result.groups.find((g) => g.key === 'amount')!;
-    expect(receiver.signals.some((s) => s.text.includes('Lần đầu'))).toBe(true);
-    expect(amount.signals.some((s) => s.text.includes('số dư'))).toBe(true);
-    expect(result.receiver.dataNote).toContain('chưa có dữ liệu');
+  it('tên thật "Phạm Hải Quân": không bị nhầm là giả danh Hải quan', () => {
+    const { intel, explanation } = explain({
+      bank: 'TPB',
+      account: '02348877661',
+      label: 'Anh Pham Hai Quan freelancer',
+      amount: 1_500_000,
+      message: 'Thanh toan thiet ke landing page',
+    });
+    expect(isReceiverFlagged(intel)).toBe(false);
+    expect(explanation.groups.find((g) => g.key === 'context')?.status).not.toBe('bad');
   });
 });

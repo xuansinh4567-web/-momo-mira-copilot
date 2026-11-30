@@ -1,0 +1,35 @@
+{
+  "id": "TC-054",
+  "scenario_group": "Task and Mule Account Scam",
+  "description_vi": "Nạn nhân chuyển 22 triệu làm nhiệm vụ nghe nhạc nhận hoa hồng vào tài khoản VPBank trung gian đang gom 185 triệu từ 9 ví lạ.",
+  "sender": {
+    "sender_full_name": "TRAN VAN HIEU",
+    "wallet_balance_vnd": 23500000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "VCB:0071002233114"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VPB",
+    "account_number": "0865443322",
+    "amount_vnd": 22000000,
+    "claimed_recipient_label": "Ke toan nhiem vu Spotify",
+    "message": "Nap goi VIP 5 nhan hoa hong 30 phan tram",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "BUI VAN THANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 9,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 185000000,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

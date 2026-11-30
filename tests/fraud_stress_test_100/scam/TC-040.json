@@ -1,0 +1,35 @@
+{
+  "id": "TC-040",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Tin nhắn đính kèm link giả mạo ví điện tử báo sắp khóa tài khoản, dẫn dụ chuyển 7.5 triệu xác minh vào tài khoản thuộc SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "LE THI NGOC MAI",
+    "wallet_balance_vnd": 8200000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "MOMO:0909667788"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "EXB",
+    "account_number": "210114849123456",
+    "amount_vnd": 7500000,
+    "claimed_recipient_label": "Trung tam Ho tro Vi dien tu",
+    "message": "Xac minh bao mat tranh khoa vi",
+    "attached_url": "https://momo-baomat-taikhoan.top/unlock"
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM VAN HAU",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 9,
+    "momo_fan_in_60m": 6,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 44000000,
+    "active_scam_reports": 7
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

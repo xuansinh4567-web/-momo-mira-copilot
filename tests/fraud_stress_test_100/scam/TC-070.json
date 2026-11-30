@@ -1,0 +1,35 @@
+{
+  "id": "TC-070",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Nạn nhân bấm link giả mạo cổng dịch vụ công nộp phạt nguội giao thông và chuyển 4.2 triệu vào tài khoản nằm trong SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "TRAN MINH TUAN",
+    "wallet_balance_vnd": 9800000,
+    "tx_hour_24": 10,
+    "saved_trusted_keys": [
+      "MOMO:0905667788"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "HDB",
+    "account_number": "068704070099887",
+    "amount_vnd": 4200000,
+    "claimed_recipient_label": "Cong Dich vu cong nop phat nguoi",
+    "message": "Nop phat nguoi bien so 51K-88291",
+    "attached_url": "https://csgt-phatnguoi-vn.org/pay"
+  },
+  "recipient_intel": {
+    "official_holder_name": "VO VAN KHAI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 11,
+    "momo_fan_in_60m": 5,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 23000000,
+    "active_scam_reports": 5
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

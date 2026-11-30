@@ -1,0 +1,36 @@
+{
+  "id": "TC-048",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Kẻ gian hack Zalo mẹ nạn nhân nhắn chuyển 12 triệu đóng tiền hụi gấp vào tài khoản VIB mới mở hoàn toàn không khớp tên mẹ trong danh bạ.",
+  "sender": {
+    "sender_full_name": "NGUYEN MINH KHOI",
+    "wallet_balance_vnd": 14500000,
+    "tx_hour_24": 18,
+    "saved_trusted_keys": [
+      "MOMO:0903778899",
+      "VCB:0071001122998"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VIB",
+    "account_number": "0903778899",
+    "amount_vnd": 12000000,
+    "claimed_recipient_label": "Me yeu dong hui gap",
+    "message": "Con chuyen tien dong hui cho me",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN QUOC HUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 2,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 22000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "WARN_USER"
+}

@@ -1,17 +1,17 @@
 import {
-  AccountRiskStatus,
-  DeviceContext,
-  MuleAccountIntel,
   ReceiverHistoryEvent,
-  RiskEvaluationResult,
+  RecipientIntelProfile,
+  V2ActionTier,
+  V2EvaluationResult,
+  V2RiskReasonCode,
 } from '@/types/mira';
 import { formatVnd } from '@/lib/utils';
-import { detectCoerciveKeywords } from './phishing-scanner';
+import { deobfuscateVietnameseText } from './phishing-scanner';
 
 /**
- * Lớp diễn giải (presentation layer) cho kết quả risk engine.
- * Không thay đổi điểm số: chỉ gom các cờ rủi ro thành 3 nhóm dễ hiểu
- * (Người nhận · Bối cảnh · Số tiền), đèn 5 mức và câu chữ cho người dùng phổ thông.
+ * Lớp diễn giải (presentation layer) cho kết quả MIRA V2.2 Receiver-Centric.
+ * KHÔNG thay đổi điểm số hay hành động của engine: chỉ gom mã lý do thành 3 nhóm dễ hiểu
+ * (Người nhận · Bối cảnh · Số tiền), đèn 5 mức, hồ sơ người nhận và câu chữ cho người dùng phổ thông.
  */
 
 export type RiskLight = 'safe' | 'notice' | 'warning' | 'danger' | 'blocked';
@@ -38,7 +38,10 @@ export interface DossierFact {
 }
 
 export interface ReceiverDossier {
+  /** Tên chủ tài khoản chính thức (NAPAS / MoMo). */
   name: string;
+  /** Tên người dùng tự nhập, để đối chiếu. */
+  claimedLabel: string;
   account: string;
   bank: string;
   badge: { label: string; tone: SignalTone };
@@ -56,91 +59,86 @@ export interface ScamPattern {
 export interface RiskExplanation {
   light: RiskLight;
   score: number;
-  recipientStatus: AccountRiskStatus;
   headline: string;
   subline: string;
   groups: RiskGroup[];
   receiver: ReceiverDossier;
   scamPattern: ScamPattern | null;
-  selfCheckQuestions: string[];
-  /** Câu hỏi Có/Không hỏi lại người dùng trước khi cho chuyển ở mức Nguy hiểm. */
+  /** Bằng chứng gốc do engine V2.2 sinh ra (hiển thị ở lớp chi tiết). */
+  engineEvidence: string[];
+  /** Câu hỏi Có/Không trước khi cho chuyển ở mức Nguy hiểm. "Có" = dấu hiệu đang bị lừa. */
   challengeQuestion: string;
-  /** Cảnh báo riêng về người nhận (bật ngay khi nhập STK), null nếu STK sạch. */
+  /** Người nhận bị chặn cứng (danh sách đen). */
+  receiverBlocked: boolean;
+  /** Cảnh báo riêng về người nhận (bật ngay khi nhập STK), null nếu không có dấu hiệu xấu. */
   receiverAlert: { headline: string; subline: string } | null;
 }
 
 export interface ExplainTransferInput {
-  evaluation: RiskEvaluationResult;
-  intel: MuleAccountIntel | null;
+  evaluation: V2EvaluationResult;
+  intel: RecipientIntelProfile;
+  channel: 'momo' | 'bank';
   amount: number;
   walletBalance: number;
-  recipientName: string;
+  /** Tên gợi nhớ / người nhận do người dùng nhập. */
+  recipientLabel: string;
   recipientAccount: string;
   bankName: string;
   message?: string;
-  deviceContext: DeviceContext;
   /** Số lần người dùng đã chuyển thành công cho tài khoản này trước đây. */
   priorTransfersToRecipient: number;
-  /** Thời điểm chuyển gần nhất (ISO) nếu có. */
   lastTransferAt?: string | null;
 }
 
-const SCAM_PATTERNS: Record<string, ScamPattern & { questions: string[] }> = {
-  AUTHORITY_IMPERSONATION: {
+/* -------------------------------------------------------------------------- */
+/* Kịch bản lừa đảo & câu hỏi hỏi lại                                          */
+/* -------------------------------------------------------------------------- */
+
+type PatternKey = 'authority' | 'org' | 'ato' | 'mule' | 'shipper' | 'url' | 'generic_pressure';
+
+const PATTERNS: Record<PatternKey, ScamPattern & { challenge: string }> = {
+  authority: {
     title: 'Kịch bản giả danh Công an / Viện kiểm sát',
-    tip: 'Cơ quan Công an không bao giờ yêu cầu chuyển tiền để "xác minh" hay "phục vụ điều tra". Hãy cúp máy, gọi 113 hoặc hỏi người thân.',
-    questions: [
-      'Người gọi có tự xưng Công an, Viện kiểm sát hay Tòa án không?',
-      'Họ có dặn bạn giữ bí mật, không được kể với ai không?',
-    ],
+    tip: 'Cơ quan Công an không bao giờ yêu cầu chuyển tiền vào "tài khoản tạm giữ" hay để "phục vụ điều tra". Hãy cúp máy, gọi 113 hoặc hỏi người thân.',
+    challenge: 'Người liên lạc với bạn có tự xưng là Công an, Viện kiểm sát hoặc Tòa án không?',
   },
-  TASK_SCAM: {
-    title: 'Lừa đảo "làm nhiệm vụ nhận hoa hồng"',
-    tip: 'Không có công việc thật nào bắt bạn nạp tiền trước rồi mới được nhận lương hay hoa hồng.',
-    questions: [
-      'Bạn có đang chuyển tiền để "hoàn thành nhiệm vụ" hay "rút hoa hồng" không?',
-      'Người hướng dẫn có hứa sẽ hoàn lại gấp đôi số tiền không?',
-    ],
+  org: {
+    title: 'Giả danh tổ chức / doanh nghiệp',
+    tip: 'Tổ chức thật luôn nhận tiền qua tài khoản pháp nhân đứng tên công ty, không phải tài khoản cá nhân.',
+    challenge: 'Bạn được yêu cầu chuyển tiền qua điện thoại hoặc tin nhắn, không phải trên website chính thức?',
   },
-  DEPOSIT_SCAM: {
-    title: 'Lừa đặt cọc mua hàng',
-    tip: 'Hãy thanh toán qua sàn có bảo vệ người mua, hoặc nhận hàng rồi mới trả tiền.',
-    questions: [
-      'Bạn đã gặp người bán hoặc xem hàng thật chưa?',
-      'Người bán có hối thúc bạn đặt cọc ngay kẻo "hết hàng" không?',
-    ],
+  ato: {
+    title: 'Hack tài khoản mạng xã hội để mượn tiền',
+    tip: 'Hãy gọi điện trực tiếp (không qua Zalo/Messenger) cho người quen để xác nhận trước khi chuyển.',
+    challenge: 'Người mượn tiền chỉ nhắn tin, chưa nghe máy hoặc gọi video xác nhận với bạn?',
   },
-  INVESTMENT_SCAM: {
-    title: 'Sàn đầu tư giả mạo',
-    tip: 'Cam kết lãi cao, "chắc chắn có lời" là dấu hiệu điển hình của lừa đảo đầu tư.',
-    questions: [
-      'Bạn có được hứa lợi nhuận cao bất thường không?',
-      'Bạn có từng rút được tiền từ sàn này chưa?',
-    ],
+  mule: {
+    title: 'Ví trung gian gom tiền lừa đảo',
+    tip: 'Không có công việc thật nào bắt bạn chuyển tiền trước để "làm nhiệm vụ" hay nhận hoa hồng.',
+    challenge: 'Bạn đang chuyển tiền để làm nhiệm vụ, nhận hoa hồng hoặc rút tiền thưởng?',
   },
-  PHISHING_BIOMETRIC: {
-    title: 'Giả mạo MoMo "cập nhật sinh trắc học"',
-    tip: 'MoMo không bao giờ yêu cầu bạn chuyển tiền để cập nhật thông tin hay mở khóa ví.',
-    questions: [
-      'Bạn có vừa bấm vào một đường link "cập nhật sinh trắc" không?',
-      'Ai đó có yêu cầu bạn chuyển tiền để "mở khóa ví" không?',
-    ],
+  shipper: {
+    title: 'Giả shipper / tổng đài báo hủy gói dịch vụ',
+    tip: 'Đơn vị giao hàng và tổng đài thật không bao giờ yêu cầu chuyển tiền để hủy gói hội viên.',
+    challenge: 'Có người gọi báo bạn bị trừ tiền gói hội viên và hướng dẫn chuyển khoản để hủy?',
+  },
+  url: {
+    title: 'Đường link giả mạo',
+    tip: 'Không bấm link lạ yêu cầu đăng nhập, "cập nhật sinh trắc" hay "nhận hoàn tiền". MoMo chỉ dùng tên miền momo.vn.',
+    challenge: 'Bạn chuyển khoản này theo hướng dẫn từ một đường link được gửi qua tin nhắn?',
+  },
+  generic_pressure: {
+    title: 'Dấu hiệu bị hối thúc chuyển tiền',
+    tip: 'Kẻ gian thường tạo áp lực gấp để bạn không kịp suy nghĩ. Hãy dừng lại và tự xác minh người nhận.',
+    challenge: 'Có ai đang gọi điện, nhắn tin hướng dẫn hoặc hối thúc bạn chuyển khoản này không?',
   },
 };
 
-const PHONE_PRESSURE_PATTERN: ScamPattern & { questions: string[] } = {
-  title: 'Có thể bạn đang bị thao túng qua điện thoại',
-  tip: 'Kẻ gian thường giữ máy, tạo áp lực gấp để bạn không kịp suy nghĩ. Hãy cúp máy và tự gọi lại cho người thân hoặc tổng đài chính thức.',
-  questions: [
-    'Người đang gọi có hối thúc bạn chuyển tiền ngay không?',
-    'Bạn có tự kiểm tra được người này là ai không?',
-  ],
-};
+const DEFAULT_CHALLENGE = PATTERNS.generic_pressure.challenge;
 
-const GENERIC_QUESTIONS = [
-  'Bạn có biết rõ người nhận ngoài đời thật không?',
-  'Có ai đang hối thúc hoặc hướng dẫn bạn chuyển khoản này không?',
-];
+/* -------------------------------------------------------------------------- */
+/* Tiện ích                                                                    */
+/* -------------------------------------------------------------------------- */
 
 const TONE_RANK: Record<SignalTone, number> = { bad: 3, warn: 2, neutral: 1, good: 0 };
 
@@ -153,9 +151,14 @@ function worstTone(signals: RiskSignal[]): SignalTone {
 }
 
 function formatAccountAge(days: number): string {
+  if (days <= 0) return 'Hôm nay';
   if (days >= 365) return `${Math.floor(days / 365)} năm`;
   if (days >= 60) return `${Math.floor(days / 30)} tháng`;
   return `${days} ngày`;
+}
+
+function formatMillions(vnd: number): string {
+  return `${(vnd / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} triệu`;
 }
 
 function formatRelativeDate(iso?: string | null): string | null {
@@ -168,102 +171,113 @@ function formatRelativeDate(iso?: string | null): string | null {
   return `${days} ngày trước`;
 }
 
-function formatMultiple(ratio: number): string {
-  return ratio >= 10 ? `${Math.round(ratio)}` : ratio.toFixed(1).replace(/\.0$/, '').replace('.', ',');
-}
-
-function lightFromTier(tier: RiskEvaluationResult['action_tier']): RiskLight {
+function lightFromTier(tier: V2ActionTier): RiskLight {
   switch (tier) {
     case 'BLOCKED_BLACKLIST':
       return 'blocked';
-    case 'CRITICAL_ESCROW_HOLD':
+    case 'CRITICAL_COOLING_OFF':
       return 'danger';
-    case 'WAKE_UP_PROMPT':
+    case 'WARN_USER':
       return 'warning';
-    case 'NOTICE':
+    case 'CAUTION_BANNER':
       return 'notice';
     default:
       return 'safe';
   }
 }
 
-function buildReceiverGroup(input: ExplainTransferInput): RiskGroup {
+function isMuleBurst(intel: RecipientIntelProfile): boolean {
+  return intel.momo_fan_in_60m >= 3 && (intel.on_us_cashout_ratio_15m ?? 0) >= 0.8;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3 nhóm tín hiệu                                                             */
+/* -------------------------------------------------------------------------- */
+
+function buildReceiverGroup(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>): RiskGroup {
   const { evaluation, intel, priorTransfersToRecipient } = input;
-  const flags = new Set(evaluation.risk_flags);
-  const history = intel?.history;
   const signals: RiskSignal[] = [];
+  const days = intel.momo_tenure_or_first_seen_days;
 
-  if (evaluation.recipient_risk_status === 'BLACKLISTED') {
+  if (codes.has('SIMO_BLACKLIST')) {
     signals.push({
       tone: 'bad',
-      text: 'Tài khoản đã bị MoMo khóa vì lừa đảo',
-      detail: history
-        ? `${history.total_reports} người đã báo cáo tài khoản này.`
-        : undefined,
+      text: 'Nằm trong danh sách đen lừa đảo liên ngân hàng (SIMO)',
+      detail:
+        intel.active_scam_reports > 0
+          ? `${intel.active_scam_reports} người dùng đã báo cáo tài khoản này.`
+          : undefined,
     });
-  } else if (evaluation.recipient_risk_status === 'SUSPECTED_MULE') {
-    const reports = history?.reports_last_7d ?? intel?.recent_incoming_victim_count ?? 0;
+  }
+  if (codes.has('SIMO_WATCHLIST_MATCH')) {
+    signals.push({ tone: 'bad', text: 'Đang bị theo dõi nghi gian lận liên ngân hàng (SIMO)' });
+  }
+  if (codes.has('ACTIVE_COMMUNITY_SCAM_REPORTS') || (codes.has('SIMO_WATCHLIST_MATCH') && intel.active_scam_reports > 0)) {
     signals.push({
       tone: 'bad',
-      text: `Bị ${reports} người báo cáo lừa đảo trong 7 ngày qua`,
+      text: `Bị ${intel.active_scam_reports} người dùng MoMo báo cáo lừa đảo`,
     });
   }
-
-  if (history && evaluation.recipient_risk_status !== 'CLEAN') {
-    if (history.unique_senders_24h >= 5) {
-      signals.push({
-        tone: 'bad',
-        text: `Nhận tiền từ ${history.unique_senders_24h} người khác nhau trong 24 giờ`,
-        detail: 'Tài khoản cá nhân bình thường hiếm khi nhận tiền từ nhiều người lạ cùng lúc.',
-      });
-    }
-    if (history.avg_cashout_minutes !== null && history.avg_cashout_minutes <= 30) {
-      signals.push({
-        tone: 'bad',
-        text: `Tiền về thường bị chuyển đi ngay sau ~${history.avg_cashout_minutes} phút`,
-        detail: 'Dấu hiệu của tài khoản trung gian dùng để tẩu tán tiền.',
-      });
-    }
-    if (history.account_age_days < 30) {
-      signals.push({
-        tone: 'warn',
-        text: `Tài khoản mới mở được ${history.account_age_days} ngày`,
-      });
-    }
-    if (!history.ekyc_verified) {
-      signals.push({ tone: 'warn', text: 'Chủ tài khoản chưa xác thực danh tính đầy đủ' });
-    }
+  if (codes.has('ON_US_MULE_CASHOUT_BURST')) {
+    signals.push({
+      tone: 'bad',
+      text: `Nhận tiền từ ${intel.momo_fan_in_60m} ví khác nhau trong 60 phút`,
+    });
+    signals.push({
+      tone: 'bad',
+      text: `Rút ra ${Math.round((intel.on_us_cashout_ratio_15m ?? 0) * 100)}% tiền vừa nhận chỉ trong 15 phút`,
+      detail: 'Dấu hiệu của ví trung gian dùng để tẩu tán tiền lừa đảo.',
+    });
   }
-
-  if (flags.has('TRUSTED_DISCOUNT_SUSPENDED_ON_COERCION')) {
+  if (codes.has('OFF_US_HIGH_VOLUME_BURST')) {
+    signals.push({
+      tone: 'bad',
+      text: `Vừa nhận dồn dập ${intel.momo_fan_in_60m} lệnh, tổng ${formatMillions(intel.off_us_60m_volume_vnd ?? 0)} trong 60 phút`,
+      detail: 'Tài khoản cá nhân bình thường hiếm khi nhận tiền từ nhiều ví lạ cùng lúc.',
+    });
+  }
+  if (codes.has('CROSS_CHANNEL_ACCOUNT_COLLISION')) {
+    signals.push({
+      tone: 'bad',
+      text: 'Trùng số với người quen của bạn nhưng ở ngân hàng khác',
+      detail: `Chủ tài khoản thật là ${intel.official_holder_name}.`,
+    });
+  }
+  if (codes.has('ZERO_DAY_OR_NEW_RECIPIENT')) {
     signals.push({
       tone: 'warn',
-      text: 'Người quen của bạn, nhưng giao dịch có dấu hiệu bị ép buộc',
-      detail: 'Tài khoản người quen cũng có thể bị kẻ gian chiếm hoặc mượn danh.',
+      text: days <= 0 ? 'Tài khoản mới xuất hiện lần đầu hôm nay' : `Tài khoản mới xuất hiện ${days} ngày`,
     });
-  } else if (flags.has('TRUSTED_OR_OPS_VERIFIED_DISCOUNT')) {
+  }
+
+  if (codes.has('VERIFIED_OR_TRUSTED_FAST_PASS')) {
     signals.push({
       tone: 'good',
-      text: evaluation.is_ops_verified_whitelist
-        ? 'Tài khoản đã được MoMo xác minh an toàn cho bạn'
-        : 'Người quen trong danh bạ tin cậy của bạn',
+      text: evaluation.is_trusted_key
+        ? 'Người quen trong danh bạ tin cậy của bạn'
+        : intel.is_verified_merchant
+          ? 'Đơn vị bán hàng đã được MoMo xác thực'
+          : 'Tài khoản chính chủ của bạn',
     });
-  } else if (evaluation.recipient_risk_status === 'CLEAN') {
-    if (priorTransfersToRecipient === 0) {
-      signals.push({ tone: 'warn', text: 'Lần đầu bạn chuyển tiền cho tài khoản này' });
-    } else {
-      signals.push({
-        tone: 'neutral',
-        text: `Bạn đã từng chuyển ${priorTransfersToRecipient} lần cho tài khoản này`,
-      });
-    }
-    if (history && history.total_reports === 0) {
+  }
+  if (codes.has('ESTABLISHED_CORPORATE_FAST_PASS')) {
+    signals.push({
+      tone: 'good',
+      text: `Pháp nhân hoạt động ${formatAccountAge(days)}, chưa có báo cáo`,
+    });
+  }
+
+  if (!signals.some((s) => s.tone === 'bad' || s.tone === 'good')) {
+    signals.push(
+      priorTransfersToRecipient > 0
+        ? { tone: 'neutral', text: `Bạn đã từng chuyển ${priorTransfersToRecipient} lần cho tài khoản này` }
+        : { tone: 'neutral', text: 'Lần đầu bạn chuyển tiền cho tài khoản này' }
+    );
+    if (days > 90 && intel.active_scam_reports === 0) {
       signals.push({
         tone: 'good',
-        text: `Tài khoản hoạt động ${formatAccountAge(history.account_age_days)}, chưa có báo cáo lừa đảo`,
+        text: `Tài khoản hoạt động ${formatAccountAge(days)}, chưa có báo cáo lừa đảo`,
       });
-    } else if (!intel) {
-      signals.push({ tone: 'neutral', text: 'MoMo chưa ghi nhận báo cáo nào về tài khoản này' });
     }
   }
 
@@ -276,135 +290,125 @@ function buildReceiverGroup(input: ExplainTransferInput): RiskGroup {
   };
 }
 
-function buildContextGroup(input: ExplainTransferInput): RiskGroup {
-  const { evaluation, deviceContext, message } = input;
-  const flags = new Set(evaluation.risk_flags);
+function buildContextGroup(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>): RiskGroup {
+  const { intel, recipientLabel, message } = input;
   const signals: RiskSignal[] = [];
 
-  if (flags.has('ACTIVE_OR_RECENT_CALL_DURING_TX')) {
-    signals.push(
-      deviceContext.is_in_call
-        ? {
-            tone: 'bad',
-            text: 'Bạn đang trong một cuộc gọi khi chuyển tiền',
-            detail: 'MIRA chỉ biết bạn đang gọi điện, không nghe nội dung cuộc gọi.',
-          }
-        : { tone: 'warn', text: 'Bạn vừa kết thúc một cuộc gọi chưa đầy 5 phút' }
-    );
-  } else if (deviceContext.is_in_call || deviceContext.recent_call_ended_within_5m) {
-    signals.push({
-      tone: 'neutral',
-      text: 'Đang gọi điện — bình thường khi chuyển cho người quen',
-    });
-  }
-
-  const keywords = detectCoerciveKeywords(message);
-  if (keywords.length > 0) {
+  if (codes.has('STATE_ESCROW_COERCION_TRAP')) {
     signals.push({
       tone: 'bad',
-      text: `Lời nhắn có dấu hiệu lừa đảo: "${message?.trim()}"`,
-      detail: keywords.join(' · '),
+      text: 'Yêu cầu chuyển vào "tài khoản tạm giữ" đứng tên cá nhân',
+      detail: `Công an / Viện kiểm sát không bao giờ dùng tài khoản cá nhân (${intel.official_holder_name}).`,
     });
   }
-
-  if (flags.has('OFF_HOURS_ACTIVITY')) {
-    signals.push({ tone: 'warn', text: 'Giao dịch vào lúc nửa đêm, ngoài giờ bạn hay dùng ví' });
+  if (codes.has('ENTITY_IMPERSONATION_ON_INDIVIDUAL')) {
+    signals.push({
+      tone: 'bad',
+      text: `Bạn ghi "${recipientLabel}" nhưng đây là tài khoản cá nhân`,
+      detail: `Chủ tài khoản thật: ${intel.official_holder_name}.`,
+    });
   }
-  if (deviceContext.fast_paste_detected) {
-    signals.push({ tone: 'warn', text: 'Số tài khoản vừa được dán từ nơi khác (tin nhắn, Zalo…)' });
+  if (codes.has('COP_PAYEE_NAME_MISMATCH')) {
+    signals.push({
+      tone: 'bad',
+      text: `Tên bạn nhập không khớp chủ tài khoản thật (${intel.official_holder_name})`,
+      detail: `Bạn ghi: "${recipientLabel}".`,
+    });
   }
-  if (deviceContext.recent_phishing_alert_30m) {
-    signals.push({ tone: 'warn', text: 'Bạn vừa gặp một đường link lừa đảo trong 30 phút qua' });
+  if (codes.has('TRUSTED_ACCOUNT_ATO_ANOMALY')) {
+    signals.push({
+      tone: 'bad',
+      text: 'Tài khoản người quen có dấu hiệu bị chiếm để mượn tiền',
+      detail: 'Hãy gọi điện trực tiếp cho người quen để xác nhận.',
+    });
+  }
+  if (codes.has('SCAM_COERCION_LURE_SEMANTICS')) {
+    signals.push({
+      tone: 'bad',
+      text: `Lời nhắn giống kịch bản lừa đảo: "${(message ?? '').trim()}"`,
+    });
+  }
+  if (codes.has('MALICIOUS_OR_SPOOFED_URL')) {
+    signals.push({ tone: 'bad', text: 'Có đường link giả mạo trong lời nhắn' });
   }
 
   if (signals.length === 0) {
-    signals.push({ tone: 'good', text: 'Không thấy dấu hiệu bị hối thúc hay thao túng' });
+    signals.push({ tone: 'good', text: 'Tên người nhận và nội dung không có dấu hiệu giả mạo' });
   }
 
   return {
     key: 'context',
     title: 'Bối cảnh',
-    question: 'Chuyện gì đang xảy ra?',
+    question: 'Tên và nội dung có khớp?',
     status: worstTone(signals),
     signals,
   };
 }
 
-function buildAmountGroup(input: ExplainTransferInput): RiskGroup {
-  const { evaluation, amount, walletBalance } = input;
-  const flags = new Set(evaluation.risk_flags);
+function buildAmountGroup(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>): RiskGroup {
+  const { amount, walletBalance } = input;
   const signals: RiskSignal[] = [];
-  const balanceShare = walletBalance > 0 ? amount / walletBalance : 0;
+  const share = walletBalance > 0 ? amount / walletBalance : 0;
 
-  if (flags.has('EXCEEDS_HISTORICAL_MAX')) {
-    const ratio = evaluation.eval_amount / Math.max(1, evaluation.effective_max);
+  if (codes.has('ZERO_DAY_HIGH_TICKET_ESCALATION')) {
+    // Engine kích hoạt khi số tiền của bạn >= 15 triệu HOẶC tài khoản mới đã nhận >= 15 triệu trong 60 phút
+    const inflow = input.intel.off_us_60m_volume_vnd ?? 0;
+    signals.push(
+      amount >= 15_000_000
+        ? { tone: 'bad', text: `Số tiền lớn (${formatVnd(amount)}) chuyển tới tài khoản vừa mới xuất hiện` }
+        : {
+            tone: 'bad',
+            text: `Tài khoản vừa xuất hiện đã nhận ${formatMillions(inflow)} trong 60 phút`,
+            detail: 'Tiền lớn đổ dồn vào tài khoản mới là dấu hiệu gom tiền lừa đảo.',
+          }
+    );
+  }
+  // Chỉ để người dùng cân nhắc: engine V2.2 không phạt theo % số dư
+  if (share >= 0.7 && amount >= 500_000) {
     signals.push({
-      tone: ratio > 1.5 ? 'bad' : 'warn',
-      text: `Gấp ${formatMultiple(ratio)} lần khoản lớn nhất bạn từng chuyển`,
-      detail: `Khoản lớn nhất trước đây: ${formatVnd(evaluation.effective_max)}.`,
+      tone: 'warn',
+      text: `Chiếm ${Math.round(share * 100)}% số dư ví của bạn`,
+      detail: 'Chỉ để bạn cân nhắc, MIRA không chặn vì lý do này.',
     });
   }
-
-  if (flags.has('EXTREME_AMOUNT_OR_BALANCE_DRAIN')) {
-    if (balanceShare >= 0.45) {
-      signals.push({
-        tone: balanceShare >= 0.7 ? 'bad' : 'warn',
-        text: `Chiếm ${Math.round(balanceShare * 100)}% số dư ví của bạn`,
-      });
-    } else {
-      const avgRatio = evaluation.eval_amount / Math.max(1, evaluation.effective_avg);
-      signals.push({
-        tone: 'warn',
-        text: `Gấp ${formatMultiple(avgRatio)} lần mức chuyển trung bình của bạn`,
-        detail: `Trung bình mỗi lần: ${formatVnd(evaluation.effective_avg)}.`,
-      });
-    }
-  }
-
-  if (flags.has('STRUCTURING_OR_VELOCITY_PATTERN')) {
-    signals.push({
-      tone: 'bad',
-      text: `Đây là lần chuyển thứ ${evaluation.eval_velocity_30m} cho người lạ trong 30 phút`,
-      detail:
-        evaluation.eval_amount > amount
-          ? `Tổng cộng ${formatVnd(evaluation.eval_amount)} trong 1 giờ qua.`
-          : undefined,
-    });
-  }
-
   if (signals.length === 0) {
-    signals.push({
-      tone: 'good',
-      text: evaluation.materiality_exempt
-        ? 'Số tiền nhỏ, nằm trong thói quen chi tiêu của bạn'
-        : 'Số tiền nằm trong mức bạn thường chuyển',
-    });
+    signals.push({ tone: 'good', text: 'Số tiền không có dấu hiệu bất thường' });
   }
 
   return {
     key: 'amount',
     title: 'Số tiền',
-    question: 'Có bất thường so với thói quen?',
+    question: 'Có gì đáng lưu ý?',
     status: worstTone(signals),
     signals,
   };
 }
 
-function buildDossier(input: ExplainTransferInput): ReceiverDossier {
-  const { evaluation, intel, priorTransfersToRecipient, lastTransferAt } = input;
-  const history = intel?.history;
-  const status = evaluation.recipient_risk_status;
+/* -------------------------------------------------------------------------- */
+/* Hồ sơ người nhận                                                            */
+/* -------------------------------------------------------------------------- */
+
+function buildDossier(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>): ReceiverDossier {
+  const { evaluation, intel, channel, priorTransfersToRecipient, lastTransferAt } = input;
+  const days = intel.momo_tenure_or_first_seen_days;
+  const isCorporate = intel.account_holder_type === 'CORPORATE_MERCHANT';
 
   const badge: ReceiverDossier['badge'] =
-    status === 'BLACKLISTED'
-      ? { label: 'Đã bị khóa', tone: 'bad' }
-      : status === 'SUSPECTED_MULE'
-        ? { label: 'Bị báo cáo lừa đảo', tone: 'bad' }
-        : evaluation.is_trusted_recipient || evaluation.is_ops_verified_whitelist
-          ? { label: 'Người quen', tone: 'good' }
-          : history
-            ? { label: 'Chưa có báo cáo', tone: 'good' }
-            : { label: 'Người lạ', tone: 'warn' };
+    intel.external_intel_status === 'SIMO_BLACKLIST'
+      ? { label: 'Danh sách đen', tone: 'bad' }
+      : intel.external_intel_status === 'SIMO_WATCHLIST'
+        ? { label: 'Bị theo dõi', tone: 'bad' }
+        : intel.active_scam_reports > 0
+          ? { label: 'Bị báo cáo', tone: 'bad' }
+          : codes.has('CROSS_CHANNEL_ACCOUNT_COLLISION')
+            ? { label: 'Không phải người quen', tone: 'bad' }
+            : evaluation.is_trusted_key
+              ? { label: 'Người quen', tone: 'good' }
+              : intel.is_verified_merchant || codes.has('ESTABLISHED_CORPORATE_FAST_PASS')
+                ? { label: 'Pháp nhân xác thực', tone: 'good' }
+                : days <= 15
+                  ? { label: 'Tài khoản mới', tone: 'warn' }
+                  : { label: 'Chưa có báo cáo', tone: 'neutral' };
 
   const lastLabel = formatRelativeDate(lastTransferAt);
   const relationship =
@@ -412,158 +416,222 @@ function buildDossier(input: ExplainTransferInput): ReceiverDossier {
       ? `Bạn đã chuyển ${priorTransfersToRecipient} lần${lastLabel ? `, gần nhất ${lastLabel}` : ''}`
       : 'Bạn chưa từng chuyển tiền cho người này';
 
-  const facts: DossierFact[] = [];
-  if (history) {
-    facts.push({
+  const facts: DossierFact[] = [
+    {
       label: 'Báo cáo lừa đảo',
-      value: history.total_reports > 0 ? `${history.total_reports} lần` : 'Chưa có',
-      tone: history.total_reports > 0 ? 'bad' : 'good',
-    });
-    facts.push({
+      value: intel.active_scam_reports > 0 ? `${intel.active_scam_reports} lần` : 'Chưa có',
+      tone: intel.active_scam_reports > 0 ? 'bad' : 'good',
+    },
+    {
       label: 'Tuổi tài khoản',
-      value: formatAccountAge(history.account_age_days),
-      tone: history.account_age_days < 30 ? 'warn' : 'good',
-    });
+      value: formatAccountAge(days),
+      tone: days <= 15 ? 'bad' : days <= 90 ? 'warn' : 'good',
+    },
+    {
+      label: 'Người gửi (60 phút)',
+      value: `${intel.momo_fan_in_60m} ví`,
+      tone: intel.momo_fan_in_60m >= 3 && !isCorporate ? 'bad' : 'neutral',
+    },
+  ];
+
+  if (channel === 'momo') {
+    const ratio = intel.on_us_cashout_ratio_15m ?? 0;
     facts.push({
-      label: 'Người gửi (24h)',
-      value: `${history.unique_senders_24h} người`,
-      tone: history.unique_senders_24h >= 5 && status !== 'CLEAN' ? 'bad' : 'neutral',
-    });
-    facts.push({
-      label: 'Tiền vào (24h)',
-      value: formatVnd(history.inflow_24h_vnd),
-      tone: history.inflow_24h_vnd >= 20_000_000 && status !== 'CLEAN' ? 'bad' : 'neutral',
-    });
-    facts.push({
-      label: 'Rút tiền ra sau',
-      value: history.avg_cashout_minutes !== null ? `~${history.avg_cashout_minutes} phút` : 'Bình thường',
-      tone: history.avg_cashout_minutes !== null && history.avg_cashout_minutes <= 30 ? 'bad' : 'good',
-    });
-    facts.push({
-      label: 'Xác thực danh tính',
-      value: history.ekyc_verified ? 'Đã xác thực' : 'Chưa đầy đủ',
-      tone: history.ekyc_verified ? 'good' : 'warn',
+      label: 'Rút ra trong 15 phút',
+      value: `${Math.round(ratio * 100)}%`,
+      tone: ratio >= 0.8 ? 'bad' : ratio >= 0.5 ? 'warn' : 'good',
     });
   } else {
-    facts.push({ label: 'Báo cáo lừa đảo', value: 'Chưa có', tone: 'neutral' });
+    const vol = intel.off_us_60m_volume_vnd ?? 0;
     facts.push({
-      label: 'Giao dịch với bạn',
-      value: priorTransfersToRecipient > 0 ? `${priorTransfersToRecipient} lần` : 'Lần đầu',
-      tone: priorTransfersToRecipient > 0 ? 'good' : 'warn',
+      label: 'Tiền vào (60 phút)',
+      value: vol > 0 ? formatMillions(vol) : '0đ',
+      tone: vol >= 15_000_000 && !isCorporate ? 'bad' : 'neutral',
     });
   }
 
+  facts.push({
+    label: 'Danh sách SIMO',
+    value:
+      intel.external_intel_status === 'SIMO_BLACKLIST'
+        ? 'Danh sách đen'
+        : intel.external_intel_status === 'SIMO_WATCHLIST'
+          ? 'Đang theo dõi'
+          : 'Sạch',
+    tone: intel.external_intel_status === 'CLEAN' ? 'good' : 'bad',
+  });
+  facts.push({
+    label: 'Loại tài khoản',
+    value: isCorporate ? 'Pháp nhân' : 'Cá nhân',
+    tone: 'neutral',
+  });
+
   return {
-    name: input.recipientName || intel?.account_holder_name || 'Người nhận',
+    name: intel.official_holder_name,
+    claimedLabel: input.recipientLabel,
     account: input.recipientAccount,
     bank: input.bankName,
     badge,
     relationship,
     facts,
-    events: history?.recent_events ?? [],
-    dataNote: history
-      ? 'Dữ liệu tổng hợp từ hệ thống MoMo và báo cáo của cộng đồng, đã ẩn danh.'
-      : 'MoMo chưa có dữ liệu lịch sử về tài khoản này — hãy tự xác minh người nhận.',
+    events: intel.recent_events ?? [],
+    dataNote:
+      intel.recent_events && intel.recent_events.length > 0
+        ? 'Dữ liệu tổng hợp từ hệ thống MoMo, NAPAS/SIMO và báo cáo cộng đồng (dữ liệu mẫu demo).'
+        : 'Tên chủ tài khoản được đối chiếu tự động. Hãy chắc chắn đúng người bạn muốn chuyển.',
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tiêu đề, kịch bản & cảnh báo sớm                                            */
+/* -------------------------------------------------------------------------- */
+
+function pickPattern(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>): PatternKey | null {
+  const text = deobfuscateVietnameseText(`${input.recipientLabel} ${input.message ?? ''}`);
+  const authorityWords = /cong an|vien kiem sat|toa an|dieu tra|tam giu|bao toan/.test(text);
+
+  if (codes.has('STATE_ESCROW_COERCION_TRAP') || (codes.has('ENTITY_IMPERSONATION_ON_INDIVIDUAL') && authorityWords)) {
+    return 'authority';
+  }
+  if (codes.has('CROSS_CHANNEL_ACCOUNT_COLLISION') || codes.has('TRUSTED_ACCOUNT_ATO_ANOMALY')) return 'ato';
+  if (codes.has('COP_PAYEE_NAME_MISMATCH') && /muon|vay|gap|dung goi/.test(text)) return 'ato';
+  if (/hoi vien|shipper|giao hang|tong dai/.test(text)) return 'shipper';
+  if (codes.has('ENTITY_IMPERSONATION_ON_INDIVIDUAL')) return 'org';
+  if (codes.has('MALICIOUS_OR_SPOOFED_URL')) return 'url';
+  if (
+    codes.has('ON_US_MULE_CASHOUT_BURST') ||
+    codes.has('OFF_US_HIGH_VOLUME_BURST') ||
+    /nhiem vu|hoa hong/.test(text)
+  ) {
+    return 'mule';
+  }
+  if (codes.has('SCAM_COERCION_LURE_SEMANTICS') || codes.has('COP_PAYEE_NAME_MISMATCH')) {
+    return 'generic_pressure';
+  }
+  return null;
 }
 
 function buildHeadline(
   light: RiskLight,
-  input: ExplainTransferInput
+  input: ExplainTransferInput,
+  codes: Set<V2RiskReasonCode>
 ): { headline: string; subline: string } {
-  const status = input.evaluation.recipient_risk_status;
-  switch (light) {
-    case 'blocked':
-      return {
-        headline: 'MIRA đã chặn giao dịch này',
-        subline: 'Tài khoản nhận đã bị khóa vì lừa đảo. Tiền của bạn vẫn an toàn trong ví.',
-      };
-    case 'danger':
-      return status === 'SUSPECTED_MULE'
-        ? {
-            headline: 'Tài khoản này đang bị nhiều người báo lừa đảo',
-            subline: 'Nếu chuyển, rất có thể bạn sẽ không lấy lại được tiền.',
-          }
-        : {
-            headline: 'Giao dịch này rất giống một vụ lừa đảo',
-            subline: 'MIRA thấy nhiều dấu hiệu nguy hiểm cùng lúc. Hãy dừng lại kiểm tra.',
-          };
-    case 'warning':
-      return {
-        headline: 'Hãy dừng lại kiểm tra trước khi chuyển',
-        subline: 'Giao dịch có vài điểm bất thường. Dành 30 giây xem lại nhé.',
-      };
-    case 'notice':
-      return {
-        headline: 'Có vài điểm bạn nên lưu ý',
-        subline: 'Bạn vẫn có thể chuyển, nhưng hãy chắc chắn mình biết người nhận.',
-      };
-    default:
-      return {
-        headline: 'Giao dịch an toàn',
-        subline: 'MIRA không thấy dấu hiệu bất thường.',
-      };
-  }
-}
-
-function pickScamPattern(input: ExplainTransferInput) {
-  const type = input.intel?.reported_scam_type;
-  if (type && SCAM_PATTERNS[type]) return SCAM_PATTERNS[type];
-  const keywords = detectCoerciveKeywords(input.message);
-  if (keywords.some((k) => /Công an|Viện kiểm sát|Tòa án|điều tra|trong sạch|phong tỏa|lệnh bắt/i.test(k))) {
-    return SCAM_PATTERNS.AUTHORITY_IMPERSONATION;
-  }
-  if (keywords.some((k) => /nhiệm vụ|hoa hồng/i.test(k))) return SCAM_PATTERNS.TASK_SCAM;
-  if (keywords.some((k) => /sinh trắc|khóa ví|hạn mức/i.test(k))) {
-    return SCAM_PATTERNS.PHISHING_BIOMETRIC;
-  }
-  if (
-    input.evaluation.risk_flags.includes('ACTIVE_OR_RECENT_CALL_DURING_TX') &&
-    !input.evaluation.is_trusted_recipient
-  ) {
-    return PHONE_PRESSURE_PATTERN;
-  }
-  return null;
-}
-
-function buildReceiverAlert(input: ExplainTransferInput): RiskExplanation['receiverAlert'] {
-  const status = input.evaluation.recipient_risk_status;
-  const history = input.intel?.history;
-  if (status === 'BLACKLISTED') {
+  const { intel } = input;
+  if (light === 'blocked') {
     return {
-      headline: 'Tài khoản này đã bị MoMo khóa vì lừa đảo',
-      subline: `${history?.total_reports ?? input.intel?.recent_incoming_victim_count ?? 'Nhiều'} người đã báo cáo. Bạn không thể chuyển tiền tới tài khoản này.`,
+      headline: 'MIRA đã chặn giao dịch này',
+      subline: 'Tài khoản nhận nằm trong danh sách đen lừa đảo. Tiền của bạn vẫn an toàn trong ví.',
     };
   }
-  if (status === 'SUSPECTED_MULE') {
-    const reports = history?.reports_last_7d ?? input.intel?.recent_incoming_victim_count ?? 0;
+  if (light === 'safe') {
+    return { headline: 'Giao dịch an toàn', subline: 'MIRA không thấy dấu hiệu bất thường.' };
+  }
+  if (light === 'notice') {
     return {
-      headline: `Tài khoản này bị ${reports} người báo lừa đảo`,
+      headline: 'Kiểm tra kỹ tên chủ tài khoản trước khi chuyển',
+      subline: `Chủ tài khoản thật là ${intel.official_holder_name}. Hãy chắc chắn đúng người bạn muốn chuyển.`,
+    };
+  }
+
+  const strong = light === 'danger';
+  if (codes.has('STATE_ESCROW_COERCION_TRAP') || codes.has('ENTITY_IMPERSONATION_ON_INDIVIDUAL')) {
+    return {
+      headline: 'Đây là tài khoản cá nhân, không phải cơ quan hay tổ chức',
+      subline: `Tiền sẽ vào tài khoản của ${intel.official_holder_name}. Cơ quan, tổ chức thật không nhận tiền như vậy.`,
+    };
+  }
+  if (codes.has('CROSS_CHANNEL_ACCOUNT_COLLISION') || codes.has('TRUSTED_ACCOUNT_ATO_ANOMALY')) {
+    return {
+      headline: 'Đây không phải tài khoản người quen của bạn',
+      subline: `Chủ tài khoản thật là ${intel.official_holder_name}. Hãy gọi điện xác nhận trước khi chuyển.`,
+    };
+  }
+  if (
+    codes.has('ACTIVE_COMMUNITY_SCAM_REPORTS') ||
+    codes.has('SIMO_WATCHLIST_MATCH') ||
+    codes.has('ON_US_MULE_CASHOUT_BURST')
+  ) {
+    return {
+      headline: 'Tài khoản này đang bị báo cáo lừa đảo',
+      subline: 'Nếu chuyển, rất có thể bạn sẽ không lấy lại được tiền.',
+    };
+  }
+  if (codes.has('COP_PAYEE_NAME_MISMATCH')) {
+    return {
+      headline: 'Tên người nhận không khớp với chủ tài khoản',
+      subline: `Bạn ghi "${input.recipientLabel}", nhưng tài khoản thuộc về ${intel.official_holder_name}.`,
+    };
+  }
+  return strong
+    ? {
+        headline: 'Giao dịch này rất giống một vụ lừa đảo',
+        subline: 'MIRA thấy nhiều dấu hiệu nguy hiểm cùng lúc. Hãy dừng lại kiểm tra.',
+      }
+    : {
+        headline: 'Hãy dừng lại kiểm tra trước khi chuyển',
+        subline: 'Giao dịch có vài điểm bất thường. Dành ít phút xem lại nhé.',
+      };
+}
+
+/** Có nên bật popup ngay khi vừa nhập STK hay không (dựa trên dữ liệu khách quan của người nhận). */
+export function isReceiverFlagged(intel: RecipientIntelProfile): boolean {
+  return (
+    intel.external_intel_status !== 'CLEAN' ||
+    intel.active_scam_reports > 0 ||
+    isMuleBurst(intel)
+  );
+}
+
+function buildReceiverAlert(intel: RecipientIntelProfile): RiskExplanation['receiverAlert'] {
+  if (intel.external_intel_status === 'SIMO_BLACKLIST') {
+    return {
+      headline: 'Tài khoản này nằm trong danh sách đen lừa đảo',
+      subline: 'MIRA phát hiện ngay khi bạn nhập số tài khoản. Bạn không thể chuyển tiền tới tài khoản này.',
+    };
+  }
+  if (intel.active_scam_reports > 0) {
+    return {
+      headline: `Tài khoản này bị ${intel.active_scam_reports} người báo lừa đảo`,
       subline: 'MIRA phát hiện ngay khi bạn nhập số tài khoản. Hãy kiểm tra kỹ trước khi nhập số tiền.',
     };
   }
+  if (intel.external_intel_status === 'SIMO_WATCHLIST') {
+    return {
+      headline: 'Tài khoản này đang bị theo dõi nghi lừa đảo',
+      subline: 'Tài khoản nằm trong danh sách theo dõi liên ngân hàng (SIMO). Hãy kiểm tra kỹ trước khi chuyển.',
+    };
+  }
+  if (isMuleBurst(intel)) {
+    return {
+      headline: 'Ví này đang gom tiền từ nhiều người rồi rút ngay',
+      subline: 'Đây là dấu hiệu của ví trung gian lừa đảo. Hãy kiểm tra kỹ trước khi chuyển.',
+    };
+  }
   return null;
 }
 
-const GENERIC_CHALLENGE =
-  'Có ai đang gọi điện, nhắn tin hướng dẫn hoặc hối thúc bạn chuyển khoản này không?';
-
 export function explainTransferRisk(input: ExplainTransferInput): RiskExplanation {
+  const codes = new Set(input.evaluation.reason_codes);
   const light = lightFromTier(input.evaluation.action_tier);
-  const { headline, subline } = buildHeadline(light, input);
-  const pattern = pickScamPattern(input);
+  const { headline, subline } = buildHeadline(light, input, codes);
+  const patternKey = pickPattern(input, codes);
+  const pattern = patternKey ? PATTERNS[patternKey] : null;
 
   return {
     light,
-    score: input.evaluation.pillar_scores.total,
-    recipientStatus: input.evaluation.recipient_risk_status,
+    score: input.evaluation.score,
     headline,
     subline,
-    groups: [buildReceiverGroup(input), buildContextGroup(input), buildAmountGroup(input)],
-    receiver: buildDossier(input),
+    groups: [
+      buildReceiverGroup(input, codes),
+      buildContextGroup(input, codes),
+      buildAmountGroup(input, codes),
+    ],
+    receiver: buildDossier(input, codes),
     scamPattern: pattern ? { title: pattern.title, tip: pattern.tip } : null,
-    selfCheckQuestions: pattern?.questions ?? GENERIC_QUESTIONS,
-    challengeQuestion: pattern?.questions[0] ?? GENERIC_CHALLENGE,
-    receiverAlert: buildReceiverAlert(input),
+    engineEvidence: input.evaluation.evidence_bullets_vi,
+    challengeQuestion: pattern?.challenge ?? DEFAULT_CHALLENGE,
+    receiverBlocked: input.intel.external_intel_status === 'SIMO_BLACKLIST',
+    receiverAlert: buildReceiverAlert(input.intel),
   };
 }

@@ -1,0 +1,35 @@
+{
+  "id": "TC-083",
+  "scenario_group": "Corporate Merchant Payment",
+  "description_vi": "Khách hàng đóng 6.4 triệu tiền khám sức khỏe tổng quát định kỳ vào tài khoản pháp nhân chính thức của bệnh viện quốc tế.",
+  "sender": {
+    "sender_full_name": "LE THI MINH HANG",
+    "wallet_balance_vnd": 13000000,
+    "tx_hour_24": 9,
+    "saved_trusted_keys": [
+      "MOMO:0903776655"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TCB",
+    "account_number": "19130009988776",
+    "amount_vnd": 6400000,
+    "claimed_recipient_label": "Benh vien Quoc te Vinmec",
+    "message": "Thanh toan goi kham tong quat Le Thi Minh Hang",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "CONG TY CO PHAN BENH VIEN DA KHOA QUOC TE VINMEC",
+    "account_holder_type": "CORPORATE_MERCHANT",
+    "is_verified_merchant": true,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1650,
+    "momo_fan_in_60m": 21,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 145000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

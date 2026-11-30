@@ -190,9 +190,14 @@ function ReceiverDossierCard({ explanation }: { explanation: RiskExplanation }) 
         </span>
       </div>
 
-      <p className="mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 ring-1 ring-slate-200">
-        {d.relationship}
-      </p>
+      <div className="mt-2 flex flex-col gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] ring-1 ring-slate-200">
+        {d.claimedLabel && (
+          <p className="text-slate-500">
+            Bạn ghi: <span className="font-bold text-slate-800">&quot;{d.claimedLabel}&quot;</span>
+          </p>
+        )}
+        <p className="font-semibold text-slate-600">{d.relationship}</p>
+      </div>
 
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         {d.facts.map((fact) => (
@@ -309,7 +314,7 @@ export function RiskPopup({
   onCancelFlow,
   onChangeRecipient,
   onDismissEarly,
-  onHold,
+  onReport,
   onProceed,
   onChallengeAnswer,
 }: {
@@ -321,7 +326,8 @@ export function RiskPopup({
   onCancelFlow: () => void;
   onChangeRecipient: () => void;
   onDismissEarly: () => void;
-  onHold: () => void;
+  /** Hủy giao dịch và gửi báo cáo lừa đảo cho cộng đồng MoMo. */
+  onReport: () => void;
   onProceed: () => void;
   onChallengeAnswer: (pressured: boolean) => void;
 }) {
@@ -329,7 +335,7 @@ export function RiskPopup({
   const [acknowledged, setAcknowledged] = useState(false);
 
   const isEarly = variant === 'early';
-  const receiverBlocked = explanation.recipientStatus === 'BLACKLISTED';
+  const receiverBlocked = explanation.receiverBlocked;
   const isBlocked = explanation.light === 'blocked' || (isEarly && receiverBlocked);
   const light: RiskLight = isBlocked ? 'blocked' : isEarly ? 'danger' : explanation.light;
   const style = LIGHT_STYLE[light];
@@ -403,6 +409,11 @@ export function RiskPopup({
                     <p className="truncate text-[10px] text-slate-500">
                       {d.bank} · {d.account}
                     </p>
+                    {d.claimedLabel && d.claimedLabel.toUpperCase() !== d.name && (
+                      <p className="truncate text-[10px] text-slate-500">
+                        Bạn ghi: <span className="font-semibold text-slate-700">&quot;{d.claimedLabel}&quot;</span>
+                      </p>
+                    )}
                   </div>
                   <span
                     className={cn(
@@ -486,6 +497,18 @@ export function RiskPopup({
                   </p>
                 </section>
               )}
+              {explanation.engineEvidence.length > 0 && (
+                <section className="rounded-2xl border border-slate-200 bg-white p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Bằng chứng từ MIRA (điểm {explanation.score}/100)
+                  </p>
+                  <ul className="mt-1.5 flex flex-col gap-1 text-[10.5px] leading-snug text-slate-700">
+                    {explanation.engineEvidence.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           )}
 
@@ -517,8 +540,8 @@ export function RiskPopup({
                 </button>
               </div>
               <p className="text-[10px] leading-snug text-slate-500">
-                Dù trả lời thế nào, MoMo sẽ giữ khoản tiền này 15 phút để đội an ninh kiểm tra trước
-                khi chuyển đi.
+                Nếu bạn chọn &quot;Có&quot;, MIRA sẽ hủy giao dịch và báo cáo tài khoản này để bảo vệ
+                người dùng khác.
               </p>
             </div>
           )}
@@ -583,18 +606,16 @@ export function RiskPopup({
                     <>
                       <Lock className="size-3" /> Vẫn chuyển (tích ô xác nhận trước)
                     </>
-                  ) : explanation.light === 'danger' ? (
-                    'Vẫn chuyển (MoMo giữ tiền 15 phút để kiểm tra)'
                   ) : (
                     'Tôi hiểu rủi ro, vẫn chuyển'
                   )}
                 </button>
                 <button
                   type="button"
-                  onClick={onHold}
-                  className="w-full rounded-2xl border border-amber-300 bg-amber-50 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  onClick={onReport}
+                  className="w-full rounded-2xl border border-rose-300 bg-rose-50 py-2.5 text-xs font-bold text-rose-800 hover:bg-rose-100 cursor-pointer"
                 >
-                  Tôi nghi bị lừa, nhờ MoMo giữ tiền 15 phút
+                  Hủy &amp; báo cáo tài khoản lừa đảo
                 </button>
                 <button type="button" onClick={onCancelFlow} className={SAFE_BUTTON}>
                   <CheckCircle2 className="size-4" /> Không chuyển nữa

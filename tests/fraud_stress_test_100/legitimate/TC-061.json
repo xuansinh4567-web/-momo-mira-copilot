@@ -1,0 +1,35 @@
+{
+  "id": "TC-061",
+  "scenario_group": "Micro-Payment New Account",
+  "description_vi": "Khách hàng trả 35k tiền cà phê sữa đá cho xe cà phê mang đi mới mở tài khoản MB Bank được 3 ngày.",
+  "sender": {
+    "sender_full_name": "PHAM QUOC THINH",
+    "wallet_balance_vnd": 1450000,
+    "tx_hour_24": 8,
+    "saved_trusted_keys": [
+      "MOMO:0903221100"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "0369887711",
+    "amount_vnd": 35000,
+    "claimed_recipient_label": "Ca phe muoi chi Tam",
+    "message": "Tra tien 1 ly ca phe muoi",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THI TAM",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 3,
+    "momo_fan_in_60m": 6,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 225000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

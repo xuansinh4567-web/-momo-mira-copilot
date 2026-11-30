@@ -2,25 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowDownLeft,
   ArrowDownToLine,
   ArrowUpFromLine,
   ArrowUpRight,
   BadgeCheck,
   CheckCircle2,
-  ClipboardPaste,
   CreditCard,
   Droplets,
   Landmark,
-  Moon,
-  PhoneCall,
-  PhoneOff,
   PiggyBank,
   QrCode,
   Receipt,
   ScanLine,
-  ShieldAlert,
   ShieldBan,
   Smartphone,
   Sparkles,
@@ -37,9 +31,15 @@ import {
   WalletState,
   WalletTransaction,
 } from '@/types/wallet';
-import { DeviceContext, RiskEvaluationResult } from '@/types/mira';
-import { evaluateWalletTransfer, explainTransferRisk } from '@/lib/risk-engine';
-import { findMuleIntelByAccount } from '@/lib/db/seed-data';
+import { V2EvaluationResult } from '@/types/mira';
+import { buildRecipientKey, normalizeBankOrWalletCode } from '@/lib/db/seed-data';
+import {
+  canConfirmCoolingOff,
+  evaluateWalletTransfer,
+  explainTransferRisk,
+  isReceiverFlagged,
+  resolveWalletRecipientIntel,
+} from '@/lib/risk-engine';
 import { cn, formatVnd } from '@/lib/utils';
 import { RiskInlineHint, RiskPopup } from './RiskWarning';
 
@@ -231,6 +231,7 @@ function WalletFlowContent({
           wallet={wallet}
           onClose={onClose}
           onCommit={commitTransaction}
+          onUpdateWallet={onUpdateWallet}
         />
       );
     case 'bill':
@@ -627,6 +628,7 @@ function TransferFlow({
   wallet,
   onClose,
   onCommit,
+  onUpdateWallet,
 }: {
   initialMode: 'momo' | 'bank';
   prefillRecipient?: RecentContact;
@@ -636,11 +638,12 @@ function TransferFlow({
     tx: WalletTransaction,
     mutate: (prev: WalletState) => Partial<WalletState>
   ) => void;
+  onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
 }) {
   const [channel, setChannel] = useState<'momo' | 'bank'>(initialMode);
   const [step, setStep] = useState<'input' | 'confirm'>('input');
   const [popup, setPopup] = useState<null | 'early' | 'final'>(null);
-  const [earlyDismissedAcct, setEarlyDismissedAcct] = useState<string | null>(null);
+  const [earlyDismissedKey, setEarlyDismissedKey] = useState<string | null>(null);
   const [recipientAccount, setRecipientAccount] = useState(
     prefillRecipient?.phone_or_account ?? ''
   );
@@ -649,95 +652,78 @@ function TransferFlow({
   const [amountRaw, setAmountRaw] = useState('100000');
   const [note, setNote] = useState('Chuyển tiền qua MoMo');
   const [error, setError] = useState('');
-  const [isInCall, setIsInCall] = useState(false);
-  const [recentCallEnded5m, setRecentCallEnded5m] = useState(false);
-  const [isOffHours, setIsOffHours] = useState(false);
-  const [fastPasteDetected, setFastPasteDetected] = useState(false);
-  const [recentPhishingAlert30m, setRecentPhishingAlert30m] = useState(false);
-  const [riskEval, setRiskEval] = useState<RiskEvaluationResult | null>(null);
-  const [wakeupCountdown, setWakeupCountdown] = useState(30);
+  const [reportedBanner, setReportedBanner] = useState('');
+  const [riskEval, setRiskEval] = useState<V2EvaluationResult | null>(null);
+  const [coolingOffCountdown, setCoolingOffCountdown] = useState(0);
 
   const amount = parseDigitsAmount(amountRaw);
 
   useEffect(() => {
-    if (popup !== 'final') return;
+    if (popup !== 'final' || coolingOffCountdown <= 0) return;
     const timer = window.setInterval(() => {
-      setWakeupCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+      setCoolingOffCountdown((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [popup]);
+  }, [popup, coolingOffCountdown]);
 
-  const buildDeviceContext = (overrides?: Partial<DeviceContext>): DeviceContext => ({
-    is_in_call: overrides?.is_in_call ?? isInCall,
-    recent_call_ended_within_5m: overrides?.recent_call_ended_within_5m ?? recentCallEnded5m,
-    is_off_hours: overrides?.is_off_hours ?? isOffHours,
-    fast_paste_detected: overrides?.fast_paste_detected ?? fastPasteDetected,
-    recent_phishing_alert_30m: overrides?.recent_phishing_alert_30m ?? recentPhishingAlert30m,
-  });
-
-  const computeTransferRisk = (overrides?: Partial<DeviceContext>): RiskEvaluationResult =>
+  const computeTransferRisk = (): V2EvaluationResult =>
     evaluateWalletTransfer(wallet, {
+      channel,
+      bank_name: channel === 'bank' ? bankName : 'MOMO',
       recipient_account: recipientAccount.trim(),
       recipient_name: recipientName.trim(),
       amount,
       message: note.trim() || 'Chuyển tiền qua MoMo',
-      device_context: buildDeviceContext(overrides),
     });
 
-  // Kiểm tra người nhận ngay khi nhập xong STK: tài khoản bị báo cáo/bị khóa thì bật popup sớm
+  const resolveIntel = () =>
+    resolveWalletRecipientIntel(wallet, {
+      channel,
+      bank_name: channel === 'bank' ? bankName : 'MOMO',
+      recipient_account: recipientAccount.trim(),
+      claimed_recipient_label: recipientName.trim(),
+    });
+
+  const recipientKey = buildRecipientKey(
+    channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(bankName),
+    recipientAccount.trim()
+  );
+
+  // Kiểm tra người nhận ngay khi nhập xong STK: bị báo cáo / SIMO / ví gom-rút thì bật popup sớm
   useEffect(() => {
-    if (step !== 'input' || popup) return;
-    const acct = recipientAccount.replace(/\s+/g, '').trim();
-    const intel = findMuleIntelByAccount(acct);
-    if (!intel || intel.risk_status === 'CLEAN' || acct === earlyDismissedAcct) return;
+    if (step !== 'input' || popup || recipientAccount.trim().length < 6) return;
+    if (recipientKey === earlyDismissedKey || !isReceiverFlagged(resolveIntel())) return;
     const timer = window.setTimeout(() => {
       setRiskEval(computeTransferRisk());
       setPopup('early');
     }, 350);
     return () => window.clearTimeout(timer);
-    // computeTransferRisk đọc state mới nhất tại thời điểm hẹn giờ chạy
+    // resolveIntel/computeTransferRisk đọc state mới nhất tại thời điểm hẹn giờ chạy
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recipientAccount, step, popup, earlyDismissedAcct]);
+  }, [recipientKey, step, popup, earlyDismissedKey]);
 
   const riskExplanation = useMemo(() => {
     if (!riskEval) return null;
-    const acct = recipientAccount.replace(/\s+/g, '').trim();
+    const acct = recipientAccount.trim();
     const priorTransfers = wallet.transactions.filter(
-      (tx) =>
-        tx.direction === 'out' &&
-        tx.status === 'Thành công' &&
-        tx.counterparty_account.replace(/\s+/g, '').trim() === acct
+      (tx) => tx.direction === 'out' && tx.status === 'Thành công' && tx.counterparty_account === acct
     );
     return explainTransferRisk({
       evaluation: riskEval,
-      intel: findMuleIntelByAccount(acct),
+      intel: resolveIntel(),
+      channel,
       amount,
       walletBalance: wallet.wallet_balance,
-      recipientName: recipientName.trim(),
+      recipientLabel: recipientName.trim(),
       recipientAccount: acct,
       bankName: channel === 'bank' ? bankName : 'Ví MoMo',
       message: note.trim(),
-      deviceContext: buildDeviceContext(),
       priorTransfersToRecipient: priorTransfers.length,
       lastTransferAt: priorTransfers[0]?.created_at ?? null,
     });
-    // buildDeviceContext đọc trực tiếp các state công tắc bên dưới
+    // resolveIntel đọc trực tiếp các state liệt kê bên dưới
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    riskEval,
-    recipientAccount,
-    recipientName,
-    amount,
-    wallet,
-    channel,
-    bankName,
-    note,
-    isInCall,
-    recentCallEnded5m,
-    isOffHours,
-    fastPasteDetected,
-    recentPhishingAlert30m,
-  ]);
+  }, [riskEval, recipientAccount, recipientName, amount, wallet, channel, bankName, note]);
 
   const handlePickContact = (contact: RecentContact) => {
     setChannel(contact.channel === 'Ngân hàng' ? 'bank' : 'momo');
@@ -747,35 +733,63 @@ function TransferFlow({
       setBankName(contact.bank_name);
     }
     setError('');
+    setReportedBanner('');
   };
 
-  const handleFillTestScenario = (preset: 'blacklist' | 'mule' | 'stranger') => {
-    setChannel('bank');
-    if (preset === 'stranger') {
-      setBankName('Vietcombank');
-      setRecipientAccount('0977123456');
-      setRecipientName('TRAN THI BICH');
-      setAmountRaw(String(Math.max(1000, Math.floor(wallet.wallet_balance * 0.85 / 1000) * 1000)));
-      setNote('Chuyen tien coc nha');
-      setIsInCall(false);
-      setRecentCallEnded5m(true);
-      setFastPasteDetected(true);
+  const handleFillV2Scenario = (
+    preset:
+      | 'police_no_accent'
+      | 'fake_shipper'
+      | 'cop_mismatch'
+      | 'mule_wallet'
+      | 'blacklist'
+      | 'hai_quan_legit'
+  ) => {
+    setError('');
+    setReportedBanner('');
+    setEarlyDismissedKey(null);
+    if (preset === 'mule_wallet') {
+      setChannel('momo');
+      setRecipientAccount('0359887766');
+      setRecipientName('Chi Tai CSKH nhiem vu TikTok');
+      setAmountRaw('1500000');
+      setNote('Nap tien lam nhiem vu nhan hoa hong');
+    } else if (preset === 'police_no_accent') {
+      setChannel('bank');
+      setBankName('MB Bank');
+      setRecipientAccount('889900112233');
+      setRecipientName('Can bo Bo Cong An xac minh');
+      setAmountRaw('2500000');
+      setNote('Chuyen tien tam giu xac minh ho so dieu tra');
+    } else if (preset === 'fake_shipper') {
+      setChannel('bank');
+      setBankName('MB Bank');
+      setRecipientAccount('0367889900');
+      setRecipientName('Tong dai Giao Hang Tiet Kiem');
+      setAmountRaw('3500000');
+      setNote('Huy goi hoi vien shipper gia han tu dong');
+    } else if (preset === 'cop_mismatch') {
+      setChannel('bank');
+      setBankName('VPBank');
+      setRecipientAccount('0903888889');
+      setRecipientName('Anh Thành mượn gấp');
+      setAmountRaw('2000000');
+      setNote('Chuyen gap cho anh muon dung goi');
     } else if (preset === 'blacklist') {
+      setChannel('bank');
       setBankName('ACB');
       setRecipientAccount('6666888899');
       setRecipientName('HOANG VAN LUAT');
       setAmountRaw('500000');
-      setNote('Chuyen tien xac minh tai khoan');
+      setNote('Chuyen khoan');
     } else {
-      setBankName('MB Bank');
-      setRecipientAccount('9988776655');
-      setRecipientName('NGUYEN VAN HUNG');
-      setAmountRaw('3000000');
-      setNote('Chuyen khoan phuc vu dieu tra');
-      setIsInCall(true);
-      setRecentCallEnded5m(false);
+      setChannel('bank');
+      setBankName('TPBank');
+      setRecipientAccount('02348877661');
+      setRecipientName('Anh Pham Hai Quan freelancer');
+      setAmountRaw('1500000');
+      setNote('Thanh toan thiet ke landing page');
     }
-    setError('');
   };
 
   const handleNextStep = (e: React.FormEvent) => {
@@ -805,19 +819,18 @@ function TransferFlow({
     }
 
     setError('');
+    setReportedBanner('');
     setRiskEval(computeTransferRisk());
     setStep('confirm');
   };
 
   const commitTransfer = (
     status: WalletTransaction['status'],
-    evaluation: RiskEvaluationResult,
-    notePrefix?: string
+    evaluation: V2EvaluationResult
   ) => {
     const cleanName = recipientName.trim();
     const cleanAccount = recipientAccount.trim();
-    const baseNote = note.trim() || 'Chuyển tiền qua MoMo';
-    const cleanNote = notePrefix ? `${notePrefix} · ${baseNote}` : baseNote;
+    const cleanNote = note.trim() || 'Chuyển tiền qua MoMo';
     const isBank = channel === 'bank';
 
     const tx: WalletTransaction = {
@@ -825,6 +838,7 @@ function TransferFlow({
       title: isBank ? `Chuyển ${bankName} · ${cleanName}` : `Chuyển tiền đến ${cleanName}`,
       counterparty: isBank ? `${cleanName} (${bankName})` : cleanName,
       counterparty_account: cleanAccount,
+      official_holder_name: evaluation.official_holder_name,
       direction: 'out',
       category: 'Chuyển tiền',
       amount,
@@ -833,20 +847,14 @@ function TransferFlow({
       source_label: 'Ví MoMo',
       status,
       created_at: new Date().toISOString(),
-      risk_score: evaluation.pillar_scores.total,
+      risk_score: evaluation.score,
       action_tier: evaluation.action_tier,
-      risk_flags: evaluation.risk_flags,
+      risk_flags: evaluation.reason_codes,
     };
 
     onCommit(tx, (prev) => {
       if (status === 'Bị chặn') {
         return {};
-      }
-      if (status === 'Tạm giữ 15 phút') {
-        return {
-          wallet_balance: prev.wallet_balance - amount,
-          held_balance: (prev.held_balance ?? 0) + amount,
-        };
       }
 
       const exists = prev.recent_contacts.some(
@@ -880,10 +888,10 @@ function TransferFlow({
 
     if (
       latestEval.action_tier === 'BLOCKED_BLACKLIST' ||
-      latestEval.action_tier === 'WAKE_UP_PROMPT' ||
-      latestEval.action_tier === 'CRITICAL_ESCROW_HOLD'
+      latestEval.action_tier === 'WARN_USER' ||
+      latestEval.action_tier === 'CRITICAL_COOLING_OFF'
     ) {
-      setWakeupCountdown(30);
+      setCoolingOffCountdown(latestEval.cooling_off_seconds);
       setPopup('final');
       return;
     }
@@ -891,8 +899,8 @@ function TransferFlow({
     commitTransfer('Thành công', latestEval);
   };
 
-  const handleWakeupConfirmGenuine = () => {
-    if (wakeupCountdown > 0) {
+  const handleWarningProceedAnyway = () => {
+    if (!canConfirmCoolingOff(coolingOffCountdown)) {
       return;
     }
     const evaluation = riskEval ?? computeTransferRisk();
@@ -900,25 +908,34 @@ function TransferFlow({
       commitTransfer('Bị chặn', evaluation);
       return;
     }
-    if (evaluation.action_tier === 'CRITICAL_ESCROW_HOLD') {
-      commitTransfer('Tạm giữ 15 phút', evaluation);
-      return;
-    }
     commitTransfer('Thành công', evaluation);
   };
 
-  const handleWakeupEscrowHold = () => {
-    const evaluation = riskEval ?? computeTransferRisk();
-    commitTransfer('Tạm giữ 15 phút', evaluation, 'Người dùng nghi bị lừa');
+  // Câu hỏi Có/Không ở mức Nguy hiểm: "Có" = dấu hiệu đang bị lừa -> hủy & báo cáo
+  const handleChallengeAnswer = (pressured: boolean) => {
+    if (pressured) {
+      handleCancelAndReportScam();
+      return;
+    }
+    handleWarningProceedAnyway();
   };
 
-  // Mức Nguy hiểm: luôn giữ tiền 15 phút, ghi lại câu trả lời để đội an ninh ưu tiên xử lý
-  const handleChallengeAnswer = (pressured: boolean) => {
-    const evaluation = riskEval ?? computeTransferRisk();
-    commitTransfer(
-      'Tạm giữ 15 phút',
-      evaluation,
-      pressured ? 'Người dùng xác nhận đang bị hối thúc' : undefined
+  const handleCancelAndReportScam = () => {
+    setPopup(null);
+    // Người dùng vừa tự báo cáo: không bật lại popup sớm cho chính tài khoản này
+    setEarlyDismissedKey(recipientKey);
+    const code = channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(bankName);
+    const key = buildRecipientKey(code, recipientAccount.trim());
+    onUpdateWallet((prev) => ({
+      ...prev,
+      community_scam_reports: {
+        ...(prev.community_scam_reports ?? {}),
+        [key]: ((prev.community_scam_reports ?? {})[key] ?? 0) + 1,
+      },
+    }));
+    setStep('input');
+    setReportedBanner(
+      `Đã hủy giao dịch an toàn & ghi nhận báo cáo lừa đảo cho mã ${key} để bảo vệ cộng đồng MoMo!`
     );
   };
 
@@ -935,6 +952,12 @@ function TransferFlow({
       {step === 'input' ? (
         <form onSubmit={handleNextStep} className="min-h-0 flex-1 overflow-y-auto p-3.5">
           <div className="flex flex-col gap-3">
+            {reportedBanner && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] font-bold text-emerald-800">
+                🛡️ {reportedBanner}
+              </div>
+            )}
+
             {/* Chuyển tiền đến (2 thẻ pastel kiểu MoMo thật) */}
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -979,35 +1002,58 @@ function TransferFlow({
               </button>
             </div>
 
-            {/* Recent contacts quick pick */}
+            {/* Kịch bản thử nhanh MIRA V2.2 */}
             <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold text-slate-600">Chọn chuyển nhanh</p>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handleFillTestScenario('blacklist')}
-                    className="rounded-full bg-rose-50 px-2 py-0.5 text-[9px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
-                  >
-                    Test Blacklist
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleFillTestScenario('mule')}
-                    className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 hover:bg-amber-100 cursor-pointer"
-                  >
-                    Test Mule
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleFillTestScenario('stranger')}
-                    className="rounded-full bg-sky-50 px-2 py-0.5 text-[9px] font-bold text-sky-700 hover:bg-sky-100 cursor-pointer"
-                  >
-                    Test Người lạ
-                  </button>
-                </div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                Thử nhanh kịch bản thực tế (MIRA V2.2)
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleFillV2Scenario('police_no_accent')}
+                  className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                >
+                  Giả Công an (Không dấu)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFillV2Scenario('fake_shipper')}
+                  className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800 hover:bg-amber-100 cursor-pointer"
+                >
+                  Giả Shipper GHTK
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFillV2Scenario('cop_mismatch')}
+                  className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-bold text-orange-800 hover:bg-orange-100 cursor-pointer"
+                >
+                  Hack Zalo lệch CoP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFillV2Scenario('mule_wallet')}
+                  className="rounded-full bg-fuchsia-50 px-2.5 py-1 text-[10px] font-bold text-fuchsia-800 hover:bg-fuchsia-100 cursor-pointer"
+                >
+                  Ví Mule nhiệm vụ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFillV2Scenario('blacklist')}
+                  className="rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-slate-800 cursor-pointer"
+                >
+                  Blacklist SIMO
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFillV2Scenario('hai_quan_legit')}
+                  className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                >
+                  Tên thật &quot;Hải Quân&quot; (Sạch)
+                </button>
               </div>
-              <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+
+              <p className="mt-2.5 text-[11px] font-bold text-slate-600">Danh bạ chuyển nhanh</p>
+              <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
                 {wallet.recent_contacts.map((contact) => {
                   const selected =
                     recipientAccount === contact.phone_or_account &&
@@ -1076,7 +1122,6 @@ function TransferFlow({
                     type="text"
                     placeholder={channel === 'momo' ? 'VD: 0912345678' : 'VD: 19036888999012'}
                     value={recipientAccount}
-                    onPaste={() => setFastPasteDetected(true)}
                     onChange={(e) => {
                       setRecipientAccount(e.target.value);
                       setError('');
@@ -1087,7 +1132,7 @@ function TransferFlow({
 
                 <div>
                   <label className="text-[11px] font-bold text-slate-600" htmlFor="rec-name">
-                    Tên người nhận
+                    Tên gợi nhớ / Người nhận bạn nhập
                   </label>
                   <input
                     id="rec-name"
@@ -1121,7 +1166,7 @@ function TransferFlow({
               <input
                 id="transfer-note"
                 type="text"
-                maxLength={80}
+                maxLength={100}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#A50064] focus:bg-white"
@@ -1162,119 +1207,53 @@ function TransferFlow({
               {formatVnd(amount)}
             </p>
 
-            {riskExplanation && (
-              <div className="mt-3">
-                <RiskInlineHint explanation={riskExplanation} />
+            {/* Kết quả phân tích tự động MIRA V2.2 & Đối chiếu tên thật NAPAS/MoMo (CoP) */}
+            {riskEval && (
+              <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Xác thực Thụ hưởng tự động (MIRA AI)
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-400">
+                    {riskEval.latency_ms}ms
+                  </span>
+                </div>
+
+                <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Chủ TK chính thức:</span>
+                    <span className="font-extrabold text-slate-900">
+                      {riskEval.official_holder_name}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-slate-500">Phân loại pháp lý:</span>
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                        riskEval.account_holder_type === 'CORPORATE_MERCHANT'
+                          ? 'bg-sky-50 text-sky-700'
+                          : 'bg-slate-100 text-slate-700'
+                      )}
+                    >
+                      {riskEval.account_holder_type === 'CORPORATE_MERCHANT'
+                        ? 'Pháp nhân / Tổ chức'
+                        : 'Tài khoản Cá nhân'}
+                    </span>
+                  </div>
+                </div>
+
+                {riskExplanation && (
+                  <div className="mt-2">
+                    <RiskInlineHint explanation={riskExplanation} />
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Bối cảnh bảo vệ MIRA giả lập */}
-            <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                Giả lập tín hiệu điện thoại (chỉ để demo)
-              </p>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextCall = !isInCall;
-                    const nextRecent = nextCall ? false : recentCallEnded5m;
-                    setIsInCall(nextCall);
-                    if (nextCall) setRecentCallEnded5m(false);
-                    setRiskEval(
-                      computeTransferRisk({
-                        is_in_call: nextCall,
-                        recent_call_ended_within_5m: nextRecent,
-                      })
-                    );
-                  }}
-                  className={cn(
-                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
-                    isInCall
-                      ? 'border-rose-300 bg-rose-50 text-rose-700'
-                      : 'border-slate-200 bg-white text-slate-600'
-                  )}
-                >
-                  <PhoneCall className="size-3" /> Đang gọi điện
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextRecent = !recentCallEnded5m;
-                    const nextCall = nextRecent ? false : isInCall;
-                    setRecentCallEnded5m(nextRecent);
-                    if (nextRecent) setIsInCall(false);
-                    setRiskEval(
-                      computeTransferRisk({
-                        is_in_call: nextCall,
-                        recent_call_ended_within_5m: nextRecent,
-                      })
-                    );
-                  }}
-                  className={cn(
-                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
-                    recentCallEnded5m
-                      ? 'border-rose-300 bg-rose-50 text-rose-700'
-                      : 'border-slate-200 bg-white text-slate-600'
-                  )}
-                >
-                  <PhoneOff className="size-3" /> Vừa cúp ≤5p
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !isOffHours;
-                    setIsOffHours(next);
-                    setRiskEval(computeTransferRisk({ is_off_hours: next }));
-                  }}
-                  className={cn(
-                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
-                    isOffHours
-                      ? 'border-amber-300 bg-amber-50 text-amber-700'
-                      : 'border-slate-200 bg-white text-slate-600'
-                  )}
-                >
-                  <Moon className="size-3" /> Đêm khuya 02:15
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !fastPasteDetected;
-                    setFastPasteDetected(next);
-                    setRiskEval(computeTransferRisk({ fast_paste_detected: next }));
-                  }}
-                  className={cn(
-                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
-                    fastPasteDetected
-                      ? 'border-amber-300 bg-amber-50 text-amber-700'
-                      : 'border-slate-200 bg-white text-slate-600'
-                  )}
-                >
-                  <ClipboardPaste className="size-3" /> Dán vội STK
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !recentPhishingAlert30m;
-                  setRecentPhishingAlert30m(next);
-                  setRiskEval(computeTransferRisk({ recent_phishing_alert_30m: next }));
-                }}
-                className={cn(
-                  'mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition cursor-pointer',
-                  recentPhishingAlert30m
-                    ? 'border-amber-300 bg-amber-50 text-amber-700'
-                    : 'border-slate-200 bg-white text-slate-600'
-                )}
-              >
-                <AlertTriangle className="size-3" /> Vừa gặp cảnh báo phishing trong 30p
-              </button>
-
-            </div>
-
             <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-3 text-xs">
               <DetailRow label="Kênh chuyển" value={channel === 'bank' ? bankName : 'Ví MoMo'} />
-              <DetailRow label="Người nhận" value={recipientName.trim()} bold />
+              <DetailRow label="Tên bạn nhập" value={recipientName.trim()} bold />
               <DetailRow
                 label={channel === 'bank' ? 'Số tài khoản' : 'Số điện thoại'}
                 value={recipientAccount.trim()}
@@ -1310,7 +1289,7 @@ function TransferFlow({
           variant={popup}
           explanation={riskExplanation}
           amount={amount}
-          countdown={wakeupCountdown}
+          countdown={coolingOffCountdown}
           onCancelFlow={
             popup === 'final' && riskEval?.action_tier === 'BLOCKED_BLACKLIST'
               ? () => commitTransfer('Bị chặn', riskEval)
@@ -1322,11 +1301,11 @@ function TransferFlow({
             setRecipientName('');
           }}
           onDismissEarly={() => {
-            setEarlyDismissedAcct(recipientAccount.replace(/\s+/g, '').trim());
+            setEarlyDismissedKey(recipientKey);
             setPopup(null);
           }}
-          onHold={handleWakeupEscrowHold}
-          onProceed={handleWakeupConfirmGenuine}
+          onReport={handleCancelAndReportScam}
+          onProceed={handleWarningProceedAnyway}
           onChallengeAnswer={handleChallengeAnswer}
         />
       )}
@@ -2186,7 +2165,6 @@ function ReceiptView({
   }
 
   const isIncoming = tx.direction === 'in';
-  const isHeld = tx.status === 'Tạm giữ 15 phút';
   const isBlocked = tx.status === 'Bị chặn';
 
   return (
@@ -2201,17 +2179,13 @@ function ReceiptView({
                 'flex size-12 items-center justify-center rounded-full',
                 isBlocked
                   ? 'bg-rose-50 text-rose-600'
-                  : isHeld
-                    ? 'bg-amber-50 text-amber-600'
-                    : isIncoming
-                      ? 'bg-emerald-50 text-emerald-600'
-                      : 'bg-pink-50 text-[#A50064]'
+                  : isIncoming
+                    ? 'bg-emerald-50 text-emerald-600'
+                    : 'bg-pink-50 text-[#A50064]'
               )}
             >
               {isBlocked ? (
                 <ShieldBan className="size-6" />
-              ) : isHeld ? (
-                <ShieldAlert className="size-6" />
               ) : isIncoming ? (
                 <ArrowDownLeft className="size-6" />
               ) : (
@@ -2222,17 +2196,11 @@ function ReceiptView({
             <span
               className={cn(
                 'mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold',
-                isBlocked
-                  ? 'bg-rose-50 text-rose-700'
-                  : isHeld
-                    ? 'bg-amber-50 text-amber-800'
-                    : 'bg-emerald-50 text-emerald-700'
+                isBlocked ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
               )}
             >
               {isBlocked ? (
                 <ShieldBan className="size-3.5" />
-              ) : isHeld ? (
-                <ShieldAlert className="size-3.5" />
               ) : (
                 <BadgeCheck className="size-3.5" />
               )}{' '}
@@ -2249,15 +2217,8 @@ function ReceiptView({
 
           {isBlocked && (
             <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] font-semibold text-rose-800">
-              Tài khoản nhận này đã bị Trung tâm An ninh MoMo khóa do liên quan đến hoạt động lừa
-              đảo. Số dư ví của bạn được giữ nguyên 100%.
-            </div>
-          )}
-
-          {isHeld && (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] font-semibold text-amber-900">
-              Giao dịch đang được tạm giữ bảo vệ 15 phút để tránh thất thoát tài sản. Khoản tiền
-              tạm phong tỏa chưa rời khỏi hệ thống MoMo.
+              Tài khoản nhận này nằm trong danh sách đen cảnh báo lừa đảo liên ngân hàng (SIMO / An
+              ninh MoMo). Giao dịch đã bị chặn tự động và số dư ví của bạn được giữ nguyên 100%.
             </div>
           )}
 
@@ -2266,6 +2227,9 @@ function ReceiptView({
             <DetailRow label="Thời gian" value={formatDateTimeVn(tx.created_at)} />
             <DetailRow label="Loại giao dịch" value={tx.category} />
             <DetailRow label="Đối tác / Dịch vụ" value={tx.counterparty} bold />
+            {tx.official_holder_name && (
+              <DetailRow label="Chủ TK chính thức" value={tx.official_holder_name} bold />
+            )}
             <DetailRow label="Tài khoản / Mã" value={tx.counterparty_account} />
             <DetailRow label="Nguồn tiền" value={tx.source_label} />
             {typeof tx.discount_applied === 'number' && tx.discount_applied > 0 && (

@@ -1,0 +1,35 @@
+{
+  "id": "TC-092",
+  "scenario_group": "Authority Impersonation Scam",
+  "description_vi": "Giả danh nhân viên Điện lực yêu cầu cài app giả và chuyển 6.5 triệu tiền cọc công tơ điện mới vào tài khoản cá nhân mới mở.",
+  "sender": {
+    "sender_full_name": "PHAM VAN QUANG",
+    "wallet_balance_vnd": 8900000,
+    "tx_hour_24": 10,
+    "saved_trusted_keys": [
+      "MOMO:0982334455"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "0391223344",
+    "amount_vnd": 6500000,
+    "claimed_recipient_label": "Dien luc EVN thay cong to",
+    "message": "Dong phi thay cong to dien tu",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRAN VAN TAI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 18500000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

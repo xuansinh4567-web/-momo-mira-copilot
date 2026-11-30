@@ -1,0 +1,35 @@
+{
+  "id": "TC-090",
+  "scenario_group": "Phishing URL / Blacklist Scam",
+  "description_vi": "Nạn nhân bị lừa bấm link mở khóa tài khoản ngân hàng do giao dịch bất thường, chuyển 11 triệu vào tài khoản SIMO_BLACKLIST.",
+  "sender": {
+    "sender_full_name": "HOANG MINH QUAN",
+    "wallet_balance_vnd": 12800000,
+    "tx_hour_24": 13,
+    "saved_trusted_keys": [
+      "MOMO:0904889900"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "EXB",
+    "account_number": "140114849887766",
+    "amount_vnd": 11000000,
+    "claimed_recipient_label": "Ho tro mo khoa tai khoan",
+    "message": "Xac minh giao dich mo khoa the",
+    "attached_url": "https://verify-bank-security-vn.com/unlock"
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VAN HUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_BLACKLIST",
+    "momo_tenure_or_first_seen_days": 13,
+    "momo_fan_in_60m": 6,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 64000000,
+    "active_scam_reports": 7
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

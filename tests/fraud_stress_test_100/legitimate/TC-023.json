@@ -1,0 +1,35 @@
+{
+  "id": "TC-023",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Mạnh thường quân chuyển 500k ủng hộ quỹ cứu trợ bão lũ vào tài khoản cá nhân của một nhà báo có uy tín đang nhận 15 lượt quyên góp/giờ.",
+  "sender": {
+    "sender_full_name": "CAO THI MY LINH",
+    "wallet_balance_vnd": 9500000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "MOMO:0903999111"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VCB",
+    "account_number": "0011009988776",
+    "amount_vnd": 500000,
+    "claimed_recipient_label": "Quy tu thien nha bao Hoang",
+    "message": "Linh ung ho ba con vung lu",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN VIET HOANG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1240,
+    "momo_fan_in_60m": 15,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 12400000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

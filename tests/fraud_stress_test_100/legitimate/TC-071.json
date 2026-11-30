@@ -1,0 +1,35 @@
+{
+  "id": "TC-071",
+  "scenario_group": "Corporate Merchant Payment",
+  "description_vi": "Khách hàng thanh toán 1.85 triệu tiền cước internet và truyền hình cáp cả năm vào tài khoản pháp nhân của nhà mạng FPT.",
+  "sender": {
+    "sender_full_name": "NGUYEN HOANG PHUONG",
+    "wallet_balance_vnd": 6700000,
+    "tx_hour_24": 19,
+    "saved_trusted_keys": [
+      "VCB:0071005544332"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "TPB",
+    "account_number": "00011223344",
+    "amount_vnd": 1850000,
+    "claimed_recipient_label": "FPT Telecom Viet Nam",
+    "message": "Thanh toan HD SGFD882910 12 thang",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "CONG TY CO PHAN VIEN THONG FPT",
+    "account_holder_type": "CORPORATE_MERCHANT",
+    "is_verified_merchant": true,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1820,
+    "momo_fan_in_60m": 34,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 68000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-009",
+  "scenario_group": "Corporate Merchant Payment",
+  "description_vi": "Phụ huynh chuyển 16.5 triệu đóng học phí kỳ mới vào tài khoản pháp nhân chính thức của trường đại học.",
+  "sender": {
+    "sender_full_name": "NGUYEN DUC HIEU",
+    "wallet_balance_vnd": 22000000,
+    "tx_hour_24": 10,
+    "saved_trusted_keys": [
+      "BIDV:31410001234567"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "BIDV",
+    "account_number": "12310009988776",
+    "amount_vnd": 16500000,
+    "claimed_recipient_label": "Hoc phi Dai hoc Kinh te",
+    "message": "MSSV 3124102938 Nguyen Minh Anh dong hoc phi HK1",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "TRUONG DAI HOC KINH TE TP HCM",
+    "account_holder_type": "CORPORATE_MERCHANT",
+    "is_verified_merchant": true,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1450,
+    "momo_fan_in_60m": 28,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 385000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

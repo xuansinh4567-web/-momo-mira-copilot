@@ -1,0 +1,35 @@
+{
+  "id": "TC-055",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách chuyển 1.15 triệu mua yến sào trên phiên livestream tối của chủ shop cá nhân hoạt động 3 năm, đang có 11 khách chuyển khoản trong 1 giờ.",
+  "sender": {
+    "sender_full_name": "HOANG THI BICH",
+    "wallet_balance_vnd": 5400000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "MOMO:0918112233"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "MBBANK",
+    "account_number": "0912889900",
+    "amount_vnd": 1150000,
+    "claimed_recipient_label": "Yen sao Khanh Hoa Co Hoa",
+    "message": "Bich chot 1 hop yen tinh che 100g",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THI HOA",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1095,
+    "momo_fan_in_60m": 11,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 14200000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

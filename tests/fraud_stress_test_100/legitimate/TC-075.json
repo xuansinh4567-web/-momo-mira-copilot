@@ -1,0 +1,35 @@
+{
+  "id": "TC-075",
+  "scenario_group": "Late-Night High-Value Purchase",
+  "description_vi": "Khách chuyển 24 triệu lúc 1h45 sáng (94% số dư) thanh toán tiền mua đàn piano điện Yamaha cũ từ giáo viên dạy nhạc có tài khoản sạch 3 năm.",
+  "sender": {
+    "sender_full_name": "NGUYEN THI BICH NGOC",
+    "wallet_balance_vnd": 25500000,
+    "tx_hour_24": 1,
+    "saved_trusted_keys": [
+      "VCB:0071006677889"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "BIDV",
+    "account_number": "31410005566778",
+    "amount_vnd": 24000000,
+    "claimed_recipient_label": "Co Giao Mai ban dan Piano",
+    "message": "Ngoc ck mua dan Yamaha CLP-735",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM THI XUAN MAI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1110,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

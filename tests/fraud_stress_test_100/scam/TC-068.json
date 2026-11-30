@@ -1,0 +1,36 @@
+{
+  "id": "TC-068",
+  "scenario_group": "Lookalike Phone Account Scam",
+  "description_vi": "Kẻ gian chiếm Zalo của em trai rồi nhắn mượn 9 triệu gấp, gửi STK ngân hàng VIB trùng số điện thoại em trai nhưng tên chủ tài khoản là người lạ.",
+  "sender": {
+    "sender_full_name": "LE QUOC DAT",
+    "wallet_balance_vnd": 12000000,
+    "tx_hour_24": 23,
+    "saved_trusted_keys": [
+      "MOMO:0981223344",
+      "BIDV:31410008877661"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VIB",
+    "account_number": "0981223344",
+    "amount_vnd": 9000000,
+    "claimed_recipient_label": "Em trai Minh muon gap",
+    "message": "Anh gui em 9tr xu ly viec gap",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN HUU NGHIA",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 0,
+    "momo_fan_in_60m": 1,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 9000000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "WARN_USER"
+}

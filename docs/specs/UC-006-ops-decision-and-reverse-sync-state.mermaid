@@ -1,8 +1,0 @@
-stateDiagram-v2
-    [*] --> Waiting : Ca cảnh báo mới từ Phân hệ 1
-    Waiting --> Approved : AF-02 (Bấm [Duyệt cho qua])
-    Waiting --> BlockedAndRefunded : AF-01 (Bấm [Chặn & Hoàn tiền Bảo vệ])
-    Waiting --> Blacklisted : Main Flow (Bấm [Chặn, Hoàn tiền & Blacklist STK])
-    Approved --> [*] : Hoàn tất chuyển tiền & Báo an toàn về Ví MoMo
-    BlockedAndRefunded --> [*] : Hoàn tiền 100% về Ví MoMo
-    Blacklisted --> [*] : Hoàn tiền 100% & Khóa vĩnh viễn STK đích (RULE-09)

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoMo MIRA V2.2 — Tổng Quan Kiến Trúc & Kết Quả 300 Kịch Bản</title>
+  <style>
+    :root { --momo: #A50064; --momo-light: #FDF0F7; --ink: #0F172A; --muted: #475569; --ok: #059669; --warn: #D97706; --danger: #E11D48; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F8FAFC; color: var(--ink); line-height: 1.6; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+    .hero { background: linear-gradient(135deg, #A50064 0%, #D82D8B 100%); color: #fff; border-radius: 24px; padding: 32px; box-shadow: 0 16px 40px rgba(165, 0, 100, 0.2); }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.25; }
+    h2 { margin: 32px 0 12px; font-size: 20px; color: var(--momo); }
+    .card { background: #fff; border: 1px solid #E2E8F0; border-radius: 18px; padding: 22px; margin-top: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+    .stat { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px; text-align: center; }
+    .stat strong { display: block; font-size: 28px; color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #E2E8F0; padding: 10px 12px; text-align: left; }
+    th { background: var(--momo-light); color: var(--momo); font-weight: 700; }
+    code { background: #F1F5F9; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge">Phiên bản Chính thức trên Main · V2.2 Hardened</span>
+      <h1>MoMo MIRA — Trợ Lý AI Chống Gian Lận &amp; Giả Mạo Cho Người Dùng Cá Nhân</h1>
+      <p style="margin:0;opacity:0.95;">Tự động hóa phân tích rủi ro Fintech ở tầng ngầm (dưới 10ms), bảo vệ trực tiếp hàng chục triệu người dùng MoMo ngay 10 giây trước khi tiền rời khỏi ví — không báo nhầm giờ khuya, không treo tiền chờ duyệt tay.</p>
+    </div>
+
+    <h2>1. Kết Quả Kiểm Chứng Thực Nghiệm 300 Kịch Bản Độc Lập</h2>
+    <div class="grid-3">
+      <div class="stat">
+        <strong>150 / 150</strong>
+        <span>Giao dịch Hợp pháp đi qua mượt mà (0% báo động giả)</span>
+      </div>
+      <div class="stat">
+        <strong style="color:#A50064;">150 / 150</strong>
+        <span>Kịch bản Lừa đảo &amp; Lách luật bị phát hiện (&gt;= 65/100)</span>
+      </div>
+      <div class="stat">
+        <strong style="color:#0284C7;">&lt;= 10ms</strong>
+        <span>Độ trễ thực thi trung bình trên mỗi lệnh chuyển</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Bộ Đề Kiểm Thử (Trong thư mục <code>tests/</code>)</th>
+            <th>Đặc Điểm Kịch Bản</th>
+            <th>Hợp Pháp</th>
+            <th>Lừa Đảo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>benchmark_batch1_100</code></td>
+            <td>100 ca tiếng Việt có dấu: mua đồ đêm vét ví, tự chuyển bank, tiểu thương chợ sỉ, giả Công an/Thuế/EVN, Mule CTV</td>
+            <td>50 / 50</td>
+            <td>50 / 50</td>
+          </tr>
+          <tr>
+            <td><code>fraud_stress_test_100</code></td>
+            <td>100 ca chuyển khoản NAPAS 24/7 gõ không dấu, trùng SĐT khác ngân hàng, đặt cọc vé/resort giả</td>
+            <td>50 / 50</td>
+            <td>50 / 50</td>
+          </tr>
+          <tr>
+            <td><code>adversarial_self_test_100</code></td>
+            <td>100 ca phản biện éo le nhất: lách chữ <code>C.o.n.g A.n</code>, tên thật <code>PHAM HAI QUAN</code>, giả Shipper GHTK, Punycode, chiếm quyền ví bạn thân (ATO)</td>
+            <td>50 / 50</td>
+            <td>50 / 50</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Công Thức Chấm Điểm 3 Nhóm Khách Quan (0–100)</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Gate 1 (100/100 — Chặn cứng):</strong> Danh sách đen liên ngân hàng <code>SIMO_BLACKLIST</code>.</li>
+        <li><strong>Gate 2 (0/100 — Luồng xanh 0s):</strong> Merchant xác thực, Pháp nhân lâu năm sạch, Tự chuyển chính chủ sạch, hoặc Danh bạ tin cậy không có dấu hiệu bị hack chiếm quyền (ATO).</li>
+        <li><strong>Nhóm A — Dòng Tiền Mạng Lưới (0–45đ):</strong> Tách rạch ròi <code>MOMO_ON_US</code> (đo <code>fan_in_60m</code> + tỷ lệ rút tẩu tán <code>cashout_15m</code>) và <code>NAPAS_OFF_US</code> (đo tốc độ gom tiền từ nhiều ví MoMo ra tài khoản lạ).</li>
+        <li><strong>Nhóm B — Hồ Sơ &amp; Tố Cáo Cộng Đồng (0–40đ):</strong> Tài khoản Zero-day mới mở + Danh sách theo dõi SIMO + Tố cáo lừa đảo thời gian thực (Crowd-Immunity).</li>
+        <li><strong>Nhóm C — Giả Mạo Pháp Nhân, Lệch Tên CoP &amp; URL Độc Hại (0–35đ):</strong> Bắt mạo danh cơ quan/doanh nghiệp trên TK cá nhân (miễn trừ tên khai sinh thật), đối chiếu tên thụ hưởng NAPAS (<code>Confirmation of Payee</code>), giải mã chữ lách luật và quét cấu trúc URL độc hại.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

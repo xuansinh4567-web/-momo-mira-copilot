@@ -1,0 +1,35 @@
+{
+  "id": "TC-003",
+  "scenario_group": "Task and Mule Account Scam",
+  "description_vi": "Nạn nhân làm nhiệm vụ hoàn tiền TikTok chuyển 8.5 triệu vào ví nội bộ trung gian đang nhận tiền từ nhiều ví lạ và rút sạch ngay.",
+  "sender": {
+    "sender_full_name": "TRAN THI MAI ANH",
+    "wallet_balance_vnd": 9000000,
+    "tx_hour_24": 21,
+    "saved_trusted_keys": [
+      "MOMO:0909123456"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0359887766",
+    "amount_vnd": 8500000,
+    "claimed_recipient_label": "Ke toan nhiem vu TikTok VIP",
+    "message": "CTV 8821 nap don hang cap 4",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN HUU TAI",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 5,
+    "momo_fan_in_60m": 9,
+    "on_us_cashout_ratio_15m": 0.98,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

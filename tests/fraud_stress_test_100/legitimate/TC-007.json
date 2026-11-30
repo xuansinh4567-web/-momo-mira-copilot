@@ -1,0 +1,35 @@
+{
+  "id": "TC-007",
+  "scenario_group": "Livestream Shop / Wholesale",
+  "description_vi": "Khách hàng chuyển 420k mua quần áo trên phiên livestream của shop uy tín lâu năm đang nhận 12 đơn liên tục trong 1 giờ.",
+  "sender": {
+    "sender_full_name": "HUYNH THI THAO VY",
+    "wallet_balance_vnd": 3100000,
+    "tx_hour_24": 20,
+    "saved_trusted_keys": [
+      "MOMO:0908776655"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VPB",
+    "account_number": "204958671",
+    "amount_vnd": 420000,
+    "claimed_recipient_label": "Shop Linh Boutique Live",
+    "message": "Vy 0908 chot don ma A12 va B05",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGUYEN THUY LINH",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 780,
+    "momo_fan_in_60m": 12,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 5100000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

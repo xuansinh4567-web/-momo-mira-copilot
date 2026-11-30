@@ -1,0 +1,35 @@
+{
+  "id": "TC-069",
+  "scenario_group": "Self-Transfer Own Bank Account",
+  "description_vi": "Người dùng chuyển 18.5 triệu (100% số dư ví) về tài khoản VietinBank chính chủ của mình.",
+  "sender": {
+    "sender_full_name": "PHAM THI NGOC DIEP",
+    "wallet_balance_vnd": 18500000,
+    "tx_hour_24": 13,
+    "saved_trusted_keys": [
+      "CTG:102877665544"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "CTG",
+    "account_number": "102877665544",
+    "amount_vnd": 18500000,
+    "claimed_recipient_label": "VietinBank cua Diep",
+    "message": "Rut tien ve tai khoan ca nhan",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM THI NGOC DIEP",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 840,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "TC-073",
+  "scenario_group": "Micro-Payment New Account",
+  "description_vi": "Khách hàng trả 120k tiền cắt tóc cho tiệm tóc nam bình dân mới mở tài khoản nhận QR được 1 ngày.",
+  "sender": {
+    "sender_full_name": "DANG MINH KHOA",
+    "wallet_balance_vnd": 3200000,
+    "tx_hour_24": 18,
+    "saved_trusted_keys": [
+      "MOMO:0903881122"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VCB",
+    "account_number": "1048990011",
+    "amount_vnd": 120000,
+    "claimed_recipient_label": "Barber Shop anh Tuan",
+    "message": "Tra tien cat toc va goi dau",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "LE ANH TUAN",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 1,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 380000,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

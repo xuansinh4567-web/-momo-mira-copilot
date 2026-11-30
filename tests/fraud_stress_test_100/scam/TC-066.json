@@ -1,0 +1,35 @@
+{
+  "id": "TC-066",
+  "scenario_group": "Deposit / Ticket Scam",
+  "description_vi": "Khách chuyển 3 triệu đặt cọc mua chó cảnh Poodle thuần chủng giá rẻ trên TikTok vào STK mới tinh có 2 báo cáo lừa cọc thú cưng.",
+  "sender": {
+    "sender_full_name": "HUYNH MINH ANH",
+    "wallet_balance_vnd": 4500000,
+    "tx_hour_24": 15,
+    "saved_trusted_keys": [
+      "MOMO:0932445566"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "SHB",
+    "account_number": "1029988771",
+    "amount_vnd": 3000000,
+    "claimed_recipient_label": "Trai cho canh Sai Gon",
+    "message": "Coc be Poodle Teacup mau nau do",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "PHAM VAN TUNG",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 4,
+    "momo_fan_in_60m": 3,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 8500000,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}

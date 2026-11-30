@@ -1,0 +1,35 @@
+{
+  "id": "TC-031",
+  "scenario_group": "Late-Night High-Value Purchase",
+  "description_vi": "Nhiếp ảnh gia chuyển 27 triệu lúc 2h15 sáng (96% số dư) mua ống kính máy ảnh Sony GM cũ từ người chơi ảnh lâu năm trên hội nhóm.",
+  "sender": {
+    "sender_full_name": "TRAN DUC ANH",
+    "wallet_balance_vnd": 28100000,
+    "tx_hour_24": 2,
+    "saved_trusted_keys": [
+      "MOMO:0904112233"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "ACB",
+    "account_number": "16889922",
+    "amount_vnd": 27000000,
+    "claimed_recipient_label": "Anh Kiet ban lens Sony",
+    "message": "Duc Anh ck mua lens 70-200 GM2",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "LY TUAN KIET",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 820,
+    "momo_fan_in_60m": 0,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

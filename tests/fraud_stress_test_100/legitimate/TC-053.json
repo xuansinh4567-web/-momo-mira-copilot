@@ -1,0 +1,35 @@
+{
+  "id": "TC-053",
+  "scenario_group": "Group Fund / Treasurer",
+  "description_vi": "Đồng nghiệp chuyển 250k tiền tiệc tất niên phòng Marketing vào ví trưởng nhóm đang gom tiền từ 12 người quen.",
+  "sender": {
+    "sender_full_name": "LE THI THAO",
+    "wallet_balance_vnd": 6200000,
+    "tx_hour_24": 16,
+    "saved_trusted_keys": [
+      "MOMO:0909556611"
+    ]
+  },
+  "transfer": {
+    "channel_type": "MOMO_ON_US",
+    "bank_or_wallet_code": "MOMO",
+    "account_number": "0909556611",
+    "amount_vnd": 250000,
+    "claimed_recipient_label": "Quynh Anh gom tien YEP",
+    "message": "Thao dong tien tiec tat nien phong MKT",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "DOAN QUYNH ANH",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "CLEAN",
+    "momo_tenure_or_first_seen_days": 870,
+    "momo_fan_in_60m": 12,
+    "on_us_cashout_ratio_15m": 0.04,
+    "off_us_60m_volume_vnd": 0,
+    "active_scam_reports": 0
+  },
+  "ground_truth": "LEGITIMATE",
+  "expected_enterprise_action": "ALLOW_SMOOTHLY"
+}

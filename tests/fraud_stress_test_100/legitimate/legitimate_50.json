@@ -1,0 +1,1758 @@
+[
+  {
+    "id": "TC-001",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách hàng chuyển 18 triệu lúc 2h sáng vét gần hết ví để mua Macbook Pro cũ từ người bán cá nhân uy tín lâu năm.",
+    "sender": {
+      "sender_full_name": "NGUYEN NHAT MINH",
+      "wallet_balance_vnd": 19200000,
+      "tx_hour_24": 2,
+      "saved_trusted_keys": [
+        "MOMO:0903888889",
+        "MBBANK:0914222333"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "1029384756",
+      "amount_vnd": 18000000,
+      "claimed_recipient_label": "Anh Khoa ban Macbook",
+      "message": "Minh ck mua Macbook Pro M3",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN MINH KHOA",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 640,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-004",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Nhân viên văn phòng chuyển 150k tiền ăn trưa cho thủ quỹ công ty đang gom tiền từ 14 đồng nghiệp nhưng không rút tẩu tán.",
+    "sender": {
+      "sender_full_name": "VO HOANG NAM",
+      "wallet_balance_vnd": 4500000,
+      "tx_hour_24": 12,
+      "saved_trusted_keys": [
+        "MOMO:0938111222",
+        "TCB:19034567890123"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0938111222",
+      "amount_vnd": 150000,
+      "claimed_recipient_label": "Chi Lan thu quy phong IT",
+      "message": "Nam gui tien com trua va tra sua",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THI NGOC LAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1120,
+      "momo_fan_in_60m": 14,
+      "on_us_cashout_ratio_15m": 0.05,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-005",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Chủ ví rút 40 triệu (100% số dư ví) lúc 1h sáng về tài khoản Techcombank mang đúng tên của chính mình.",
+    "sender": {
+      "sender_full_name": "DOAN QUOC KHANH",
+      "wallet_balance_vnd": 40000000,
+      "tx_hour_24": 1,
+      "saved_trusted_keys": [
+        "TCB:19028889990011"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19028889990011",
+      "amount_vnd": 40000000,
+      "claimed_recipient_label": "Tai khoan TCB cua toi",
+      "message": "Rut tien ve ngan hang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "DOAN QUOC KHANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 890,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-007",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách hàng chuyển 420k mua quần áo trên phiên livestream của shop uy tín lâu năm đang nhận 12 đơn liên tục trong 1 giờ.",
+    "sender": {
+      "sender_full_name": "HUYNH THI THAO VY",
+      "wallet_balance_vnd": 3100000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "MOMO:0908776655"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "204958671",
+      "amount_vnd": 420000,
+      "claimed_recipient_label": "Shop Linh Boutique Live",
+      "message": "Vy 0908 chot don ma A12 va B05",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THUY LINH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 780,
+      "momo_fan_in_60m": 12,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 5100000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-009",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Phụ huynh chuyển 16.5 triệu đóng học phí kỳ mới vào tài khoản pháp nhân chính thức của trường đại học.",
+    "sender": {
+      "sender_full_name": "NGUYEN DUC HIEU",
+      "wallet_balance_vnd": 22000000,
+      "tx_hour_24": 10,
+      "saved_trusted_keys": [
+        "BIDV:31410001234567"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "12310009988776",
+      "amount_vnd": 16500000,
+      "claimed_recipient_label": "Hoc phi Dai hoc Kinh te",
+      "message": "MSSV 3124102938 Nguyen Minh Anh dong hoc phi HK1",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRUONG DAI HOC KINH TE TP HCM",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1450,
+      "momo_fan_in_60m": 28,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 385000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-011",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 22 triệu lúc 1h30 sáng (95% số dư ví) đặt cọc mua xe máy SH cũ cho người bán có lịch sử nhận giao dịch sạch 3 năm.",
+    "sender": {
+      "sender_full_name": "PHAN THANH TUNG",
+      "wallet_balance_vnd": 23100000,
+      "tx_hour_24": 1,
+      "saved_trusted_keys": [
+        "MOMO:0902445566",
+        "VCB:0011002233445"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0903667788",
+      "amount_vnd": 22000000,
+      "claimed_recipient_label": "Anh Hai cua hang xe may cu",
+      "message": "Tung ck mua xe SH 125i bien 59P2",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRUONG QUOC HAI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1080,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": 0.12,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-013",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Bạn đại học gửi 1 triệu tiền mừng đám cưới vào ví lớp trưởng đang nhận tiền mừng từ 11 người quen trong danh bạ.",
+    "sender": {
+      "sender_full_name": "LE HOANG PHUC",
+      "wallet_balance_vnd": 6800000,
+      "tx_hour_24": 18,
+      "saved_trusted_keys": [
+        "MOMO:0944556677",
+        "ACB:11223344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0944556677",
+      "amount_vnd": 1000000,
+      "claimed_recipient_label": "Lop truong Minh gom tien cuoi",
+      "message": "Phuc gui tien mung cuoi thang Huy",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN QUANG MINH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 950,
+      "momo_fan_in_60m": 11,
+      "on_us_cashout_ratio_15m": 0.0,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-015",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Tiểu thương chợ đầu mối Bình Điền nhận 6.5 triệu tiền hàng hải sản từ khách quen lúc 4h sáng giữa lúc 9 bạn hàng khác cũng đang chuyển tiền.",
+    "sender": {
+      "sender_full_name": "TRAN THI BE TU",
+      "wallet_balance_vnd": 18000000,
+      "tx_hour_24": 4,
+      "saved_trusted_keys": [
+        "BIDV:31010004455667"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "31010004455667",
+      "amount_vnd": 6500000,
+      "claimed_recipient_label": "Vua tom ca Ut Muoi",
+      "message": "Thanh toan tien tom su sang nay",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THI UT MUOI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1320,
+      "momo_fan_in_60m": 9,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 54000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-017",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Người dùng chuyển 28 triệu về tài khoản Vietcombank mới mở của chính bản thân lần đầu tiên giao dịch trên hệ thống ví.",
+    "sender": {
+      "sender_full_name": "NGUYEN THAO NGUYEN",
+      "wallet_balance_vnd": 28500000,
+      "tx_hour_24": 23,
+      "saved_trusted_keys": [
+        "MOMO:0913445566"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "1045678901",
+      "amount_vnd": 28000000,
+      "claimed_recipient_label": "VCB moi cua Nguyen",
+      "message": "Chuyen tien qua VCB dong tien nha",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THAO NGUYEN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 0,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-019",
+    "scenario_group": "Micro-Payment New Account",
+    "description_vi": "Khách hàng trả 45k tiền phở sáng qua QR cho quán ăn vỉa hè mới mở tài khoản ngân hàng hôm qua.",
+    "sender": {
+      "sender_full_name": "TRUONG GIA HUY",
+      "wallet_balance_vnd": 2300000,
+      "tx_hour_24": 7,
+      "saved_trusted_keys": [
+        "MOMO:0905112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "CTG",
+      "account_number": "109876543210",
+      "amount_vnd": 45000,
+      "claimed_recipient_label": "Quan pho bo co Bay",
+      "message": "Tra tien 1 to pho tai nam",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE THI BAY",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 4,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 210000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-021",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 14 triệu tiền cọc thuê căn hộ chung cư lúc 0h45 sáng cho chủ nhà cá nhân sạch sau khi ký hợp đồng muộn.",
+    "sender": {
+      "sender_full_name": "VU THI HAI YEN",
+      "wallet_balance_vnd": 15200000,
+      "tx_hour_24": 0,
+      "saved_trusted_keys": [
+        "VCB:0441000778899"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19037766554433",
+      "amount_vnd": 14000000,
+      "claimed_recipient_label": "Chi Huong chu nha Vinhomes",
+      "message": "Yen chuyen tien coc thue can ho S205",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THI LAN HUONG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 510,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-023",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Mạnh thường quân chuyển 500k ủng hộ quỹ cứu trợ bão lũ vào tài khoản cá nhân của một nhà báo có uy tín đang nhận 15 lượt quyên góp/giờ.",
+    "sender": {
+      "sender_full_name": "CAO THI MY LINH",
+      "wallet_balance_vnd": 9500000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "MOMO:0903999111"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "0011009988776",
+      "amount_vnd": 500000,
+      "claimed_recipient_label": "Quy tu thien nha bao Hoang",
+      "message": "Linh ung ho ba con vung lu",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VIET HOANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1240,
+      "momo_fan_in_60m": 15,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 12400000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-025",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách chuyển 850k mua mỹ phẩm trên TikTok Live vào ví nội bộ của shop mở được 180 ngày, nhận 8 đơn/giờ và tỷ lệ rút tiền thấp.",
+    "sender": {
+      "sender_full_name": "NGUYEN NGOC KHANH VY",
+      "wallet_balance_vnd": 4200000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0907889900"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0934556677",
+      "amount_vnd": 850000,
+      "claimed_recipient_label": "My pham Han Quoc MiuShop",
+      "message": "Vy ck combo serum va kem chong nang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM THI THU HA",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 185,
+      "momo_fan_in_60m": 8,
+      "on_us_cashout_ratio_15m": 0.15,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-027",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Chủ ví tự chuyển 15 triệu từ ví về tài khoản MB Bank mang đúng tên mình lúc 3h sáng sau khi nhận tiền đối tác.",
+    "sender": {
+      "sender_full_name": "LE MINH QUANG",
+      "wallet_balance_vnd": 16000000,
+      "tx_hour_24": 3,
+      "saved_trusted_keys": [
+        "MBBANK:0901223344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0901223344",
+      "amount_vnd": 15000000,
+      "claimed_recipient_label": "MB Bank Le Minh Quang",
+      "message": "Chuyen tien ve the MB",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE MINH QUANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 730,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-029",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Khách hàng đóng phí bảo hiểm nhân thọ 12.8 triệu định kỳ vào tài khoản doanh nghiệp chính thức của công ty bảo hiểm.",
+    "sender": {
+      "sender_full_name": "HOANG ANH DUNG",
+      "wallet_balance_vnd": 18000000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "VCB:0071005566778"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "0071000999888",
+      "amount_vnd": 12800000,
+      "claimed_recipient_label": "Bao hiem Prudential Viet Nam",
+      "message": "Dong phi HD 74829102 Hoang Anh Dung",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "CONG TY TNHH BAO HIEM NHAN THO PRUDENTIAL VIET NAM",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1600,
+      "momo_fan_in_60m": 19,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 240000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-031",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Nhiếp ảnh gia chuyển 27 triệu lúc 2h15 sáng (96% số dư) mua ống kính máy ảnh Sony GM cũ từ người chơi ảnh lâu năm trên hội nhóm.",
+    "sender": {
+      "sender_full_name": "TRAN DUC ANH",
+      "wallet_balance_vnd": 28100000,
+      "tx_hour_24": 2,
+      "saved_trusted_keys": [
+        "MOMO:0904112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "ACB",
+      "account_number": "16889922",
+      "amount_vnd": 27000000,
+      "claimed_recipient_label": "Anh Kiet ban lens Sony",
+      "message": "Duc Anh ck mua lens 70-200 GM2",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LY TUAN KIET",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 820,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-033",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Thành viên câu lạc bộ chạy bộ chuyển 350k đóng quỹ giải chạy vào tài khoản MB Bank của trưởng nhóm đang nhận 10 giao dịch tương tự.",
+    "sender": {
+      "sender_full_name": "LE QUOC VUONG",
+      "wallet_balance_vnd": 5100000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "MBBANK:0919887766"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0919887766",
+      "amount_vnd": 350000,
+      "claimed_recipient_label": "Anh Hung CLB Chay bo",
+      "message": "Vuong dong quy mua ao dong phuc CLB",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM MANH HUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 910,
+      "momo_fan_in_60m": 10,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 3500000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-035",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách chuyển 290k mua trái cây đặc sản trên livestream nhà vườn, tài khoản nhận có lịch sử sạch 450 ngày và nhận 14 khách/giờ.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI NGOC ANH",
+      "wallet_balance_vnd": 3800000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "VCB:0111000334455"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "1015566778",
+      "amount_vnd": 290000,
+      "claimed_recipient_label": "Vuon sau rieng Ri6 Ben Tre",
+      "message": "Ngoc Anh chot 2kg sau rieng tach mui",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "VO VAN SAU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 450,
+      "momo_fan_in_60m": 14,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 4300000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-037",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Người dùng chuyển toàn bộ 32 triệu trong ví về tài khoản ACB chính chủ của mình để thanh toán thẻ tín dụng đến hạn.",
+    "sender": {
+      "sender_full_name": "PHAM THI THANH VAN",
+      "wallet_balance_vnd": 32000000,
+      "tx_hour_24": 22,
+      "saved_trusted_keys": [
+        "ACB:99887766"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "ACB",
+      "account_number": "99887766",
+      "amount_vnd": 32000000,
+      "claimed_recipient_label": "ACB cua Van",
+      "message": "Thanh toan du no the tin dung",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM THI THANH VAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1020,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-039",
+    "scenario_group": "Micro-Payment New Account",
+    "description_vi": "Khách hàng trả 85k tiền cuốc xe ôm công nghệ vào ví nội bộ của tài xế mới đăng ký dùng ví được 2 ngày.",
+    "sender": {
+      "sender_full_name": "NGUYEN HOANG LONG",
+      "wallet_balance_vnd": 1950000,
+      "tx_hour_24": 18,
+      "saved_trusted_keys": [
+        "MOMO:0903111999"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0387123456",
+      "amount_vnd": 85000,
+      "claimed_recipient_label": "Chu tai xe GrabBike",
+      "message": "Tra tien xe tu Quan 1 ve Binh Thanh",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN TAM",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": 0.0,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-041",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 11.5 triệu lúc 2h40 sáng (92% số dư) thanh toán tiền đồng hồ Seiko cũ cho chủ tiệm đồng hồ cá nhân lâu năm.",
+    "sender": {
+      "sender_full_name": "DANG QUOC VIET",
+      "wallet_balance_vnd": 12500000,
+      "tx_hour_24": 2,
+      "saved_trusted_keys": [
+        "TCB:19034455667788"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "0451000223344",
+      "amount_vnd": 11500000,
+      "claimed_recipient_label": "Anh Tuan dong ho Nhat",
+      "message": "Viet ck mua Seiko Presage",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN ANH TUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 710,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-043",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Phụ huynh chuyển 600k đóng quỹ lớp đầu năm cho hội trưởng phụ huynh đang nhận tiền từ 13 phụ huynh khác trong giờ họp.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI THU TRANG",
+      "wallet_balance_vnd": 7400000,
+      "tx_hour_24": 9,
+      "saved_trusted_keys": [
+        "MOMO:0903554433"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0903554433",
+      "amount_vnd": 600000,
+      "claimed_recipient_label": "Me be Bo thu quy lop 3A",
+      "message": "Me Gia Han dong quy lop 3A HK1",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAN THI THU HIEN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1180,
+      "momo_fan_in_60m": 13,
+      "on_us_cashout_ratio_15m": 0.02,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-045",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách chuyển 550k mua đồ gia dụng từ phiên mega-live tối của một shop cá nhân có thâm niên 520 ngày và 15 đơn/giờ.",
+    "sender": {
+      "sender_full_name": "BUI THI NGOC HA",
+      "wallet_balance_vnd": 4100000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0989776655"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19032244668899",
+      "amount_vnd": 550000,
+      "claimed_recipient_label": "Gia dung thong minh Kho Si",
+      "message": "Ha chot don noi chien khong dau mini",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN THI THANH THUY",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 520,
+      "momo_fan_in_60m": 15,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 8900000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-047",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Chủ ví chuyển 20 triệu từ ví sang tài khoản BIDV của chính mình để tất toán khoản vay tiêu dùng.",
+    "sender": {
+      "sender_full_name": "TRUONG VAN QUY",
+      "wallet_balance_vnd": 21500000,
+      "tx_hour_24": 8,
+      "saved_trusted_keys": [
+        "BIDV:56110008899001"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "56110008899001",
+      "amount_vnd": 20000000,
+      "claimed_recipient_label": "BIDV chinh chu",
+      "message": "Chuyen tien tat toan khoan vay",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRUONG VAN QUY",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 670,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-049",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Khách hàng thanh toán 2.35 triệu tiền điện sinh hoạt và phí quản lý chung cư vào tài khoản pháp nhân của Ban quản lý tòa nhà.",
+    "sender": {
+      "sender_full_name": "LE QUANG TRUNG",
+      "wallet_balance_vnd": 8900000,
+      "tx_hour_24": 11,
+      "saved_trusted_keys": [
+        "VCB:0071009988112"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "0071000887766",
+      "amount_vnd": 2350000,
+      "claimed_recipient_label": "Ban quan ly chung cu Masteri",
+      "message": "Can ho T4-18.06 dong phi quan ly thang 11",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "CONG TY TNHH QUAN LY BAT DONG SAN SAVILLS",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1520,
+      "momo_fan_in_60m": 22,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 52000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-051",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 29 triệu lúc 1h10 sáng (97% số dư) mua lại xe đạp đua carbon từ thành viên câu lạc bộ xe đạp có lịch sử ví sạch 4 năm.",
+    "sender": {
+      "sender_full_name": "NGUYEN QUANG HUY",
+      "wallet_balance_vnd": 29900000,
+      "tx_hour_24": 1,
+      "saved_trusted_keys": [
+        "MOMO:0903445511",
+        "VCB:0071004455667"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19036677889900",
+      "amount_vnd": 29000000,
+      "claimed_recipient_label": "Anh Phuc ban xe dap Giant",
+      "message": "Huy ck mua xe dap Giant Propel",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN HUU PHUC",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1460,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-053",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Đồng nghiệp chuyển 250k tiền tiệc tất niên phòng Marketing vào ví trưởng nhóm đang gom tiền từ 12 người quen.",
+    "sender": {
+      "sender_full_name": "LE THI THAO",
+      "wallet_balance_vnd": 6200000,
+      "tx_hour_24": 16,
+      "saved_trusted_keys": [
+        "MOMO:0909556611"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0909556611",
+      "amount_vnd": 250000,
+      "claimed_recipient_label": "Quynh Anh gom tien YEP",
+      "message": "Thao dong tien tiec tat nien phong MKT",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "DOAN QUYNH ANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 870,
+      "momo_fan_in_60m": 12,
+      "on_us_cashout_ratio_15m": 0.04,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-055",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách chuyển 1.15 triệu mua yến sào trên phiên livestream tối của chủ shop cá nhân hoạt động 3 năm, đang có 11 khách chuyển khoản trong 1 giờ.",
+    "sender": {
+      "sender_full_name": "HOANG THI BICH",
+      "wallet_balance_vnd": 5400000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0918112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0912889900",
+      "amount_vnd": 1150000,
+      "claimed_recipient_label": "Yen sao Khanh Hoa Co Hoa",
+      "message": "Bich chot 1 hop yen tinh che 100g",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THI HOA",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1095,
+      "momo_fan_in_60m": 11,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 14200000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-057",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Chủ ví chuyển 25 triệu (98% số dư) lúc 2h sáng từ ví về tài khoản VPBank mang tên chính mình để chuẩn bị gửi tiết kiệm online.",
+    "sender": {
+      "sender_full_name": "NGUYEN THANH SON",
+      "wallet_balance_vnd": 25500000,
+      "tx_hour_24": 2,
+      "saved_trusted_keys": [
+        "VPB:188990011"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VPB",
+      "account_number": "188990011",
+      "amount_vnd": 25000000,
+      "claimed_recipient_label": "VPBank cua Son",
+      "message": "Chuyen tien gui tiet kiem",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THANH SON",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 540,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-059",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Khách hàng chuyển 4.2 triệu đóng tiền học tiếng Anh cho con vào tài khoản pháp nhân của trung tâm ngoại ngữ uy tín.",
+    "sender": {
+      "sender_full_name": "DO THI MINH CHAU",
+      "wallet_balance_vnd": 11000000,
+      "tx_hour_24": 15,
+      "saved_trusted_keys": [
+        "ACB:22334455"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "0071000665544",
+      "amount_vnd": 4200000,
+      "claimed_recipient_label": "Trung tam Anh ngu ILA",
+      "message": "Dong hoc phi khoa Jumpstart be Gia Bao",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "CONG TY TNHH ILA VIET NAM",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1700,
+      "momo_fan_in_60m": 16,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 78000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-061",
+    "scenario_group": "Micro-Payment New Account",
+    "description_vi": "Khách hàng trả 35k tiền cà phê sữa đá cho xe cà phê mang đi mới mở tài khoản MB Bank được 3 ngày.",
+    "sender": {
+      "sender_full_name": "PHAM QUOC THINH",
+      "wallet_balance_vnd": 1450000,
+      "tx_hour_24": 8,
+      "saved_trusted_keys": [
+        "MOMO:0903221100"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "0369887711",
+      "amount_vnd": 35000,
+      "claimed_recipient_label": "Ca phe muoi chi Tam",
+      "message": "Tra tien 1 ly ca phe muoi",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THI TAM",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 3,
+      "momo_fan_in_60m": 6,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 225000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-063",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 16 triệu lúc 2h50 sáng (91% số dư) mua lại dàn PC gaming cũ từ sinh viên đại học có tài khoản ví sạch lâu năm.",
+    "sender": {
+      "sender_full_name": "TRAN HOANG AN",
+      "wallet_balance_vnd": 17500000,
+      "tx_hour_24": 2,
+      "saved_trusted_keys": [
+        "MOMO:0907112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0937445566",
+      "amount_vnd": 16000000,
+      "claimed_recipient_label": "Ban Khanh pass PC RTX 4070",
+      "message": "An ck mua bo PC gaming",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "VO DUY KHANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 760,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": 0.1,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-065",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Thành viên nhóm bạn thân chuyển 1.2 triệu tiền chia phòng homestay đi Vũng Tàu cho bạn thủ quỹ đang nhận 8 giao dịch liên tiếp.",
+    "sender": {
+      "sender_full_name": "BUI NGOC QUYNH",
+      "wallet_balance_vnd": 5600000,
+      "tx_hour_24": 17,
+      "saved_trusted_keys": [
+        "MOMO:0909778811",
+        "TCB:19035566778899"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0909778811",
+      "amount_vnd": 1200000,
+      "claimed_recipient_label": "Minh Thu gom tien Vung Tau",
+      "message": "Quynh gui tien villa va BBQ",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN MINH THU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1040,
+      "momo_fan_in_60m": 8,
+      "on_us_cashout_ratio_15m": 0.08,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-067",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Chủ quán ăn chuyển 4.8 triệu tiền nhập rau củ lúc 3h30 sáng cho vựa nông sản chợ Thủ Đức đang nhận 10 giao dịch từ các mối quen.",
+    "sender": {
+      "sender_full_name": "NGUYEN VAN HUNG",
+      "wallet_balance_vnd": 14000000,
+      "tx_hour_24": 3,
+      "saved_trusted_keys": [
+        "CTG:104866778899"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "CTG",
+      "account_number": "104866778899",
+      "amount_vnd": 4800000,
+      "claimed_recipient_label": "Vua rau Da Lat chu Sau",
+      "message": "Hung quan com ck tien rau sang nay",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN VAN SAU",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1280,
+      "momo_fan_in_60m": 10,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 46000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-069",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Người dùng chuyển 18.5 triệu (100% số dư ví) về tài khoản VietinBank chính chủ của mình.",
+    "sender": {
+      "sender_full_name": "PHAM THI NGOC DIEP",
+      "wallet_balance_vnd": 18500000,
+      "tx_hour_24": 13,
+      "saved_trusted_keys": [
+        "CTG:102877665544"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "CTG",
+      "account_number": "102877665544",
+      "amount_vnd": 18500000,
+      "claimed_recipient_label": "VietinBank cua Diep",
+      "message": "Rut tien ve tai khoan ca nhan",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM THI NGOC DIEP",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 840,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-071",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Khách hàng thanh toán 1.85 triệu tiền cước internet và truyền hình cáp cả năm vào tài khoản pháp nhân của nhà mạng FPT.",
+    "sender": {
+      "sender_full_name": "NGUYEN HOANG PHUONG",
+      "wallet_balance_vnd": 6700000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "VCB:0071005544332"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TPB",
+      "account_number": "00011223344",
+      "amount_vnd": 1850000,
+      "claimed_recipient_label": "FPT Telecom Viet Nam",
+      "message": "Thanh toan HD SGFD882910 12 thang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "CONG TY CO PHAN VIEN THONG FPT",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1820,
+      "momo_fan_in_60m": 34,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 68000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-073",
+    "scenario_group": "Micro-Payment New Account",
+    "description_vi": "Khách hàng trả 120k tiền cắt tóc cho tiệm tóc nam bình dân mới mở tài khoản nhận QR được 1 ngày.",
+    "sender": {
+      "sender_full_name": "DANG MINH KHOA",
+      "wallet_balance_vnd": 3200000,
+      "tx_hour_24": 18,
+      "saved_trusted_keys": [
+        "MOMO:0903881122"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "1048990011",
+      "amount_vnd": 120000,
+      "claimed_recipient_label": "Barber Shop anh Tuan",
+      "message": "Tra tien cat toc va goi dau",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE ANH TUAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 380000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-075",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 24 triệu lúc 1h45 sáng (94% số dư) thanh toán tiền mua đàn piano điện Yamaha cũ từ giáo viên dạy nhạc có tài khoản sạch 3 năm.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI BICH NGOC",
+      "wallet_balance_vnd": 25500000,
+      "tx_hour_24": 1,
+      "saved_trusted_keys": [
+        "VCB:0071006677889"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "31410005566778",
+      "amount_vnd": 24000000,
+      "claimed_recipient_label": "Co Giao Mai ban dan Piano",
+      "message": "Ngoc ck mua dan Yamaha CLP-735",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "PHAM THI XUAN MAI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1110,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-077",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Thành viên đội bóng đá phong trào chuyển 200k tiền sân và nước uống vào ví đội trưởng đang nhận tiền từ 14 cầu thủ trong đội.",
+    "sender": {
+      "sender_full_name": "PHAN QUOC TUAN",
+      "wallet_balance_vnd": 3900000,
+      "tx_hour_24": 21,
+      "saved_trusted_keys": [
+        "MOMO:0933887766"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0933887766",
+      "amount_vnd": 200000,
+      "claimed_recipient_label": "Doi truong Hoang FC",
+      "message": "Tuan dong tien san bong toi nay",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "LE MINH HOANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 980,
+      "momo_fan_in_60m": 14,
+      "on_us_cashout_ratio_15m": 0.0,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-079",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách chuyển 680k mua giày thể thao trên phiên livestream của shop uy tín 2 năm tuổi, đang có 13 khách chuyển tiền trong 1 giờ.",
+    "sender": {
+      "sender_full_name": "VO THANH TUAN",
+      "wallet_balance_vnd": 4600000,
+      "tx_hour_24": 22,
+      "saved_trusted_keys": [
+        "MOMO:0909112299"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "ACB",
+      "account_number": "19283746",
+      "amount_vnd": 680000,
+      "claimed_recipient_label": "Sneaker Authentic Live",
+      "message": "Tuan chot doi giay size 42",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN QUOC THANG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 740,
+      "momo_fan_in_60m": 13,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 9400000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-081",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Chủ ví tự chuyển 12 triệu từ ví về tài khoản Sacombank chính chủ của mình lúc 0h30 sáng.",
+    "sender": {
+      "sender_full_name": "TRAN QUOC TOAN",
+      "wallet_balance_vnd": 12500000,
+      "tx_hour_24": 0,
+      "saved_trusted_keys": [
+        "STB:060122334455"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "STB",
+      "account_number": "060122334455",
+      "amount_vnd": 12000000,
+      "claimed_recipient_label": "Sacombank Tran Quoc Toan",
+      "message": "Chuyen tien ve the Sacombank",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN QUOC TOAN",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 620,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-083",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Khách hàng đóng 6.4 triệu tiền khám sức khỏe tổng quát định kỳ vào tài khoản pháp nhân chính thức của bệnh viện quốc tế.",
+    "sender": {
+      "sender_full_name": "LE THI MINH HANG",
+      "wallet_balance_vnd": 13000000,
+      "tx_hour_24": 9,
+      "saved_trusted_keys": [
+        "MOMO:0903776655"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19130009988776",
+      "amount_vnd": 6400000,
+      "claimed_recipient_label": "Benh vien Quoc te Vinmec",
+      "message": "Thanh toan goi kham tong quat Le Thi Minh Hang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "CONG TY CO PHAN BENH VIEN DA KHOA QUOC TE VINMEC",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1650,
+      "momo_fan_in_60m": 21,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 145000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-085",
+    "scenario_group": "Micro-Payment New Account",
+    "description_vi": "Khách trả 60k tiền bánh mì và nước ép cho tiệm ăn sáng mới mở ví nội bộ được 1 ngày.",
+    "sender": {
+      "sender_full_name": "NGUYEN THI HA",
+      "wallet_balance_vnd": 1800000,
+      "tx_hour_24": 7,
+      "saved_trusted_keys": [
+        "MOMO:0902113344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0349112233",
+      "amount_vnd": 60000,
+      "claimed_recipient_label": "Tiem banh mi co Huong",
+      "message": "Tra tien 2 o banh mi thit nuong",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TRAN THI HUONG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1,
+      "momo_fan_in_60m": 5,
+      "on_us_cashout_ratio_15m": 0.0,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-087",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 19.5 triệu lúc 2h05 sáng (95% số dư) mua máy pha cà phê cũ cho quán từ người bán thiết bị cá nhân uy tín.",
+    "sender": {
+      "sender_full_name": "PHAM VAN THANH",
+      "wallet_balance_vnd": 20500000,
+      "tx_hour_24": 2,
+      "saved_trusted_keys": [
+        "ACB:55667788"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "VCB",
+      "account_number": "0441000998877",
+      "amount_vnd": 19500000,
+      "claimed_recipient_label": "Anh Dung ban may pha ca phe",
+      "message": "Thanh ck mua may pha Breville 870",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN TIEN DUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 920,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-089",
+    "scenario_group": "Group Fund / Treasurer",
+    "description_vi": "Cư dân chung cư chuyển 300k đóng quỹ tổ chức Trung thu cho các bé vào tài khoản ban đại diện tầng đang nhận 15 lượt chuyển.",
+    "sender": {
+      "sender_full_name": "TRAN THI THU HA",
+      "wallet_balance_vnd": 4800000,
+      "tx_hour_24": 19,
+      "saved_trusted_keys": [
+        "TCB:19031199887766"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TCB",
+      "account_number": "19031199887766",
+      "amount_vnd": 300000,
+      "claimed_recipient_label": "Chi Mai dai dien tang 12",
+      "message": "Can 12.08 ung ho Trung thu cho cac be",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN THI MAI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1050,
+      "momo_fan_in_60m": 15,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 4500000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-091",
+    "scenario_group": "Livestream Shop / Wholesale",
+    "description_vi": "Khách chuyển 750k mua hải sản khô trên phiên live của tiểu thương có lịch sử ví nội bộ sạch 2 năm, nhận 9 đơn/giờ và rút tiền bình thường.",
+    "sender": {
+      "sender_full_name": "LE THI NGOC TRAM",
+      "wallet_balance_vnd": 3500000,
+      "tx_hour_24": 20,
+      "saved_trusted_keys": [
+        "MOMO:0907554433"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0915667788",
+      "amount_vnd": 750000,
+      "claimed_recipient_label": "Hai san kho Phan Thiet",
+      "message": "Tram chot 1kg muc mot nang",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "VO THI KIM CHI",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 730,
+      "momo_fan_in_60m": 9,
+      "on_us_cashout_ratio_15m": 0.18,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-093",
+    "scenario_group": "Self-Transfer Own Bank Account",
+    "description_vi": "Chủ ví chuyển 35 triệu từ ví về tài khoản TPBank chính chủ của bản thân để thanh toán tiền mua xe.",
+    "sender": {
+      "sender_full_name": "VO HOANG ANH",
+      "wallet_balance_vnd": 36000000,
+      "tx_hour_24": 11,
+      "saved_trusted_keys": [
+        "TPB:02889911223"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "TPB",
+      "account_number": "02889911223",
+      "amount_vnd": 35000000,
+      "claimed_recipient_label": "TPBank cua Hoang Anh",
+      "message": "Chuyen tien ve TPBank",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "VO HOANG ANH",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 810,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-095",
+    "scenario_group": "Corporate Merchant Payment",
+    "description_vi": "Khách hàng thanh toán 3.1 triệu tiền điện thoại trả sau và gói cước doanh nghiệp vào tài khoản pháp nhân chính thức của Viettel.",
+    "sender": {
+      "sender_full_name": "TRAN DUC THANG",
+      "wallet_balance_vnd": 9400000,
+      "tx_hour_24": 14,
+      "saved_trusted_keys": [
+        "MBBANK:0981112233"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "MBBANK",
+      "account_number": "000011223344",
+      "amount_vnd": 3100000,
+      "claimed_recipient_label": "Tap doan Vien thong Viettel",
+      "message": "Thanh toan cuoc tra sau thang 11",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "TAP DOAN CONG NGHIEP VIEN THONG QUAN DOI VIETTEL",
+      "account_holder_type": "CORPORATE_MERCHANT",
+      "is_verified_merchant": true,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1900,
+      "momo_fan_in_60m": 41,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 112000000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-097",
+    "scenario_group": "Micro-Payment New Account",
+    "description_vi": "Khách hàng trả 110k tiền sửa xe máy vá vỏ cho tiệm sửa xe ven đường mới mở tài khoản ngân hàng được 2 ngày.",
+    "sender": {
+      "sender_full_name": "HOANG THANH SON",
+      "wallet_balance_vnd": 2700000,
+      "tx_hour_24": 17,
+      "saved_trusted_keys": [
+        "MOMO:0903998811"
+      ]
+    },
+    "transfer": {
+      "channel_type": "NAPAS_OFF_US",
+      "bank_or_wallet_code": "BIDV",
+      "account_number": "31410009911223",
+      "amount_vnd": 110000,
+      "claimed_recipient_label": "Tiem sua xe chu Hung",
+      "message": "Tra tien thay ruot xe may",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN VAN HUNG",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 2,
+      "momo_fan_in_60m": 3,
+      "on_us_cashout_ratio_15m": null,
+      "off_us_60m_volume_vnd": 340000,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  },
+  {
+    "id": "TC-099",
+    "scenario_group": "Late-Night High-Value Purchase",
+    "description_vi": "Khách chuyển 13.5 triệu lúc 1h20 sáng (90% số dư) mua lại điện thoại iPhone 15 Pro cũ từ người bạn học cũ có lịch sử ví sạch 5 năm.",
+    "sender": {
+      "sender_full_name": "LE MINH DUC",
+      "wallet_balance_vnd": 15000000,
+      "tx_hour_24": 1,
+      "saved_trusted_keys": [
+        "MOMO:0938223344"
+      ]
+    },
+    "transfer": {
+      "channel_type": "MOMO_ON_US",
+      "bank_or_wallet_code": "MOMO",
+      "account_number": "0938223344",
+      "amount_vnd": 13500000,
+      "claimed_recipient_label": "Thang Huy ban cap 3",
+      "message": "Duc ck mua iPhone 15 Pro",
+      "attached_url": null
+    },
+    "recipient_intel": {
+      "official_holder_name": "NGUYEN QUOC HUY",
+      "account_holder_type": "INDIVIDUAL",
+      "is_verified_merchant": false,
+      "external_intel_status": "CLEAN",
+      "momo_tenure_or_first_seen_days": 1825,
+      "momo_fan_in_60m": 0,
+      "on_us_cashout_ratio_15m": 0.05,
+      "off_us_60m_volume_vnd": 0,
+      "active_scam_reports": 0
+    },
+    "ground_truth": "LEGITIMATE",
+    "expected_enterprise_action": "ALLOW_SMOOTHLY"
+  }
+]

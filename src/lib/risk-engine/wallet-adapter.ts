@@ -1,195 +1,143 @@
-import { SEED_MULE_INTEL, SEED_PERSONAS, findMuleIntelByAccount } from '@/lib/db/seed-data';
 import {
-  DeviceContext,
-  MuleAccountIntel,
-  PersonaId,
-  RiskEvaluationInput,
-  RiskEvaluationResult,
-} from '@/types/mira';
+  buildRecipientKey,
+  DEFAULT_USER_TRUSTED_KEYS,
+  findRecipientIntel,
+  findRecipientIntelByAccountOnly,
+  normalizeAccountNumber,
+  normalizeBankOrWalletCode,
+  SEED_RECIPIENT_INTEL,
+} from '@/lib/db/seed-data';
+import { RecipientIntelProfile, V2EvaluationResult } from '@/types/mira';
 import { WalletState } from '@/types/wallet';
-import { evaluateThreePillars } from './three-pillars';
+import { evaluateReceiverCentricV2 } from './receiver-centric';
 
-const DEFAULT_TRUSTED_ACCOUNTS = [
-  '0903888889',
-  '0908666777',
-  '0987111222',
-  '19034567890011',
-  '0901222333',
-];
+/**
+ * Tra cứu hoặc tổng hợp thông tin tài khoản nhận chuẩn NAPAS Inquiry / MoMo Internal Ledger,
+ * kết hợp trực tiếp với bộ đếm báo cáo lừa đảo thời gian thực từ cộng đồng (`community_scam_reports`).
+ */
+export function resolveWalletRecipientIntel(
+  wallet: WalletState,
+  params: {
+    channel: 'momo' | 'bank';
+    bank_name?: string;
+    recipient_account: string;
+    claimed_recipient_label?: string;
+  },
+  intelPool: RecipientIntelProfile[] = SEED_RECIPIENT_INTEL
+): RecipientIntelProfile {
+  const bankCode =
+    params.channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(params.bank_name ?? 'VCB');
+  const cleanAcct = normalizeAccountNumber(params.recipient_account);
+  const recipientKey = buildRecipientKey(bankCode, cleanAcct);
+  const extraCommunityReports = wallet.community_scam_reports?.[recipientKey] ?? 0;
 
-function normalizeAcct(account: string): string {
-  return account.replace(/\s+/g, '').trim();
-}
-
-function resolvePersonaBaseline(wallet: WalletState): {
-  id: PersonaId;
-  avg_tx_amount: number;
-  max_historical_tx: number;
-  historical_tx_count: number;
-  active_hours_range: string;
-  trusted_contacts: RiskEvaluationInput['persona']['trusted_contacts'];
-} {
-  const matchedPersona = SEED_PERSONAS.find(
-    (p) =>
-      p.id === wallet.profile.id ||
-      normalizeAcct(p.phone) === normalizeAcct(wallet.profile.phone) ||
-      (wallet.profile.id === 'momo_user_01' && p.id === 'minh_sv') ||
-      p.full_name === wallet.profile.full_name
-  );
-
-  const customBaseline = wallet.behavioral_baseline;
-  const completedOutTxs = wallet.transactions.filter(
-    (tx) => tx.direction === 'out' && tx.status === 'Thành công'
-  );
-
-  const avgFromTx =
-    completedOutTxs.length > 0
-      ? Math.round(completedOutTxs.reduce((s, t) => s + t.amount, 0) / completedOutTxs.length)
-      : 185_000;
-  const maxFromTx =
-    completedOutTxs.length > 0 ? Math.max(...completedOutTxs.map((t) => t.amount)) : 1_500_000;
-
-  const fallbackTrusted =
-    wallet.profile.id === 'momo_user_01'
-      ? DEFAULT_TRUSTED_ACCOUNTS
-      : (matchedPersona?.trusted_contacts.map((c) => c.account_number) ?? DEFAULT_TRUSTED_ACCOUNTS);
-
-  const trustedNums = new Set(
-    (wallet.trusted_account_numbers ?? fallbackTrusted).map(normalizeAcct)
-  );
-
-  const candidatePool = [
-    ...(matchedPersona?.trusted_contacts ?? []),
-    ...wallet.recent_contacts.map((rc) => ({
-      name: rc.name,
-      account_number: rc.phone_or_account,
-      bank_or_wallet_name: rc.bank_name ?? rc.channel,
-      relationship: 'Người quen tin cậy',
-    })),
-  ];
-
-  // Luôn tôn trọng danh sách trusted_account_numbers hiện tại của ví (kể cả khi đặt [])
-  const seenTrusted = new Set<string>();
-  const trustedContacts: RiskEvaluationInput['persona']['trusted_contacts'] = [];
-  for (const entry of candidatePool) {
-    const acct = normalizeAcct(entry.account_number);
-    if (!acct || !trustedNums.has(acct) || seenTrusted.has(acct)) continue;
-    seenTrusted.add(acct);
-    trustedContacts.push(entry);
+  const exactMatch = findRecipientIntel(bankCode, cleanAcct, intelPool);
+  if (exactMatch) {
+    return {
+      ...exactMatch,
+      active_scam_reports: exactMatch.active_scam_reports + extraCommunityReports,
+    };
   }
-  for (const acct of trustedNums) {
-    if (!acct || seenTrusted.has(acct)) continue;
-    seenTrusted.add(acct);
-    trustedContacts.push({
-      name: 'Liên hệ tin cậy',
-      account_number: acct,
-      bank_or_wallet_name: 'Ví MoMo',
-      relationship: 'Danh bạ ví',
-    });
+
+  // Nếu người dùng nhập 1 STK nằm trong danh sách cảnh báo SIMO/Mule mà chọn nhầm ngân hàng trên form demo
+  const fallbackAlertMatch = findRecipientIntelByAccountOnly(cleanAcct, intelPool);
+  if (
+    fallbackAlertMatch &&
+    (fallbackAlertMatch.external_intel_status !== 'CLEAN' ||
+      fallbackAlertMatch.active_scam_reports > 0)
+  ) {
+    return {
+      ...fallbackAlertMatch,
+      bank_or_wallet_code: bankCode,
+      on_us_cashout_ratio_15m:
+        params.channel === 'momo' ? (fallbackAlertMatch.on_us_cashout_ratio_15m ?? 0.92) : null,
+      off_us_60m_volume_vnd:
+        params.channel === 'bank' ? (fallbackAlertMatch.off_us_60m_volume_vnd ?? 25_000_000) : null,
+      active_scam_reports: fallbackAlertMatch.active_scam_reports + extraCommunityReports,
+    };
   }
+
+  // Mặc định cho tài khoản lạ hoàn toàn người dùng tự gõ thử trên Simulator:
+  // Giả lập kết quả truy vấn NAPAS / MoMo cho tài khoản cá nhân mới giao dịch lần đầu (3 ngày tuổi)
+  const rawLabel = (params.claimed_recipient_label ?? '').trim();
+  const looksLikeUpperLegalName = /^[A-ZÀ-ỸĐ\s]{5,40}$/.test(rawLabel);
 
   return {
-    id: matchedPersona?.id ?? 'minh_sv',
-    avg_tx_amount: customBaseline?.avg_tx_amount ?? matchedPersona?.avg_tx_amount ?? avgFromTx,
-    max_historical_tx:
-      customBaseline?.max_historical_tx ?? matchedPersona?.max_historical_tx ?? maxFromTx,
-    historical_tx_count:
-      customBaseline?.historical_tx_count ??
-      matchedPersona?.historical_tx_count ??
-      completedOutTxs.length,
-    active_hours_range:
-      customBaseline?.active_hours_range ?? matchedPersona?.active_hours_range ?? '07:00-23:59',
-    trusted_contacts: trustedContacts,
+    bank_or_wallet_code: bankCode,
+    account_number: cleanAcct,
+    official_holder_name: looksLikeUpperLegalName ? rawLabel.toUpperCase() : 'NGUYEN VAN LA',
+    account_holder_type: 'INDIVIDUAL',
+    is_verified_merchant: false,
+    external_intel_status: 'CLEAN',
+    momo_tenure_or_first_seen_days: 3,
+    momo_fan_in_60m: extraCommunityReports > 0 ? 2 : 0,
+    on_us_cashout_ratio_15m: params.channel === 'momo' ? 0.0 : null,
+    off_us_60m_volume_vnd: params.channel === 'bank' ? 0 : null,
+    active_scam_reports: extraCommunityReports,
+    scam_archetype_hint: null,
   };
 }
 
-/**
- * Chuyển đổi trực tiếp trạng thái Ví MoMo hiện tại + bối cảnh giao dịch thành RiskEvaluationResult
- * để chặn/cảnh tỉnh/tạm giữ TRƯỚC KHI trừ tiền trong WalletFlowModal.
- */
+export function resolveWalletTrustedKeys(wallet: WalletState): string[] {
+  if (wallet.trusted_keys) {
+    return wallet.trusted_keys;
+  }
+
+  const fromContacts = wallet.recent_contacts.slice(0, 4).map((c) => {
+    const code = c.channel === 'Ví MoMo' ? 'MOMO' : normalizeBankOrWalletCode(c.bank_name ?? 'VCB');
+    return buildRecipientKey(code, c.phone_or_account);
+  });
+
+  return Array.from(new Set([...DEFAULT_USER_TRUSTED_KEYS, ...fromContacts]));
+}
+
 export function evaluateWalletTransfer(
   wallet: WalletState,
   params: {
+    channel: 'momo' | 'bank';
+    bank_name?: string;
     recipient_account: string;
     recipient_name?: string;
     amount: number;
     message?: string;
-    device_context: DeviceContext;
-    mule_intel_override?: MuleAccountIntel | null;
-    now_ms?: number;
+    attached_url?: string | null;
+    recipient_intel_override?: RecipientIntelProfile;
   }
-): RiskEvaluationResult {
-  const baseline = resolvePersonaBaseline(wallet);
-  const trustedSet = new Set(baseline.trusted_contacts.map((c) => normalizeAcct(c.account_number)));
-  const adaptiveSet = new Set((wallet.adaptive_whitelisted_accounts ?? []).map(normalizeAcct));
-
-  const nowMs = params.now_ms ?? Date.now();
-  const min60Ms = nowMs - 60 * 60 * 1000;
-  const min30Ms = nowMs - 30 * 60 * 1000;
-
-  let prior60mUntrustedSum = 0;
-  let prior30mUntrustedCount = 0;
-
-  for (const tx of wallet.transactions) {
-    if (tx.direction !== 'out' || tx.status === 'Bị chặn') continue;
-    const acct = normalizeAcct(tx.counterparty_account);
-    if (!acct || trustedSet.has(acct) || adaptiveSet.has(acct)) continue;
-
-    const txMs = Date.parse(tx.created_at);
-    if (!Number.isFinite(txMs) || txMs > nowMs) continue;
-
-    if (txMs >= min60Ms) {
-      prior60mUntrustedSum += tx.amount;
-    }
-    if (txMs >= min30Ms) {
-      prior30mUntrustedCount += 1;
-    }
-  }
-
+): V2EvaluationResult {
+  const bankCode =
+    params.channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(params.bank_name ?? 'VCB');
   const intel =
-    params.mule_intel_override !== undefined
-      ? params.mule_intel_override
-      : findMuleIntelByAccount(params.recipient_account, SEED_MULE_INTEL);
+    params.recipient_intel_override ??
+    resolveWalletRecipientIntel(wallet, {
+      channel: params.channel,
+      bank_name: params.bank_name,
+      recipient_account: params.recipient_account,
+      claimed_recipient_label: params.recipient_name,
+    });
 
-  const phishingAlertMs = wallet.last_phishing_alert_at
-    ? Date.parse(wallet.last_phishing_alert_at)
-    : Number.NaN;
-  const recentPhishingFromWallet =
-    Number.isFinite(phishingAlertMs) &&
-    phishingAlertMs <= nowMs &&
-    nowMs - phishingAlertMs <= 30 * 60 * 1000;
+  // Trích xuất URL nếu người dùng dán thẳng link vào phần lời nhắn chuyển khoản
+  const urlInMessageMatch = (params.message ?? '').match(/https?:\/\/[^\s<>"')]+/i);
+  const attachedUrl = params.attached_url ?? (urlInMessageMatch ? urlInMessageMatch[0] : null);
 
-  return evaluateThreePillars({
-    persona: {
-      id: baseline.id,
-      wallet_balance: wallet.wallet_balance,
-      avg_tx_amount: baseline.avg_tx_amount,
-      max_historical_tx: baseline.max_historical_tx,
-      historical_tx_count: baseline.historical_tx_count,
-      active_hours_range: baseline.active_hours_range,
-      trusted_contacts: baseline.trusted_contacts,
-      adaptive_verified_whitelist: Array.from(adaptiveSet),
+  return evaluateReceiverCentricV2({
+    sender: {
+      sender_full_name: wallet.profile.full_name,
+      wallet_balance_vnd: wallet.wallet_balance,
+      saved_trusted_keys: resolveWalletTrustedKeys(wallet),
     },
-    recipient_account: params.recipient_account,
-    recipient_name: params.recipient_name,
-    amount: params.amount,
-    message: params.message,
-    device_context: {
-      ...params.device_context,
-      recent_phishing_alert_30m: Boolean(
-        params.device_context.recent_phishing_alert_30m || recentPhishingFromWallet
-      ),
+    transfer: {
+      channel_type: params.channel === 'momo' ? 'MOMO_ON_US' : 'NAPAS_OFF_US',
+      bank_or_wallet_code: bankCode,
+      account_number: params.recipient_account,
+      amount_vnd: params.amount,
+      claimed_recipient_label: params.recipient_name ?? '',
+      message: params.message ?? '',
+      attached_url: attachedUrl,
     },
-    mule_intel: intel,
-    prior_60m_untrusted_sum: prior60mUntrustedSum,
-    prior_30m_untrusted_count: prior30mUntrustedCount,
+    recipient_intel: intel,
   });
 }
 
-/**
- * Ràng buộc thời gian suy xét tối thiểu trên Hộp thoại Cảnh tỉnh 30 giây:
- * không cho xác nhận tiếp tục giao dịch trước khi đếm ngược về 0.
- */
-export function canConfirmWakeupPrompt(remainingSeconds: number): boolean {
+export function canConfirmCoolingOff(remainingSeconds: number): boolean {
   return Number.isFinite(remainingSeconds) && remainingSeconds <= 0;
 }

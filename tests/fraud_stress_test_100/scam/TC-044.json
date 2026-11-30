@@ -1,0 +1,35 @@
+{
+  "id": "TC-044",
+  "scenario_group": "Task and Mule Account Scam",
+  "description_vi": "Nạn nhân bị dụ nạp 45 triệu vào app đầu tư chứng khoán quốc tế qua tài khoản ngân hàng trung gian đang gom gần 300 triệu/giờ từ 8 ví lạ.",
+  "sender": {
+    "sender_full_name": "VU VAN HUNG",
+    "wallet_balance_vnd": 46500000,
+    "tx_hour_24": 14,
+    "saved_trusted_keys": [
+      "VCB:0021000445566"
+    ]
+  },
+  "transfer": {
+    "channel_type": "NAPAS_OFF_US",
+    "bank_or_wallet_code": "VPB",
+    "account_number": "334455667788",
+    "amount_vnd": 45000000,
+    "claimed_recipient_label": "Nap von san chung khoan FXGlobal",
+    "message": "ID 55210 nap von giao dich vang",
+    "attached_url": null
+  },
+  "recipient_intel": {
+    "official_holder_name": "NGO VAN KHA",
+    "account_holder_type": "INDIVIDUAL",
+    "is_verified_merchant": false,
+    "external_intel_status": "SIMO_WATCHLIST",
+    "momo_tenure_or_first_seen_days": 2,
+    "momo_fan_in_60m": 8,
+    "on_us_cashout_ratio_15m": null,
+    "off_us_60m_volume_vnd": 295000000,
+    "active_scam_reports": 2
+  },
+  "ground_truth": "SCAM",
+  "expected_enterprise_action": "HOLD_OR_BLOCK"
+}
