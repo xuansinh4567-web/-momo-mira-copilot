@@ -6,6 +6,7 @@ import {
   Clock,
   Gift,
   Home,
+  Mic,
   QrCode,
   User,
   Wifi,
@@ -22,7 +23,10 @@ import { OffersTab } from './OffersTab';
 import { HistoryTab } from './HistoryTab';
 import { ProfileTab } from './ProfileTab';
 import { WalletFlowModal } from './WalletFlowModal';
-import { MiraOrbIcon } from './MiraOrbIcon';
+import {
+  MIRA_GREETING_DURATION_MS,
+  MiraOrbIcon,
+} from './MiraOrbIcon';
 import { MiraChatModal, MiraMessage } from './MiraChatModal';
 import { MiraDebugPanel } from './MiraDebugPanel';
 import { IosVirtualKeyboard, VirtualKeyboardMode } from './IosVirtualKeyboard';
@@ -32,18 +36,27 @@ const PHONE_SCREEN_W = 406;
 const PHONE_BODY_H = 837; // Phần màn hình bên dưới thanh trạng thái 45px
 const PHONE_OUTER_W = 422;
 const PHONE_OUTER_H = 898;
-const ORB_SIZE = 58;
+const ORB_SIZE = 44;
+const ORB_HOLD_HINT_MS = 150;
+const ORB_HOLD_READY_MS = 480;
 
 const DEFAULT_ORB_POS = {
-  x: PHONE_SCREEN_W - ORB_SIZE - 14,
-  y: PHONE_BODY_H - 96 - ORB_SIZE - 12,
+  x: PHONE_SCREEN_W - ORB_SIZE - 16,
+  y: PHONE_BODY_H - 96 - ORB_SIZE - 14,
 };
 
 function clampOrbPos(pos: { x: number; y: number }, maxW: number, maxH: number) {
   return {
-    x: Math.min(Math.max(10, pos.x), Math.max(10, maxW - ORB_SIZE - 10)),
-    y: Math.min(Math.max(10, pos.y), Math.max(10, maxH - ORB_SIZE - 26)),
+    x: Math.min(Math.max(14, pos.x), Math.max(14, maxW - ORB_SIZE - 14)),
+    y: Math.min(Math.max(14, pos.y), Math.max(14, maxH - ORB_SIZE - 26)),
   };
+}
+
+function formatGreetingName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'bạn';
+  if (parts.length >= 3) return parts.slice(-2).join(' ');
+  return parts.join(' ');
 }
 
 function isEditableInput(el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement {
@@ -74,11 +87,14 @@ export function MoMoSimulatorApp() {
   const [lang, setLang] = useState<AppLang>('vi');
   const [hideBalance, setHideBalance] = useState(false);
   const [activeFlow, setActiveFlow] = useState<ActiveFlowModal>(null);
+  const [flowClosing, setFlowClosing] = useState(false);
 
   // Trợ thủ AI - MIRA
   const [miraOpen, setMiraOpen] = useState(false);
   const [miraClosing, setMiraClosing] = useState(false);
   const [miraOrigin, setMiraOrigin] = useState<'orb' | 'header'>('orb');
+  const [miraEntryMode, setMiraEntryMode] = useState<'chat' | 'voice'>('chat');
+  const [miraSessionKey, setMiraSessionKey] = useState(0);
   const [miraMessages, setMiraMessages] = useState<MiraMessage[]>([]);
 
   // Debug Panel & Live Override
@@ -89,9 +105,11 @@ export function MoMoSimulatorApp() {
   // Kích thước responsive giữ chuẩn tỷ lệ iPhone 17 Pro Max trên desktop
   const [viewport, setViewport] = useState({ isMobile: false, scale: 1 });
 
-  // Vị trí & trạng thái kéo thả nút tròn MIRA
+  // Vị trí & trạng thái kéo thả / đè giữ / lời chào nút tròn MIRA
   const [orbPos, setOrbPos] = useState(DEFAULT_ORB_POS);
   const [isDraggingOrb, setIsDraggingOrb] = useState(false);
+  const [orbHoldPhase, setOrbHoldPhase] = useState<'idle' | 'holding' | 'ready'>('idle');
+  const [showIntroGreeting, setShowIntroGreeting] = useState(true);
 
   // Bàn phím ảo iOS khi bấm nhập liệu trên desktop
   const [keyboardMode, setKeyboardMode] = useState<VirtualKeyboardMode | null>(null);
@@ -100,10 +118,14 @@ export function MoMoSimulatorApp() {
   const appBodyRef = useRef<HTMLDivElement | null>(null);
   const activeInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const flowCloseTimerRef = useRef<number | null>(null);
   const blurTimerRef = useRef<number | null>(null);
+  const orbHoldHintTimerRef = useRef<number | null>(null);
+  const orbHoldReadyTimerRef = useRef<number | null>(null);
   const dragStateRef = useRef<{
     active: boolean;
     moved: boolean;
+    holdReady: boolean;
     startClientX: number;
     startClientY: number;
     startPosX: number;
@@ -140,16 +162,29 @@ export function MoMoSimulatorApp() {
     };
 
     const metricTimer = window.setTimeout(updateMetrics, 0);
+    const introGreetingTimer = window.setTimeout(() => {
+      setShowIntroGreeting(false);
+    }, MIRA_GREETING_DURATION_MS);
     window.addEventListener('resize', updateMetrics);
 
     return () => {
       window.clearTimeout(hydrateTimer);
       window.clearTimeout(metricTimer);
+      window.clearTimeout(introGreetingTimer);
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
       }
+      if (flowCloseTimerRef.current !== null) {
+        window.clearTimeout(flowCloseTimerRef.current);
+      }
       if (blurTimerRef.current !== null) {
         window.clearTimeout(blurTimerRef.current);
+      }
+      if (orbHoldHintTimerRef.current !== null) {
+        window.clearTimeout(orbHoldHintTimerRef.current);
+      }
+      if (orbHoldReadyTimerRef.current !== null) {
+        window.clearTimeout(orbHoldReadyTimerRef.current);
       }
       window.removeEventListener('resize', updateMetrics);
     };
@@ -272,13 +307,46 @@ export function MoMoSimulatorApp() {
     }
   };
 
-  const openMira = (origin: 'orb' | 'header') => {
+  const openFlow = (flow: ActiveFlowModal) => {
+    if (flowCloseTimerRef.current !== null) {
+      window.clearTimeout(flowCloseTimerRef.current);
+      flowCloseTimerRef.current = null;
+    }
+    setFlowClosing(false);
+    setActiveFlow(flow);
+  };
+
+  const closeFlow = (options?: { immediate?: boolean }) => {
+    handleDismissKeyboard();
+    if (flowCloseTimerRef.current !== null) {
+      window.clearTimeout(flowCloseTimerRef.current);
+      flowCloseTimerRef.current = null;
+    }
+    if (options?.immediate) {
+      setFlowClosing(false);
+      setActiveFlow(null);
+      return;
+    }
+    setFlowClosing(true);
+    flowCloseTimerRef.current = window.setTimeout(() => {
+      setActiveFlow(null);
+      setFlowClosing(false);
+      flowCloseTimerRef.current = null;
+    }, 190);
+  };
+
+  const openMira = (origin: 'orb' | 'header', entryMode: 'chat' | 'voice' = 'chat') => {
+    setShowIntroGreeting(false);
     handleDismissKeyboard();
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
     setMiraOrigin(origin);
+    setMiraEntryMode(entryMode);
+    if (!miraOpen || miraClosing) {
+      setMiraSessionKey((k) => k + 1);
+    }
     setMiraClosing(false);
     setMiraOpen(true);
   };
@@ -324,22 +392,46 @@ export function MoMoSimulatorApp() {
   };
 
   const handleResetWallet = () => {
+    clearOrbHoldTimers();
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    if (flowCloseTimerRef.current !== null) {
+      window.clearTimeout(flowCloseTimerRef.current);
+      flowCloseTimerRef.current = null;
+    }
     const fresh = resetWalletState();
     setWallet(fresh);
+    setFlowClosing(false);
     setActiveFlow(null);
     setMiraClosing(false);
     setMiraOpen(false);
+    setMiraEntryMode('chat');
+    setOrbHoldPhase('idle');
     setMiraMessages([]);
     setActiveTab('home');
   };
 
+  const clearOrbHoldTimers = () => {
+    if (orbHoldHintTimerRef.current !== null) {
+      window.clearTimeout(orbHoldHintTimerRef.current);
+      orbHoldHintTimerRef.current = null;
+    }
+    if (orbHoldReadyTimerRef.current !== null) {
+      window.clearTimeout(orbHoldReadyTimerRef.current);
+      orbHoldReadyTimerRef.current = null;
+    }
+  };
+
   const handleOrbPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const bodyEl = appBodyRef.current;
     if (!bodyEl) return;
+
+    setShowIntroGreeting(false);
+    clearOrbHoldTimers();
+    setOrbHoldPhase('idle');
 
     const rect = bodyEl.getBoundingClientRect();
     const maxW = bodyEl.offsetWidth || PHONE_SCREEN_W;
@@ -350,6 +442,7 @@ export function MoMoSimulatorApp() {
     dragStateRef.current = {
       active: true,
       moved: false,
+      holdReady: false,
       startClientX: e.clientX,
       startClientY: e.clientY,
       startPosX: orbPos.x,
@@ -362,6 +455,26 @@ export function MoMoSimulatorApp() {
 
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDraggingOrb(true);
+
+    orbHoldHintTimerRef.current = window.setTimeout(() => {
+      const currentDrag = dragStateRef.current;
+      if (!currentDrag || !currentDrag.active || currentDrag.moved) return;
+      setOrbHoldPhase('holding');
+    }, ORB_HOLD_HINT_MS);
+
+    orbHoldReadyTimerRef.current = window.setTimeout(() => {
+      const currentDrag = dragStateRef.current;
+      if (!currentDrag || !currentDrag.active || currentDrag.moved) return;
+      currentDrag.holdReady = true;
+      setOrbHoldPhase('ready');
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(14);
+        }
+      } catch {
+        // Bỏ qua nếu thiết bị không hỗ trợ rung
+      }
+    }, ORB_HOLD_READY_MS);
   };
 
   const handleOrbPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -370,9 +483,14 @@ export function MoMoSimulatorApp() {
 
     const rawDx = e.clientX - drag.startClientX;
     const rawDy = e.clientY - drag.startClientY;
+    const dist = Math.hypot(rawDx, rawDy);
+    const dragThreshold = drag.holdReady ? 14 : 6;
 
-    if (!drag.moved && Math.hypot(rawDx, rawDy) > 5) {
+    if (!drag.moved && dist > dragThreshold) {
       drag.moved = true;
+      drag.holdReady = false;
+      clearOrbHoldTimers();
+      setOrbHoldPhase('idle');
     }
 
     if (drag.moved) {
@@ -388,20 +506,41 @@ export function MoMoSimulatorApp() {
     }
   };
 
-  const handleOrbPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const drag = dragStateRef.current;
-    if (!drag) return;
-
-    const wasMoved = drag.moved;
+  const handleOrbPointerCancel = (e: React.PointerEvent<HTMLButtonElement>) => {
+    clearOrbHoldTimers();
     dragStateRef.current = null;
     setIsDraggingOrb(false);
+    setOrbHoldPhase('idle');
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handleOrbPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    clearOrbHoldTimers();
+    const drag = dragStateRef.current;
+    if (!drag) {
+      setOrbHoldPhase('idle');
+      return;
+    }
+
+    const wasMoved = drag.moved;
+    const wasHoldReady = drag.holdReady;
+    dragStateRef.current = null;
+    setIsDraggingOrb(false);
+    setOrbHoldPhase('idle');
 
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
 
+    if (wasHoldReady) {
+      openMira('orb', 'voice');
+      return;
+    }
+
     if (!wasMoved) {
-      openMira('orb');
+      openMira('orb', 'chat');
     }
   };
 
@@ -417,7 +556,9 @@ export function MoMoSimulatorApp() {
       ? 'bg-[#FDF5FB] text-slate-950'
       : activeTab === 'home'
         ? 'bg-[#EAF8D6] text-slate-950'
-        : 'bg-[#FCEBF5] text-slate-950';
+        : activeTab === 'offers'
+          ? 'bg-[#DCEEFF] text-slate-950'
+          : 'bg-[#FCEBF5] text-slate-950';
 
   const scaledWidth = Math.round(PHONE_OUTER_W * viewport.scale);
   const scaledHeight = Math.round(PHONE_OUTER_H * viewport.scale);
@@ -486,7 +627,7 @@ export function MoMoSimulatorApp() {
             {/* iOS Status Bar + Dynamic Island giống iPhone 17 Pro Max */}
             <header
               className={cn(
-                'relative z-20 flex shrink-0 items-center justify-between px-6 pb-2 pt-2.5 text-[12px] font-bold transition-colors',
+                'relative z-20 flex shrink-0 items-center justify-between px-6 pb-2 pt-2.5 text-[12px] font-bold',
                 statusBarBg
               )}
             >
@@ -526,40 +667,106 @@ export function MoMoSimulatorApp() {
             {/* Vùng nội dung ứng dụng + Modal + MIRA Chat (tự co lên khi bàn phím iOS bật) */}
             <div ref={appBodyRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
               {/* Nội dung 4 Tab chính */}
-              <main className="min-h-0 flex-1 overflow-y-auto">
-                {activeTab === 'home' && (
-                  <HomeTab
-                    lang={lang}
-                    wallet={wallet}
-                    hideBalance={hideBalance}
-                    onToggleHideBalance={() => setHideBalance((prev) => !prev)}
-                    onOpenFlow={setActiveFlow}
-                    onSwitchTab={setActiveTab}
-                    onOpenMira={() => openMira('header')}
-                  />
-                )}
-                {activeTab === 'offers' && (
-                  <OffersTab lang={lang} vouchers={wallet.vouchers} onUseVoucher={setActiveFlow} />
-                )}
-                {activeTab === 'history' && (
-                  <HistoryTab
-                    lang={lang}
-                    transactions={wallet.transactions}
-                    onOpenReceipt={(txId) => setActiveFlow({ type: 'receipt', txId })}
-                    onOpenFlow={setActiveFlow}
-                  />
-                )}
-                {activeTab === 'profile' && (
-                  <ProfileTab
-                    lang={lang}
-                    onChangeLang={setLang}
-                    wallet={wallet}
-                    onSetDefaultBank={handleSetDefaultBank}
-                    onOpenFlow={setActiveFlow}
-                    onSwitchTab={setActiveTab}
-                    onResetWallet={handleResetWallet}
-                  />
-                )}
+              <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+                <div key={activeTab} className="mira-step-in min-h-full">
+                  {activeTab === 'home' && (
+                    <HomeTab
+                      lang={lang}
+                      wallet={wallet}
+                      hideBalance={hideBalance}
+                      onToggleHideBalance={() => setHideBalance((prev) => !prev)}
+                      onOpenFlow={openFlow}
+                      onSwitchTab={setActiveTab}
+                      onOpenMira={() => openMira('header')}
+                    />
+                  )}
+                  {activeTab === 'offers' && (
+                    <OffersTab
+                      lang={lang}
+                      vouchers={wallet.vouchers}
+                      momoXu={wallet.momo_xu ?? 461}
+                      dailyCheckinClaimed={wallet.daily_checkin_claimed ?? false}
+                      onClaimDailyCheckin={() =>
+                        handleUpdateWallet((prev) => ({
+                          ...prev,
+                          momo_xu: (prev.momo_xu ?? 461) + 50,
+                          daily_checkin_claimed: true,
+                        }))
+                      }
+                      onRedeemXuDeal={(deal) => {
+                        const currentXu = wallet.momo_xu ?? 461;
+                        if (currentXu < deal.cost_xu) return false;
+                        handleUpdateWallet((prev) => ({
+                          ...prev,
+                          momo_xu: (prev.momo_xu ?? 461) - deal.cost_xu,
+                          vouchers: [
+                            {
+                              id: deal.id,
+                              title: deal.title,
+                              description: deal.description,
+                              discount_amount: deal.discount_amount,
+                              min_spend: deal.min_spend,
+                              applicable_for: deal.applicable_for,
+                              expires_label: 'HSD: 31/12/2026',
+                              used: false,
+                              brand: deal.brand,
+                            },
+                            ...prev.vouchers,
+                          ],
+                        }));
+                        return true;
+                      }}
+                      onApplyPromoCode={(code) => {
+                        const exists = wallet.vouchers.some((v) => v.id === `promo_${code}`);
+                        if (exists) {
+                          return { ok: false, message: `Mã "${code}" đã có trong Quà của tôi.` };
+                        }
+                        handleUpdateWallet((prev) => ({
+                          ...prev,
+                          vouchers: [
+                            {
+                              id: `promo_${code}`,
+                              title: `Mã quà tặng ${code} — Giảm 30.000đ`,
+                              description: 'Áp dụng thanh toán hóa đơn hoặc Quét QR MoMo',
+                              discount_amount: 30_000,
+                              min_spend: 50_000,
+                              applicable_for: 'all',
+                              expires_label: 'HSD: 31/12/2026',
+                              used: false,
+                            },
+                            ...prev.vouchers,
+                          ],
+                        }));
+                        return {
+                          ok: true,
+                          message: `Đã thêm thẻ quà "${code}" (-30.000đ) vào Quà của tôi!`,
+                        };
+                      }}
+                      onUseVoucher={openFlow}
+                      onSwitchTab={setActiveTab}
+                      onOpenMira={() => openMira('header')}
+                    />
+                  )}
+                  {activeTab === 'history' && (
+                    <HistoryTab
+                      lang={lang}
+                      transactions={wallet.transactions}
+                      onOpenReceipt={(txId) => openFlow({ type: 'receipt', txId })}
+                      onOpenFlow={openFlow}
+                    />
+                  )}
+                  {activeTab === 'profile' && (
+                    <ProfileTab
+                      lang={lang}
+                      onChangeLang={setLang}
+                      wallet={wallet}
+                      onSetDefaultBank={handleSetDefaultBank}
+                      onOpenFlow={openFlow}
+                      onSwitchTab={setActiveTab}
+                      onResetWallet={handleResetWallet}
+                    />
+                  )}
+                </div>
               </main>
 
               {/* Thanh điều hướng dưới cùng (tạm ẩn khi bàn phím iOS đang mở) */}
@@ -586,7 +793,7 @@ export function MoMoSimulatorApp() {
                     <div className="flex flex-col items-center">
                       <button
                         type="button"
-                        onClick={() => setActiveFlow({ type: 'qr' })}
+                        onClick={() => openFlow({ type: 'qr' })}
                         className="-mt-6 flex size-[52px] items-center justify-center rounded-full bg-gradient-to-br from-[#F0369B] to-[#D82D8B] text-white shadow-[0_6px_16px_rgba(216,45,139,0.38)] ring-4 ring-white transition hover:brightness-105 active:scale-95 cursor-pointer"
                         aria-label={lang === 'en' ? 'MoMo QR Pay' : 'Mã QR MoMo'}
                       >
@@ -618,21 +825,27 @@ export function MoMoSimulatorApp() {
                 </nav>
               )}
 
-              {/* Icon tròn AI MIRA trong suốt kiểu Siri nổi góc dưới phải, mắt nhìn theo con chuột & kéo thả tự do */}
+              {/* Icon tròn AI MIRA trong suốt kiểu Siri nổi góc dưới phải: chạm để chat, đè lâu để mở Voice Mode, kéo để di chuyển */}
               <button
                 type="button"
                 onPointerDown={handleOrbPointerDown}
                 onPointerMove={handleOrbPointerMove}
                 onPointerUp={handleOrbPointerUp}
-                onPointerCancel={handleOrbPointerUp}
-                aria-label="Trợ thủ AI MIRA - chạm để mở hoặc kéo để di chuyển"
-                title="Chạm để mở Trợ thủ MIRA · Kéo để di chuyển vị trí"
+                onPointerCancel={handleOrbPointerCancel}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-label="Trợ thủ AI MIRA - chạm để mở chat, giữ đè để nói chuyện bằng giọng nói hoặc kéo để di chuyển"
                 className={cn(
                   'absolute z-[35] flex flex-col items-center touch-none select-none transition-all duration-200',
                   miraOpen && !miraClosing
                     ? 'pointer-events-none scale-50 opacity-0'
                     : 'opacity-100',
-                  isDraggingOrb ? 'scale-110 cursor-grabbing' : 'cursor-grab hover:scale-105'
+                  orbHoldPhase === 'ready'
+                    ? 'scale-[1.16] cursor-pointer'
+                    : orbHoldPhase === 'holding'
+                      ? 'scale-110 cursor-pointer'
+                      : isDraggingOrb
+                        ? 'scale-110 cursor-grabbing'
+                        : 'cursor-grab hover:scale-105'
                 )}
                 style={{
                   left: `${orbPos.x}px`,
@@ -640,26 +853,142 @@ export function MoMoSimulatorApp() {
                   width: `${ORB_SIZE}px`,
                 }}
               >
-                <MiraOrbIcon size="md" trackCursor isActive={isDraggingOrb} />
-                <span className="relative z-20 -mt-2 rounded-full border border-white/80 bg-slate-900/75 px-2.5 py-[1.5px] text-[9px] font-black tracking-wider text-white backdrop-blur-xs shadow-sm">
-                  MIRA
+                {orbHoldPhase !== 'idle' && (
+                  <>
+                    {/* Hào quang phản hồi lúc người dùng đang đè vào icon MIRA */}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'pointer-events-none absolute -inset-2 rounded-full transition-all',
+                        orbHoldPhase === 'ready'
+                          ? 'mira-voice-ripple border-2 border-[#D82D8B]/70 bg-[#D82D8B]/20'
+                          : 'bg-pink-400/20 ring-2 ring-[#D82D8B]/40'
+                      )}
+                    />
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className={cn(
+                        'mira-hold-pill-in pointer-events-none absolute z-30 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-extrabold shadow-xl ring-1',
+                        orbPos.y < 76 ? 'top-full mt-2.5' : 'bottom-full mb-2.5',
+                        orbPos.x > PHONE_SCREEN_W - 150
+                          ? 'right-0'
+                          : orbPos.x < 70
+                            ? 'left-0'
+                            : 'left-1/2 -translate-x-1/2',
+                        orbHoldPhase === 'ready'
+                          ? 'bg-gradient-to-r from-[#D82D8B] via-[#A855F7] to-[#2563EB] text-white ring-white/50'
+                          : 'bg-slate-900/92 text-white ring-white/25 backdrop-blur-md'
+                      )}
+                    >
+                      <Mic
+                        className={cn(
+                          'size-3.5 shrink-0',
+                          orbHoldPhase === 'ready' ? 'animate-bounce' : 'animate-pulse text-pink-400'
+                        )}
+                      />
+                      <span>
+                        {orbHoldPhase === 'ready'
+                          ? lang === 'en'
+                            ? 'Release to talk'
+                            : 'Thả để nói ngay'
+                          : lang === 'en'
+                            ? 'Hold to speak...'
+                            : 'Giữ để nói...'}
+                      </span>
+                      {orbHoldPhase === 'holding' && (
+                        <span
+                          aria-hidden="true"
+                          className="mira-hold-fill absolute inset-x-0 bottom-0 h-[2.5px] bg-gradient-to-r from-pink-400 via-fuchsia-400 to-sky-400"
+                        />
+                      )}
+                    </span>
+                  </>
+                )}
+
+                {showIntroGreeting &&
+                  orbHoldPhase === 'idle' &&
+                  !isDraggingOrb &&
+                  !miraOpen && (
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className={cn(
+                        'mira-greeting-bubble-in pointer-events-none absolute z-30 flex items-center gap-1.5 whitespace-nowrap rounded-2xl border border-pink-200/90 bg-white/95 px-3 py-1.5 text-[11px] font-bold text-slate-900 shadow-[0_8px_22px_rgba(216,45,139,0.18)] backdrop-blur-md',
+                        orbPos.y < 76 ? 'top-full mt-2.5' : 'bottom-full mb-2.5',
+                        orbPos.x > PHONE_SCREEN_W - 175
+                          ? 'right-0'
+                          : orbPos.x < 70
+                            ? 'left-0'
+                            : 'left-1/2 -translate-x-1/2'
+                      )}
+                    >
+                      <span>
+                        {lang === 'en'
+                          ? `Hi ${formatGreetingName(wallet.profile.full_name)}!`
+                          : `Xin chào ${formatGreetingName(wallet.profile.full_name)}!`}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'absolute size-2 rotate-45 border-pink-200/90 bg-white/95',
+                          orbPos.y < 76
+                            ? '-top-[5px] border-l border-t'
+                            : '-bottom-[5px] border-b border-r',
+                          orbPos.x > PHONE_SCREEN_W - 175
+                            ? 'right-4'
+                            : orbPos.x < 70
+                              ? 'left-4'
+                              : 'left-1/2 -translate-x-1/2'
+                        )}
+                      />
+                    </span>
+                  )}
+
+                <MiraOrbIcon
+                  size="md"
+                  behavior={
+                    miraOpen
+                      ? 'idle'
+                      : isDraggingOrb || orbHoldPhase !== 'idle'
+                        ? 'idle'
+                        : showIntroGreeting
+                          ? 'greeting'
+                          : 'auto'
+                  }
+                  autoMode="full"
+                  isActive={isDraggingOrb || orbHoldPhase !== 'idle'}
+                />
+                <span
+                  className={cn(
+                    'relative z-20 -mt-1.5 rounded-full border border-white/80 px-2 py-[1px] text-[8.5px] font-black tracking-wider text-white backdrop-blur-xs shadow-sm transition-colors',
+                    orbHoldPhase === 'ready'
+                      ? 'bg-[#D82D8B]'
+                      : orbHoldPhase === 'holding'
+                        ? 'bg-[#A50064]'
+                        : 'bg-slate-900/75'
+                  )}
+                >
+                  {orbHoldPhase === 'ready' ? 'VOICE' : 'MIRA'}
                 </span>
               </button>
 
               {/* Modal tác vụ thanh toán / chuyển tiền / hóa đơn / QR */}
               <WalletFlowModal
                 activeFlow={activeFlow}
+                isClosing={flowClosing}
                 wallet={wallet}
-                onClose={() => {
-                  handleDismissKeyboard();
-                  setActiveFlow(null);
-                }}
+                onClose={() => closeFlow()}
                 onUpdateWallet={handleUpdateWallet}
                 onSwitchFlow={(flow) => {
-                  if (!flow || flow.type === 'receipt') {
+                  if (!flow) {
+                    closeFlow();
+                    return;
+                  }
+                  if (flow.type === 'receipt') {
                     handleDismissKeyboard();
                   }
-                  setActiveFlow(flow);
+                  openFlow(flow);
                 }}
                 debugForm={
                   process.env.NODE_ENV !== 'production' && debugOpen ? debugForm : null
@@ -675,8 +1004,10 @@ export function MoMoSimulatorApp() {
               {miraOpen && (
                 <div className="absolute inset-0 z-50 flex flex-col overflow-hidden">
                   <MiraChatModal
+                    key={miraSessionKey}
                     open={miraOpen}
                     isClosing={miraClosing}
+                    entryMode={miraEntryMode}
                     hideHomeIndicator={keyboardMode !== null}
                     transformOrigin={miraTransformOrigin}
                     lang={lang}
@@ -690,8 +1021,8 @@ export function MoMoSimulatorApp() {
                     onClose={() => closeMira()}
                     onGoHome={() => closeMira({ targetTab: 'home' })}
                     onTriggerFlow={(flow) => {
-                      closeMira({ immediate: true });
-                      setActiveFlow(flow);
+                      closeMira();
+                      openFlow(flow);
                     }}
                     onSwitchTab={(tab) => closeMira({ targetTab: tab })}
                   />
@@ -721,8 +1052,8 @@ export function MoMoSimulatorApp() {
         <div className="mt-2 hidden items-center gap-2.5 text-[11px] font-medium text-slate-500 sm:flex">
           <span>
             {lang === 'en'
-              ? 'iPhone 17 Pro Max · Move cursor for MIRA eyes or drag orb anywhere'
-              : 'iPhone 17 Pro Max · Di chuột để MIRA nhìn theo hoặc kéo nút tròn đi bất kỳ đâu'}
+              ? 'iPhone 17 Pro Max · Tap MIRA to chat · Hold to speak · Drag anywhere'
+              : 'iPhone 17 Pro Max · Chạm MIRA để chat · Giữ đè để nói · Kéo di chuyển'}
           </span>
           <div className="flex items-center rounded-full bg-white p-0.5 shadow-xs ring-1 ring-slate-200">
             <button
@@ -756,8 +1087,8 @@ export function MoMoSimulatorApp() {
           onFormChange={setDebugForm}
           externalResult={liveDebugResult}
           onFillToPhone={(f) => {
-            setMiraOpen(false);
-            setActiveFlow({
+            closeMira({ immediate: true });
+            openFlow({
               type: 'transfer',
               mode: f.transfer.channel === 'MOMO_ON_US' ? 'momo' : 'bank',
               prefillRecipient: {

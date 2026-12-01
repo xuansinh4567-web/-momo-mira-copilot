@@ -380,10 +380,23 @@ export function RiskDetailSheet({
   explanation: RiskExplanation;
   onClose: () => void;
 }) {
+  const [closing, setClosing] = useState(false);
   const style = LIGHT_STYLE[explanation.light];
+
+  const handleClose = () => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(() => {
+      onClose();
+    }, 185);
+  };
+
   return (
     <div
-      className="mira-backdrop-in absolute inset-0 z-[55] flex flex-col justify-end bg-slate-950/60 pt-16 backdrop-blur-[2px]"
+      className={cn(
+        'absolute inset-0 z-[55] flex flex-col justify-end bg-slate-950/60 pt-16 backdrop-blur-[2px]',
+        closing ? 'mira-backdrop-out pointer-events-none' : 'mira-backdrop-in'
+      )}
       role="dialog"
       aria-modal="true"
       aria-labelledby="mira-detail-title"
@@ -391,42 +404,52 @@ export function RiskDetailSheet({
       <button
         type="button"
         aria-label="Đóng hồ sơ"
-        onClick={onClose}
+        onClick={handleClose}
         className="min-h-6 flex-1 cursor-default"
       />
-      <div className="flex max-h-[88%] flex-col overflow-hidden rounded-t-[26px] bg-[#F5F6FA] shadow-2xl">
-        <div className="flex items-center gap-2.5 border-b border-slate-100 bg-white px-4 py-3">
-          <span
-            className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-full text-white',
-              style.solid
-            )}
-          >
-            <style.Icon className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 id="mira-detail-title" className="text-sm font-extrabold text-slate-900">
-              Hồ sơ tài khoản nhận
-            </h3>
-            <p className={cn('truncate text-[11px] font-semibold', style.text)}>
-              {explanation.headline}
-            </p>
+      <div
+        className={cn(
+          'flex max-h-[88%] flex-col overflow-hidden rounded-t-[26px] bg-[#F5F6FA] shadow-2xl',
+          closing ? 'mira-sheet-out' : 'mira-sheet-in'
+        )}
+      >
+        <div className="flex flex-col border-b border-slate-100 bg-white">
+          <div className="flex justify-center pt-2">
+            <span className="h-1 w-9 rounded-full bg-slate-200" aria-hidden="true" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"
-          >
-            <X className="size-4" />
-          </button>
+          <div className="flex items-center gap-2.5 px-4 pb-3 pt-2">
+            <span
+              className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-full text-white',
+                style.solid
+              )}
+            >
+              <style.Icon className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 id="mira-detail-title" className="text-sm font-extrabold text-slate-900">
+                Hồ sơ tài khoản nhận
+              </h3>
+              <p className={cn('truncate text-[11px] font-semibold', style.text)}>
+                {explanation.headline}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Đóng"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5">
+        <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5">
           <RiskDetailContent explanation={explanation} />
           <button
             type="button"
-            onClick={onClose}
-            className="w-full rounded-2xl bg-slate-900 py-3 text-xs font-extrabold text-white hover:bg-slate-800 cursor-pointer"
+            onClick={handleClose}
+            className="w-full rounded-2xl bg-slate-900 py-3 text-xs font-extrabold text-white transition active:scale-[0.98] hover:bg-slate-800 cursor-pointer"
           >
             Đã hiểu, quay lại
           </button>
@@ -551,9 +574,9 @@ export function RiskPopup({
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-3">
           {layer === 'summary' && (
-            <div className="flex flex-col gap-3">
+            <div key="summary" className="mira-step-in flex flex-col gap-3">
               <p className="text-[11.5px] leading-relaxed text-slate-700">{subline}</p>
 
               {/* Thẻ người nhận rút gọn */}
@@ -627,7 +650,7 @@ export function RiskPopup({
           )}
 
           {layer === 'detail' && (
-            <div className="flex flex-col gap-3">
+            <div key="detail" className="mira-step-in flex flex-col gap-3">
               <button
                 type="button"
                 onClick={() => setLayer('summary')}
@@ -640,7 +663,7 @@ export function RiskPopup({
           )}
 
           {layer === 'challenge' && (
-            <div className="flex flex-col gap-3">
+            <div key="challenge" className="mira-step-in flex flex-col gap-3">
               <p className="text-[11.5px] leading-relaxed text-slate-600">
                 Bạn sắp chuyển{' '}
                 <span className="font-extrabold text-slate-900">{formatVnd(amount)}</span> cho{' '}

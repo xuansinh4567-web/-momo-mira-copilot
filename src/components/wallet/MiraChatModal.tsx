@@ -6,16 +6,19 @@ import {
   ArrowUp,
   Home,
   Menu,
+  MessageSquare,
   Mic,
   MicOff,
   RotateCcw,
   Sparkles,
   Square,
   Star,
+  X,
 } from 'lucide-react';
 import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
 import { scanPhishingMessage } from '@/lib/risk-engine';
 import { SEED_RECIPIENT_INTEL } from '@/lib/db/seed-data';
+import { parseVoiceTransferCommand } from '@/lib/mira/voice-command';
 import { cn, formatVnd } from '@/lib/utils';
 import { MiraOrbIcon } from './MiraOrbIcon';
 
@@ -36,6 +39,8 @@ export interface MiraMessage {
 interface MiraChatModalProps {
   open: boolean;
   isClosing?: boolean;
+  entryMode?: 'chat' | 'voice';
+  onModeChange?: (mode: 'chat' | 'voice') => void;
   hideHomeIndicator?: boolean;
   transformOrigin?: string;
   lang: AppLang;
@@ -105,6 +110,19 @@ const QUICK_PROMPTS: Record<AppLang, string[]> = {
   ],
 };
 
+const VOICE_STAGE_SAMPLES: Record<AppLang, string[]> = {
+  vi: [
+    'Chuyển 200k cho Đạt Thành',
+    'Chuyển 500k cho Minh Thư',
+    'Số dư ví hiện tại bao nhiêu?',
+  ],
+  en: [
+    'Transfer 200k to Đạt Thành',
+    'Transfer 500k to Minh Thư',
+    'What is my wallet balance?',
+  ],
+};
+
 function getShortName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   return parts[parts.length - 1] ?? 'bạn';
@@ -124,7 +142,7 @@ function buildMiraReply(
   prompt: string,
   wallet: WalletState,
   lang: AppLang
-): { message: MiraMessage; isGenericFallback: boolean } {
+): { message: MiraMessage; isGenericFallback: boolean; autoOpenFlow?: ActiveFlowModal } {
   const raw = prompt.trim();
   const q = raw.toLowerCase();
   const replyInEn = lang === 'en' || looksEnglish(q);
@@ -138,9 +156,14 @@ function buildMiraReply(
   const isGreeting =
     /^(alo|a lô|xin chào|chào|chào bạn|hi|hello|hey|mira)[.!?\s]*$/i.test(q);
   const scanResult = scanPhishingMessage(raw, SEED_RECIPIENT_INTEL);
+  const parsedTransfer = parseVoiceTransferCommand(raw, wallet);
+  const preferVoiceTransferOverScan =
+    parsedTransfer.isTransferCommand &&
+    Boolean(parsedTransfer.amountVnd && (parsedTransfer.matchedContact || parsedTransfer.recipientAccount));
 
   let isGenericFallback = false;
-  if (scanResult.severity !== 'SAFE') {
+  let autoOpenFlow: ActiveFlowModal = null;
+  if (scanResult.severity !== 'SAFE' && !preferVoiceTransferOverScan) {
     const flaggedDomains = scanResult.urls_found
       .filter((u) => !u.is_official_momo)
       .map((u) => `• ${u.effective_domain}: ${u.reason}`)
@@ -206,25 +229,57 @@ function buildMiraReply(
         flow: { type: 'bill', presetCategory: unpaidBills[0].category },
       };
     }
-  } else if (q.includes('chuyển') || q.includes('transfer') || q.includes('send')) {
-    const matchedContact = wallet.recent_contacts.find((c) => {
-      const lowerName = c.name.toLowerCase();
-      return (
-        q.includes(lowerName) ||
-        lowerName.split(' ').some((w) => w.length > 2 && q.includes(w))
-      );
-    });
-    if (matchedContact) {
+  } else if (
+    parsedTransfer.isTransferCommand ||
+    q.includes('chuyển') ||
+    q.includes('transfer') ||
+    q.includes('send')
+  ) {
+    autoOpenFlow = parsedTransfer.flow;
+    const channelTarget =
+      parsedTransfer.channel === 'bank' && parsedTransfer.bankName
+        ? `${parsedTransfer.bankName} · ${parsedTransfer.recipientAccount}`
+        : parsedTransfer.recipientAccount;
+
+    if (parsedTransfer.readyForConfirm && parsedTransfer.amountVnd) {
       text = replyInEn
-        ? `MIRA found ${matchedContact.name} (${matchedContact.phone_or_account}) in your recent contacts. Tap below to open the transfer screen pre-filled!`
-        : `MIRA đã tìm thấy ${matchedContact.name} (${matchedContact.phone_or_account}) trong danh bạ chuyển nhanh. Bấm nút bên dưới để mở màn hình chuyển tiền ngay nhé!`;
+        ? `MIRA prepared a ${formatVnd(parsedTransfer.amountVnd)} transfer to ${parsedTransfer.recipientName} (${channelTarget}) and opened the confirmation screen for you.`
+        : `MIRA đã điền sẵn lệnh chuyển ${formatVnd(parsedTransfer.amountVnd)} cho ${parsedTransfer.recipientName} (${channelTarget}) và mở ngay màn hình xác nhận chuyển tiền để bạn kiểm tra.`;
       action = {
-        label: replyInEn ? `Transfer to ${matchedContact.name}` : `Chuyển cho ${matchedContact.name}`,
-        flow: {
-          type: 'transfer',
-          mode: matchedContact.channel === 'Ngân hàng' ? 'bank' : 'momo',
-          prefillRecipient: matchedContact,
-        },
+        label: replyInEn
+          ? `Confirm ${formatVnd(parsedTransfer.amountVnd)} to ${parsedTransfer.recipientName}`
+          : `Xác nhận chuyển ${formatVnd(parsedTransfer.amountVnd)}`,
+        flow: parsedTransfer.flow,
+      };
+    } else if (parsedTransfer.insufficientBalance && parsedTransfer.amountVnd) {
+      text = replyInEn
+        ? `Your MoMo Wallet balance (${formatVnd(wallet.wallet_balance)}) is not enough to transfer ${formatVnd(parsedTransfer.amountVnd)}. MIRA opened the transfer screen so you can adjust the amount.`
+        : `Số dư Ví MoMo (${formatVnd(wallet.wallet_balance)}) chưa đủ để chuyển ${formatVnd(parsedTransfer.amountVnd)}. MIRA đã mở sẵn màn hình chuyển tiền để bạn điều chỉnh số tiền nhé.`;
+      action = {
+        label: replyInEn ? 'Open Transfer Screen' : 'Mở màn hình Chuyển tiền',
+        flow: parsedTransfer.flow,
+      };
+    } else if (
+      parsedTransfer.matchedContact ||
+      parsedTransfer.recipientAccount ||
+      parsedTransfer.bankName
+    ) {
+      const targetSummary =
+        parsedTransfer.recipientName && parsedTransfer.recipientAccount
+          ? `${parsedTransfer.recipientName} (${channelTarget})`
+          : parsedTransfer.recipientAccount || parsedTransfer.bankName || '';
+      text = replyInEn
+        ? `MIRA pre-filled transfer details for ${targetSummary}${parsedTransfer.amountVnd ? ` (${formatVnd(parsedTransfer.amountVnd)})` : ''}. Complete any missing details in the transfer modal.`
+        : `MIRA đã điền sẵn thông tin chuyển tiền ${targetSummary}${parsedTransfer.amountVnd ? ` (${formatVnd(parsedTransfer.amountVnd)})` : ''}. Mời bạn bổ sung thông tin còn thiếu nhé.`;
+      action = {
+        label: parsedTransfer.recipientName
+          ? replyInEn
+            ? `Transfer to ${parsedTransfer.recipientName}`
+            : `Chuyển cho ${parsedTransfer.recipientName}`
+          : replyInEn
+            ? 'Continue Transfer'
+            : 'Tiếp tục Chuyển tiền',
+        flow: parsedTransfer.flow,
       };
     } else {
       text = replyInEn
@@ -232,7 +287,7 @@ function buildMiraReply(
         : `Bạn muốn chuyển tiền qua Ví MoMo hay tài khoản Ngân hàng? MIRA có thể mở sẵn màn hình chuyển tiền cho bạn ngay.`;
       action = {
         label: replyInEn ? 'Open Transfer' : 'Mở màn hình Chuyển tiền',
-        flow: { type: 'transfer', mode: 'momo' },
+        flow: parsedTransfer.flow,
       };
     }
   } else if (
@@ -333,12 +388,15 @@ function buildMiraReply(
       action,
     },
     isGenericFallback,
+    autoOpenFlow,
   };
 }
 
 export function MiraChatModal({
   open,
   isClosing = false,
+  entryMode = 'chat',
+  onModeChange,
   hideHomeIndicator = false,
   transformOrigin = '90% 85%',
   lang,
@@ -352,26 +410,31 @@ export function MiraChatModal({
   onTriggerFlow,
   onSwitchTab,
 }: MiraChatModalProps) {
+  const [voiceStage, setVoiceStage] = useState(() => entryMode === 'voice');
+  const [hasSwitchedStage, setHasSwitchedStage] = useState(false);
   const [inputText, setInputText] = useState('');
   const [showQuickMenu, setShowQuickMenu] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isReplying, setIsReplying] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [voiceHint, setVoiceHint] = useState('');
+  const [voiceSessionReply, setVoiceSessionReply] = useState<MiraMessage | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voiceSessionRef = useRef<VoiceSessionControl | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const chatInputRef = useRef<HTMLInputElement | null>(null);
+  const voiceStageMicBtnRef = useRef<HTMLButtonElement | null>(null);
+  const didAutoStartVoiceRef = useRef(false);
 
   const isEn = lang === 'en';
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, open]);
+  }, [messages.length, open, voiceStage]);
 
   useEffect(() => {
-    if (!open || isClosing) return;
+    if (!open || isClosing || voiceStage) return;
     // Tự động focus ô chat trên desktop để hiện bàn phím iOS giả lập giống MoMo thật
     const timer = window.setTimeout(() => {
       if (window.innerWidth >= 640) {
@@ -379,7 +442,16 @@ export function MiraChatModal({
       }
     }, 260);
     return () => window.clearTimeout(timer);
-  }, [open, isClosing]);
+  }, [open, isClosing, voiceStage]);
+
+  useEffect(() => {
+    if (!open || isClosing || entryMode !== 'voice' || didAutoStartVoiceRef.current) return;
+    const timer = window.setTimeout(() => {
+      didAutoStartVoiceRef.current = true;
+      voiceStageMicBtnRef.current?.click();
+    }, 70);
+    return () => window.clearTimeout(timer);
+  }, [open, isClosing, entryMode]);
 
   useEffect(() => {
     const handleKeyboardMic = () => {
@@ -416,14 +488,28 @@ export function MiraChatModal({
       text: clean,
       viaVoice,
     };
-    const { message: localReply, isGenericFallback } = buildMiraReply(clean, wallet, lang);
+    const {
+      message: localReply,
+      isGenericFallback,
+      autoOpenFlow,
+    } = buildMiraReply(clean, wallet, lang);
 
     setInputText('');
     setLiveTranscript('');
     setShowQuickMenu(false);
     setVoiceHint('');
 
+    if (viaVoice && autoOpenFlow) {
+      onAppendMessages([userMsg, localReply]);
+      abortVoiceCapture();
+      onTriggerFlow(autoOpenFlow);
+      return;
+    }
+
     if (!isGenericFallback) {
+      if (voiceStage) {
+        setVoiceSessionReply(localReply);
+      }
       onAppendMessages([userMsg, localReply]);
       return;
     }
@@ -444,18 +530,26 @@ export function MiraChatModal({
       if (res.ok) {
         const data = (await res.json()) as { answer?: string };
         if (data.answer) {
-          onAppendMessages([
-            {
-              id: createMsgId('mira'),
-              sender: 'mira',
-              text: data.answer,
-            },
-          ]);
+          const aiReply: MiraMessage = {
+            id: createMsgId('mira'),
+            sender: 'mira',
+            text: data.answer,
+          };
+          if (voiceStage) {
+            setVoiceSessionReply(aiReply);
+          }
+          onAppendMessages([aiReply]);
           return;
         }
       }
+      if (voiceStage) {
+        setVoiceSessionReply(localReply);
+      }
       onAppendMessages([localReply]);
     } catch {
+      if (voiceStage) {
+        setVoiceSessionReply(localReply);
+      }
       onAppendMessages([localReply]);
     } finally {
       setIsReplying(false);
@@ -473,6 +567,12 @@ export function MiraChatModal({
     recognitionRef.current = null;
     if (session.latestText.trim()) {
       submitPrompt(session.latestText, true);
+    } else if (voiceStage) {
+      setVoiceHint(
+        isEn
+          ? 'No speech detected — tap the orb or Mic to speak again, or pick a sample below.'
+          : 'Chưa thu được giọng nói — chạm quả cầu / nút Micro để nói lại hoặc chọn câu mẫu bên dưới.'
+      );
     }
   };
 
@@ -595,7 +695,6 @@ export function MiraChatModal({
   const handleActionClick = (action: MiraMessageAction) => {
     if (action.flow) {
       abortVoiceCapture();
-      onClose();
       onTriggerFlow(action.flow);
       return;
     }
@@ -606,11 +705,298 @@ export function MiraChatModal({
     }
   };
 
+  const switchToChatMode = () => {
+    abortVoiceCapture();
+    setHasSwitchedStage(true);
+    setVoiceStage(false);
+    onModeChange?.('chat');
+  };
+
+  if (voiceStage) {
+    return (
+      <div
+        key="voice-stage"
+        className={cn(
+          'absolute inset-0 z-50 flex flex-col overflow-hidden bg-gradient-to-b from-[#FDF5FB] via-[#FBF7FE] to-[#FFFFFF] text-slate-900 will-change-transform',
+          isClosing
+            ? 'animate-mira-close pointer-events-none'
+            : hasSwitchedStage
+              ? 'mira-step-in'
+              : 'animate-mira-open'
+        )}
+        style={{ transformOrigin }}
+        role="dialog"
+        aria-label={isEn ? 'MIRA Voice Assistant' : 'Trợ thủ giọng nói MIRA'}
+      >
+        {/* Top Bar tối giản tông sáng hiện đại */}
+        <div className="relative z-10 flex shrink-0 items-center justify-between px-4 pb-2 pt-2">
+          <div className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-slate-800 ring-1 ring-pink-200/80 shadow-xs backdrop-blur-md">
+            <span
+              className={cn(
+                'size-2 rounded-full',
+                isListening ? 'animate-pulse bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-[#D82D8B]'
+              )}
+            />
+            <span>MIRA Voice</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div
+              className="flex items-center rounded-full bg-white/90 p-0.5 ring-1 ring-pink-100 shadow-xs backdrop-blur-md"
+              role="group"
+              aria-label={isEn ? 'Switch language' : 'Đổi ngôn ngữ'}
+            >
+              <button
+                type="button"
+                onClick={() => onChangeLang('vi')}
+                className={cn(
+                  'rounded-full px-2 py-0.5 text-[10px] font-extrabold transition cursor-pointer',
+                  lang === 'vi' ? 'bg-[#D82D8B] text-white' : 'text-slate-600 hover:text-slate-900'
+                )}
+              >
+                VI
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLang('en')}
+                className={cn(
+                  'rounded-full px-2 py-0.5 text-[10px] font-extrabold transition cursor-pointer',
+                  lang === 'en' ? 'bg-[#D82D8B] text-white' : 'text-slate-600 hover:text-slate-900'
+                )}
+              >
+                EN
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={switchToChatMode}
+              className="flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 ring-1 ring-slate-200/80 shadow-xs backdrop-blur-md transition hover:bg-pink-50 hover:text-[#A50064] cursor-pointer"
+            >
+              <MessageSquare className="size-3.5" />
+              <span>Chat</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Khu vực trung tâm: Quả cầu giọng nói tông sáng giống ChatGPT / Apple Intelligence */}
+        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-5 pb-4 text-center">
+          <div className="relative flex items-center justify-center">
+            {/* Hào quang pastel sáng phía sau quả cầu */}
+            <div
+              aria-hidden="true"
+              className={cn(
+                'mira-voice-aurora pointer-events-none absolute size-64 rounded-full blur-2xl transition-opacity duration-500',
+                isListening || isReplying ? 'opacity-95' : 'opacity-65'
+              )}
+              style={{
+                background:
+                  'conic-gradient(from 90deg, rgba(244,114,182,0.28), rgba(168,85,247,0.24), rgba(56,189,248,0.26), rgba(244,114,182,0.28))',
+              }}
+            />
+
+            {isListening && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="mira-voice-ripple pointer-events-none absolute size-44 rounded-full border border-pink-400/55"
+                />
+                <span
+                  aria-hidden="true"
+                  className="mira-voice-ripple pointer-events-none absolute size-44 rounded-full border border-sky-400/45"
+                  style={{ animationDelay: '0.75s' }}
+                />
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleToggleVoice()}
+              aria-label={
+                isListening
+                  ? isEn
+                    ? 'Stop voice capture'
+                    : 'Dừng nghe giọng nói'
+                  : isEn
+                    ? 'Start speaking to MIRA'
+                    : 'Bắt đầu nói với MIRA'
+              }
+              className={cn(
+                'group relative flex size-40 flex-col items-center justify-center rounded-full p-[3px] shadow-[0_14px_44px_rgba(216,45,139,0.22)] transition-transform duration-300 cursor-pointer active:scale-95',
+                isListening ? 'scale-105' : 'hover:scale-105'
+              )}
+              style={{
+                background:
+                  'conic-gradient(from 45deg, #f472b6, #a855f7, #38bdf8, #22d3ee, #f472b6)',
+              }}
+            >
+              <span className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.96)_0%,rgba(253,242,248,0.92)_58%,rgba(243,232,255,0.95)_100%)] backdrop-blur-xl">
+                <MiraOrbIcon
+                  size="lg"
+                  behavior={isListening ? 'look' : 'idle'}
+                  isActive={isListening || isReplying}
+                />
+                {/* Sóng âm Equalizer nhảy nhịp bên dưới mắt MIRA khi đang nghe */}
+                <span className="mt-3 flex h-4 items-center gap-1" aria-hidden="true">
+                  {[0, 0.16, 0.32, 0.2, 0.08].map((delay, idx) => (
+                    <span
+                      key={idx}
+                      className={cn(
+                        'w-1 rounded-full bg-gradient-to-t from-[#D82D8B] via-[#A855F7] to-[#38BDF8] transition-all',
+                        isListening ? 'mira-voice-wave-bar h-4' : 'h-1.5 opacity-55'
+                      )}
+                      style={isListening ? { animationDelay: `${delay}s` } : undefined}
+                    />
+                  ))}
+                </span>
+              </span>
+            </button>
+          </div>
+
+          {/* Trạng thái & Phụ đề trực tiếp */}
+          <div className="relative z-10 mt-7 max-w-[320px] space-y-2">
+            <h2 className="text-[18px] font-extrabold tracking-tight text-slate-900">
+              {isReplying
+                ? isEn
+                  ? 'MIRA is thinking...'
+                  : 'MIRA đang phân tích...'
+                : isListening
+                  ? isEn
+                    ? 'Listening to you...'
+                    : 'MIRA đang lắng nghe...'
+                  : isEn
+                    ? 'Tap orb or Mic to speak'
+                    : 'Chạm quả cầu hoặc Micro để nói'}
+            </h2>
+
+            {liveTranscript ? (
+              <p className="rounded-2xl bg-white/95 px-4 py-2.5 text-[14px] font-semibold text-[#A50064] ring-1 ring-pink-200 shadow-sm backdrop-blur-md">
+                “{liveTranscript}”
+              </p>
+            ) : voiceSessionReply ? (
+              <div className="rounded-2xl bg-white/95 px-3.5 py-2.5 text-left text-[12.5px] leading-relaxed text-slate-800 ring-1 ring-pink-100 shadow-sm backdrop-blur-md">
+                <p>{voiceSessionReply.text}</p>
+                {voiceSessionReply.action && (
+                  <button
+                    type="button"
+                    onClick={() => handleActionClick(voiceSessionReply.action!)}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#D82D8B] px-3 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-[#be1f77] cursor-pointer"
+                  >
+                    <Sparkles className="size-3" />
+                    <span>{voiceSessionReply.action.label}</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="text-[12px] leading-relaxed text-slate-600">
+                {voiceHint ||
+                  (isEn
+                    ? 'Say “Transfer 200k to Đạt Thành” — MIRA opens confirmation instantly.'
+                    : 'Nói “Chuyển 200k cho Đạt Thành” — MIRA mở thẳng màn hình xác nhận an toàn.')}
+              </p>
+            )}
+          </div>
+
+          {/* Câu lệnh thoại mẫu để test / demo 1 chạm khi thiết bị chưa có micro */}
+          <div className="relative z-10 mt-5 w-full max-w-[340px]">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              {isEn ? 'Try a voice command:' : 'Hoặc thử nói nhanh:'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {VOICE_STAGE_SAMPLES[lang].map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  onClick={() => {
+                    const session = voiceSessionRef.current;
+                    if (session) {
+                      session.cancelled = true;
+                      if (session.flushTimer !== null) {
+                        window.clearTimeout(session.flushTimer);
+                      }
+                    }
+                    recognitionRef.current?.abort();
+                    recognitionRef.current = null;
+                    setIsListening(false);
+                    submitPrompt(sample, true);
+                  }}
+                  className="rounded-full border border-pink-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#A50064] shadow-xs backdrop-blur-md transition hover:bg-pink-50 cursor-pointer"
+                >
+                  🎙️ {sample}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Thanh điều khiển đáy tông sáng */}
+        <div className="relative z-10 flex shrink-0 items-center justify-center gap-6 px-6 pb-5 pt-2">
+          <button
+            id="mira-voice-trigger-btn"
+            ref={voiceStageMicBtnRef}
+            type="button"
+            onClick={handleToggleVoice}
+            aria-label={
+              isListening
+                ? isEn
+                  ? 'Stop recording'
+                  : 'Dừng ghi âm'
+                : isEn
+                  ? 'Start recording'
+                  : 'Bắt đầu ghi âm'
+            }
+            className={cn(
+              'flex size-14 items-center justify-center rounded-full transition cursor-pointer active:scale-95',
+              isListening
+                ? 'bg-[#D82D8B] text-white shadow-[0_10px_24px_rgba(216,45,139,0.36)] ring-2 ring-pink-200'
+                : 'bg-white text-[#A50064] ring-1 ring-pink-200 shadow-sm hover:bg-pink-50'
+            )}
+          >
+            {isListening ? <Mic className="size-6 animate-pulse" /> : <Mic className="size-6" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={switchToChatMode}
+            aria-label={isEn ? 'Open message chat' : 'Mở giao diện tin nhắn'}
+            title={isEn ? 'Switch to text chat' : 'Chuyển sang chat tin nhắn'}
+            className="flex size-12 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200 shadow-sm transition hover:bg-slate-50 cursor-pointer active:scale-95"
+          >
+            <MessageSquare className="size-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              abortVoiceCapture();
+              onClose();
+            }}
+            aria-label={isEn ? 'Close voice mode' : 'Đóng chế độ ghi âm'}
+            className="flex size-14 items-center justify-center rounded-full bg-rose-500 text-white shadow-[0_8px_22px_rgba(244,63,94,0.3)] transition hover:bg-rose-600 cursor-pointer active:scale-95"
+          >
+            <X className="size-6" />
+          </button>
+        </div>
+
+        {!hideHomeIndicator && (
+          <div className="shrink-0 pb-2 pt-0.5" aria-hidden="true">
+            <div className="mx-auto h-1 w-32 rounded-full bg-slate-900/80" />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
+      key="chat-stage"
       className={cn(
-        'absolute inset-0 z-50 flex flex-col bg-gradient-to-b from-[#FDF5FB] via-[#FAF6FD] to-[#FFFFFF] will-change-transform',
-        isClosing ? 'animate-mira-close pointer-events-none' : 'animate-mira-open'
+        'absolute inset-0 z-50 flex flex-col bg-gradient-to-b from-[#FDF5FB] via-[#FAF6FD] to-[#FFFFFF] text-slate-900 will-change-transform',
+        isClosing
+          ? 'animate-mira-close pointer-events-none'
+          : hasSwitchedStage
+            ? 'mira-step-in'
+            : 'animate-mira-open'
       )}
       style={{ transformOrigin }}
       role="dialog"
@@ -708,8 +1094,8 @@ export function MiraChatModal({
               }}
             />
 
-            <div className="relative flex max-w-[310px] items-start gap-3.5">
-              <MiraOrbIcon size="lg" trackCursor className="mt-0.5" />
+            <div className="relative flex max-w-[316px] items-start gap-5">
+              <MiraOrbIcon size="lg" behavior="auto" autoMode="full" className="mt-0.5 ml-1" />
               <div>
                 <p className="text-[20px] font-extrabold leading-snug tracking-tight text-slate-900">
                   {isEn
