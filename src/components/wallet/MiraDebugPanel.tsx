@@ -378,7 +378,7 @@ export function MiraDebugPanel({
       className="pointer-events-none fixed inset-0 z-[9999] flex flex-col justify-between gap-3 p-3 xl:flex-row xl:items-stretch"
     >
       {/* CÁNH TRÁI: Cấu hình kịch bản & thông số giả lập */}
-      <div className="pointer-events-auto flex max-h-[46vh] w-full flex-col overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
+      <div className="mira-wing-left-in pointer-events-auto flex max-h-[46vh] w-full flex-col overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
         {/* Header Cánh Trái */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-slate-950/90 px-3.5 py-2.5">
           <div className="flex items-center gap-2">
@@ -809,7 +809,7 @@ export function MiraDebugPanel({
       <div aria-hidden="true" className="pointer-events-none hidden shrink-0 xl:block xl:w-[446px]" />
 
       {/* CÁNH PHẢI: Nút chạy kiểm tra & Kết quả trực quan Tiếng Việt */}
-      <div className="pointer-events-auto flex max-h-[46vh] w-full flex-col overflow-hidden rounded-2xl border border-sky-500/40 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
+      <div className="mira-wing-right-in pointer-events-auto flex max-h-[46vh] w-full flex-col overflow-hidden rounded-2xl border border-sky-500/40 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
         {/* Header Cánh Phải */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-slate-950/90 px-3.5 py-2.5">
           <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownLeft,
@@ -49,6 +49,7 @@ import { RiskDetailSheet, RiskPopup, RiskSummaryCard } from './RiskWarning';
 
 interface WalletFlowModalProps {
   activeFlow: ActiveFlowModal;
+  isClosing?: boolean;
   wallet: WalletState;
   onClose: () => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
@@ -142,7 +143,7 @@ function getInitials(name: string): string {
 function getFlowKey(flow: NonNullable<ActiveFlowModal>): string {
   switch (flow.type) {
     case 'transfer':
-      return `transfer-${flow.mode ?? 'momo'}-${flow.prefillRecipient?.id ?? 'none'}`;
+      return `transfer-${flow.mode ?? 'momo'}-${flow.initialStep ?? 'input'}-${flow.prefillRecipient?.id ?? 'none'}-${flow.prefillRecipient?.amount ?? ''}`;
     case 'bill':
       return `bill-${flow.presetCategory ?? 'electricity'}`;
     case 'receipt':
@@ -154,6 +155,7 @@ function getFlowKey(flow: NonNullable<ActiveFlowModal>): string {
 
 export function WalletFlowModal({
   activeFlow,
+  isClosing = false,
   wallet,
   onClose,
   onUpdateWallet,
@@ -165,7 +167,10 @@ export function WalletFlowModal({
 
   return (
     <div
-      className="absolute inset-0 z-40 flex flex-col justify-end bg-slate-950/55 backdrop-blur-[2px]"
+      className={cn(
+        'absolute inset-0 z-40 flex flex-col justify-end bg-slate-950/55 backdrop-blur-[2px]',
+        isClosing ? 'mira-backdrop-out pointer-events-none' : 'mira-backdrop-in'
+      )}
       role="dialog"
       aria-modal="true"
     >
@@ -175,17 +180,26 @@ export function WalletFlowModal({
         onClick={onClose}
         className="min-h-8 flex-1 cursor-default"
       />
-      <div className="flex max-h-[90%] flex-col overflow-hidden rounded-t-[28px] bg-[#F5F6FA] shadow-2xl">
-        <WalletFlowContent
+      <div
+        className={cn(
+          'flex max-h-[90%] flex-col overflow-hidden rounded-t-[28px] bg-[#F5F6FA] shadow-2xl',
+          isClosing ? 'mira-sheet-out' : 'mira-sheet-in'
+        )}
+      >
+        <div
           key={getFlowKey(activeFlow)}
-          activeFlow={activeFlow}
-          wallet={wallet}
-          onClose={onClose}
-          onUpdateWallet={onUpdateWallet}
-          onSwitchFlow={onSwitchFlow}
-          debugForm={debugForm}
-          onDebugLiveEval={onDebugLiveEval}
-        />
+          className="mira-step-in flex min-h-0 flex-1 flex-col"
+        >
+          <WalletFlowContent
+            activeFlow={activeFlow}
+            wallet={wallet}
+            onClose={onClose}
+            onUpdateWallet={onUpdateWallet}
+            onSwitchFlow={onSwitchFlow}
+            debugForm={debugForm}
+            onDebugLiveEval={onDebugLiveEval}
+          />
+        </div>
       </div>
     </div>
   );
@@ -249,6 +263,7 @@ function WalletFlowContent({
               ? 'bank'
               : (activeFlow.mode ?? 'momo')
           }
+          initialStep={activeFlow.initialStep}
           prefillRecipient={activeFlow.prefillRecipient}
           wallet={wallet}
           onClose={onClose}
@@ -292,19 +307,24 @@ function FlowHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3.5">
-      <div>
-        <h3 className="text-sm font-extrabold text-slate-900">{title}</h3>
-        {subtitle && <p className="text-[11px] text-slate-500">{subtitle}</p>}
+    <div className="flex flex-col border-b border-slate-100 bg-white">
+      <div className="flex justify-center pt-2" aria-hidden="true">
+        <span className="h-1 w-9 rounded-full bg-slate-200" />
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Đóng"
-        className="flex size-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"
-      >
-        <X className="size-4" />
-      </button>
+      <div className="flex items-center justify-between px-4 pb-3 pt-1.5">
+        <div>
+          <h3 className="text-sm font-extrabold text-slate-900">{title}</h3>
+          {subtitle && <p className="text-[11px] text-slate-500">{subtitle}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Đóng"
+          className="flex size-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 cursor-pointer"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -582,7 +602,7 @@ function BankFundFlow({
         onClose={onClose}
       />
 
-      <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-3.5">
+      <form onSubmit={handleSubmit} className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5">
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#A50064] to-[#D82D8B] px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
@@ -648,6 +668,7 @@ function BankFundFlow({
 
 function TransferFlow({
   initialMode,
+  initialStep,
   prefillRecipient,
   wallet,
   onClose,
@@ -657,6 +678,7 @@ function TransferFlow({
   onDebugLiveEval,
 }: {
   initialMode: 'momo' | 'bank';
+  initialStep?: 'input' | 'confirm';
   prefillRecipient?: RecentContact & { amount?: number; note?: string };
   wallet: WalletState;
   onClose: () => void;
@@ -668,8 +690,24 @@ function TransferFlow({
   debugForm?: MiraDebugFormState | null;
   onDebugLiveEval?: WalletFlowModalProps['onDebugLiveEval'];
 }) {
+  const prefillAccount = (prefillRecipient?.phone_or_account ?? '').trim();
+  const prefillName = (prefillRecipient?.name ?? '').trim();
+  const prefillBank = prefillRecipient?.bank_name ?? 'Vietcombank';
+  const prefillAmount = prefillRecipient?.amount ?? 100000;
+  const prefillNote = prefillRecipient?.note ?? 'Chuyển tiền qua MoMo';
+  const hasInsufficientPrefillBalance =
+    initialStep === 'confirm' &&
+    typeof prefillRecipient?.amount === 'number' &&
+    prefillRecipient.amount > wallet.wallet_balance;
+  const canStartInConfirm =
+    initialStep === 'confirm' &&
+    prefillAccount.length >= 6 &&
+    prefillName.length >= 2 &&
+    prefillAmount >= 1000 &&
+    !hasInsufficientPrefillBalance;
+
   const [channel, setChannel] = useState<'momo' | 'bank'>(initialMode);
-  const [step, setStep] = useState<'input' | 'confirm'>('input');
+  const [step, setStep] = useState<'input' | 'confirm'>(canStartInConfirm ? 'confirm' : 'input');
   const [popup, setPopup] = useState<null | 'early' | 'final'>(null);
   const [showRiskDetail, setShowRiskDetail] = useState(false);
   const [earlyDismissedKey, setEarlyDismissedKey] = useState<string | null>(null);
@@ -677,14 +715,26 @@ function TransferFlow({
     prefillRecipient?.phone_or_account ?? ''
   );
   const [recipientName, setRecipientName] = useState(prefillRecipient?.name ?? '');
-  const [bankName, setBankName] = useState(prefillRecipient?.bank_name ?? 'Vietcombank');
-  const [amountRaw, setAmountRaw] = useState(
-    prefillRecipient?.amount ? String(prefillRecipient.amount) : '100000'
+  const [bankName, setBankName] = useState(prefillBank);
+  const [amountRaw, setAmountRaw] = useState(String(prefillAmount));
+  const [note, setNote] = useState(prefillNote);
+  const [error, setError] = useState(
+    hasInsufficientPrefillBalance ? 'Số dư Ví MoMo không đủ.' : ''
   );
-  const [note, setNote] = useState(prefillRecipient?.note ?? 'Chuyển tiền qua MoMo');
-  const [error, setError] = useState('');
   const [reportedBanner, setReportedBanner] = useState('');
-  const [riskEval, setRiskEval] = useState<V2EvaluationResult | null>(null);
+  const [riskEval, setRiskEval] = useState<V2EvaluationResult | null>(() => {
+    if (!canStartInConfirm) return null;
+    const bankCode = initialMode === 'bank' ? prefillBank : 'MOMO';
+    const baseEval = evaluateWalletTransfer(wallet, {
+      channel: initialMode,
+      bank_name: bankCode,
+      recipient_account: prefillAccount,
+      recipient_name: prefillName,
+      amount: prefillAmount,
+      message: prefillNote.trim() || 'Chuyển tiền qua MoMo',
+    });
+    return applyDebugOverrideToEvaluation(baseEval, debugForm);
+  });
   const [coolingOffCountdown, setCoolingOffCountdown] = useState(0);
 
   const amount = parseDigitsAmount(amountRaw);
@@ -721,6 +771,32 @@ function TransferFlow({
     () => (riskEval ? applyDebugOverrideToEvaluation(riskEval, debugForm) : null),
     [riskEval, debugForm]
   );
+
+  const didSyncInitialEvalRef = useRef(false);
+  useEffect(() => {
+    if (didSyncInitialEvalRef.current || !canStartInConfirm || !onDebugLiveEval) {
+      return;
+    }
+    const evalForTelemetry = effectiveRiskEval ?? riskEval;
+    if (!evalForTelemetry) return;
+    didSyncInitialEvalRef.current = true;
+    const bankCode = initialMode === 'bank' ? prefillBank : 'MOMO';
+    onDebugLiveEval(evalForTelemetry, {
+      amountVnd: prefillAmount,
+      accountNumber: prefillAccount,
+      bankOrWalletCode: normalizeBankOrWalletCode(bankCode),
+      channelType: initialMode === 'momo' ? 'MOMO_ON_US' : 'NAPAS_OFF_US',
+    });
+  }, [
+    canStartInConfirm,
+    effectiveRiskEval,
+    initialMode,
+    onDebugLiveEval,
+    prefillAccount,
+    prefillAmount,
+    prefillBank,
+    riskEval,
+  ]);
 
   const resolveIntel = () =>
     resolveWalletRecipientIntel(wallet, {
@@ -996,7 +1072,11 @@ function TransferFlow({
       />
 
       {step === 'input' ? (
-        <form onSubmit={handleNextStep} className="min-h-0 flex-1 overflow-y-auto p-3.5">
+        <form
+          key="step-input"
+          onSubmit={handleNextStep}
+          className="no-scrollbar mira-step-in min-h-0 flex-1 overflow-y-auto p-3.5"
+        >
           <div className="flex flex-col gap-3">
             {reportedBanner && (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] font-bold text-emerald-800">
@@ -1099,7 +1179,7 @@ function TransferFlow({
               </div>
 
               <p className="mt-2.5 text-[11px] font-bold text-slate-600">Danh bạ chuyển nhanh</p>
-              <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
+              <div className="no-scrollbar mt-1.5 flex gap-2 overflow-x-auto pb-1">
                 {wallet.recent_contacts.map((contact) => {
                   const selected =
                     recipientAccount === contact.phone_or_account &&
@@ -1246,7 +1326,10 @@ function TransferFlow({
           </button>
         </form>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
+        <div
+          key="step-confirm"
+          className="no-scrollbar mira-step-in min-h-0 flex-1 overflow-y-auto p-3.5"
+        >
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
             <p className="text-center text-xs font-semibold text-slate-500">Số tiền chuyển</p>
             <p className="mt-1 text-center text-2xl font-extrabold text-[#A50064]">
@@ -1518,7 +1601,7 @@ function BillFlow({
         onClose={onClose}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5">
         <div className="flex flex-col gap-3">
           {/* Sub-tab switch */}
           <div className="grid grid-cols-2 rounded-2xl bg-slate-200/75 p-1">
@@ -1832,7 +1915,7 @@ function QrFlow({
         onClose={onClose}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5">
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 rounded-2xl bg-slate-200/75 p-1">
             <button
@@ -2130,7 +2213,7 @@ function LuckyBagFlow({
         onClose={onClose}
       />
 
-      <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-3.5">
+      <form onSubmit={handleSubmit} className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5">
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl bg-gradient-to-br from-[#A50064] to-[#D82D8B] p-3.5 text-white">
@@ -2238,7 +2321,7 @@ function ReceiptView({
     <>
       <FlowHeader title="Kết quả & Biên lai" subtitle={tx.id} onClose={onClose} />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex flex-col items-center text-center">
             <span

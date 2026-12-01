@@ -11,6 +11,8 @@ export function createDefaultWalletState(): WalletState {
     },
     wallet_balance: 5_250_000,
     lucky_bag_balance: 12_400_000,
+    momo_xu: 461,
+    daily_checkin_claimed: false,
     linked_banks: [
       {
         id: 'bank_vcb',

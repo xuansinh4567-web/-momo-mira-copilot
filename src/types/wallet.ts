@@ -10,6 +10,7 @@ export type ActiveFlowModal =
   | {
       type: 'transfer';
       mode?: 'momo' | 'bank';
+      initialStep?: 'input' | 'confirm';
       prefillRecipient?: RecentContact & { amount?: number; note?: string };
     }
   | { type: 'bill'; presetCategory?: 'electricity' | 'water' | 'mobile' }
@@ -90,6 +91,7 @@ export interface VoucherItem {
   applicable_for: 'bill' | 'qr' | 'all';
   expires_label: string;
   used: boolean;
+  brand?: string;
 }
 
 export interface WalletUserProfile {
@@ -104,6 +106,8 @@ export interface WalletState {
   profile: WalletUserProfile;
   wallet_balance: number;
   lucky_bag_balance: number;
+  momo_xu?: number;
+  daily_checkin_claimed?: boolean;
   linked_banks: LinkedBank[];
   recent_contacts: RecentContact[];
   /** Danh sách khóa tin cậy `<BANK_OR_MOMO>:<ACCOUNT_NUMBER>` của người dùng */
