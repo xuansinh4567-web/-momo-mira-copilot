@@ -66,6 +66,51 @@ export function createDefaultWalletState(): WalletState {
         initials: 'VN',
       },
     ],
+    phone_contacts: [
+      {
+        id: 'pc_1',
+        name: 'Mẹ Yêu',
+        phone: '0901234567',
+        note: 'Gia đình',
+        avatar_color: 'bg-rose-500',
+      },
+      {
+        id: 'pc_2',
+        name: 'Bố Minh',
+        phone: '0909876543',
+        note: 'Gia đình',
+        avatar_color: 'bg-indigo-500',
+      },
+      {
+        id: 'pc_3',
+        name: 'Đạt Thành',
+        phone: '0903888889',
+        note: 'Đồng nghiệp IT',
+        avatar_color: 'bg-pink-500',
+      },
+      {
+        id: 'pc_4',
+        name: 'Minh Thư',
+        phone: '0908666777',
+        note: 'Bạn đại học',
+        avatar_color: 'bg-violet-500',
+      },
+      {
+        id: 'pc_5',
+        name: 'Anh Tuấn Grab',
+        phone: '0912345678',
+        note: 'Tài xế quen',
+        avatar_color: 'bg-emerald-500',
+      },
+      {
+        id: 'pc_6',
+        name: 'Chị Lan Kế Toán',
+        phone: '0977888999',
+        note: 'Công ty',
+        avatar_color: 'bg-amber-500',
+      },
+    ],
+    contacts_permission_status: 'prompt',
     transactions: [
       {
         id: 'MOMO-261128-901',

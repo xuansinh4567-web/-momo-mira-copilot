@@ -7,8 +7,15 @@ import {
   normalizeBankOrWalletCode,
   SEED_RECIPIENT_INTEL,
 } from '@/lib/db/seed-data';
+import {
+  classifyRecipientPhoneBoundary,
+  findPhoneContactByNumber,
+  isContactsPermissionGranted,
+  normalizePhoneNumber,
+} from '@/lib/contacts';
 import { RecipientIntelProfile, V2EvaluationResult } from '@/types/mira';
 import { WalletState } from '@/types/wallet';
+import { normalizeNoAccent } from './phishing-scanner';
 import { evaluateReceiverCentricV2 } from './receiver-centric';
 
 /**
@@ -58,18 +65,27 @@ export function resolveWalletRecipientIntel(
   }
 
   // Mặc định cho tài khoản lạ hoàn toàn người dùng tự gõ thử trên Simulator:
-  // Giả lập kết quả truy vấn NAPAS / MoMo cho tài khoản cá nhân mới giao dịch lần đầu (3 ngày tuổi)
+  // Nếu có trong Danh bạ điện thoại (khi đã cấp quyền) -> giữ tên gợi nhớ hợp lệ để đối chiếu CoP.
+  const matchedPhoneContact =
+    params.channel === 'momo'
+      ? findPhoneContactByNumber(wallet, params.recipient_account)
+      : null;
   const rawLabel = (params.claimed_recipient_label ?? '').trim();
   const looksLikeUpperLegalName = /^[A-ZÀ-ỸĐ\s]{5,40}$/.test(rawLabel);
+  const fallbackHolderName = looksLikeUpperLegalName
+    ? rawLabel.toUpperCase()
+    : matchedPhoneContact
+      ? normalizeNoAccent(matchedPhoneContact.name).toUpperCase()
+      : 'NGUYEN VAN LA';
 
   return {
     bank_or_wallet_code: bankCode,
     account_number: cleanAcct,
-    official_holder_name: looksLikeUpperLegalName ? rawLabel.toUpperCase() : 'NGUYEN VAN LA',
+    official_holder_name: fallbackHolderName,
     account_holder_type: 'INDIVIDUAL',
     is_verified_merchant: false,
     external_intel_status: 'CLEAN',
-    momo_tenure_or_first_seen_days: 3,
+    momo_tenure_or_first_seen_days: matchedPhoneContact ? 365 : 3,
     momo_fan_in_60m: extraCommunityReports > 0 ? 2 : 0,
     on_us_cashout_ratio_15m: params.channel === 'momo' ? 0.0 : null,
     off_us_60m_volume_vnd: params.channel === 'bank' ? 0 : null,
@@ -79,8 +95,15 @@ export function resolveWalletRecipientIntel(
 }
 
 export function resolveWalletTrustedKeys(wallet: WalletState): string[] {
+  const fromPhoneContacts = isContactsPermissionGranted(wallet)
+    ? (wallet.phone_contacts ?? [])
+        .map((contact) => normalizePhoneNumber(contact.phone))
+        .filter((phone) => phone.length >= 6)
+        .map((phone) => buildRecipientKey('MOMO', phone))
+    : [];
+
   if (wallet.trusted_keys) {
-    return wallet.trusted_keys;
+    return Array.from(new Set([...wallet.trusted_keys, ...fromPhoneContacts]));
   }
 
   const fromContacts = wallet.recent_contacts.slice(0, 4).map((c) => {
@@ -88,7 +111,7 @@ export function resolveWalletTrustedKeys(wallet: WalletState): string[] {
     return buildRecipientKey(code, c.phone_or_account);
   });
 
-  return Array.from(new Set([...DEFAULT_USER_TRUSTED_KEYS, ...fromContacts]));
+  return Array.from(new Set([...DEFAULT_USER_TRUSTED_KEYS, ...fromContacts, ...fromPhoneContacts]));
 }
 
 export function evaluateWalletTransfer(
@@ -106,18 +129,32 @@ export function evaluateWalletTransfer(
 ): V2EvaluationResult {
   const bankCode =
     params.channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(params.bank_name ?? 'VCB');
+  const boundary = classifyRecipientPhoneBoundary(wallet, {
+    channel: params.channel,
+    bank_name: params.bank_name,
+    account: params.recipient_account,
+  });
+  const effectiveAccount =
+    params.channel === 'momo' && boundary.normalizedAccount
+      ? boundary.normalizedAccount
+      : params.recipient_account;
+
   const intel =
     params.recipient_intel_override ??
     resolveWalletRecipientIntel(wallet, {
       channel: params.channel,
       bank_name: params.bank_name,
-      recipient_account: params.recipient_account,
+      recipient_account: effectiveAccount,
       claimed_recipient_label: params.recipient_name,
     });
 
   // Trích xuất URL nếu người dùng dán thẳng link vào phần lời nhắn chuyển khoản
   const urlInMessageMatch = (params.message ?? '').match(/https?:\/\/[^\s<>"')]+/i);
   const attachedUrl = params.attached_url ?? (urlInMessageMatch ? urlInMessageMatch[0] : null);
+  const isUnknownPhone =
+    boundary.isUnknownPhone &&
+    !intel.is_verified_merchant &&
+    intel.account_holder_type !== 'CORPORATE_MERCHANT';
 
   return evaluateReceiverCentricV2({
     sender: {
@@ -128,11 +165,13 @@ export function evaluateWalletTransfer(
     transfer: {
       channel_type: params.channel === 'momo' ? 'MOMO_ON_US' : 'NAPAS_OFF_US',
       bank_or_wallet_code: bankCode,
-      account_number: params.recipient_account,
+      account_number: effectiveAccount,
       amount_vnd: params.amount,
       claimed_recipient_label: params.recipient_name ?? '',
       message: params.message ?? '',
       attached_url: attachedUrl,
+      is_unknown_phone: isUnknownPhone,
+      phone_contact_permission_granted: boundary.permissionGranted,
     },
     recipient_intel: intel,
   });

@@ -25,12 +25,15 @@ import {
 import { loadWalletState, resetWalletState, saveWalletState } from '@/lib/wallet-storage';
 import { cn } from '@/lib/utils';
 import type { MiraDebugFormState, MiraDebugResult } from '@/types/mira-debug';
-import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
+import { ActiveFlowModal, AppLang, PhoneAppId, WalletState, WalletTab } from '@/types/wallet';
 import { HomeTab } from './HomeTab';
 import { OffersTab } from './OffersTab';
 import { HistoryTab } from './HistoryTab';
 import { ProfileTab } from './ProfileTab';
 import { WalletFlowModal } from './WalletFlowModal';
+import { PhoneHomeScreen } from './PhoneHomeScreen';
+import { PhoneContactsApp } from './PhoneContactsApp';
+import { IosHomeIndicator } from './IosHomeIndicator';
 import {
   MIRA_DROP_DURATION_MS,
   MIRA_GREETING_DURATION_MS,
@@ -51,6 +54,8 @@ const ORB_HEIGHT = MIRA_ORB_HEIGHT;
 const ORB_HOLD_HINT_MS = 150;
 const ORB_HOLD_READY_MS = 480;
 const ORB_SNAP_DURATION_MS = 320;
+const IS_MIRA_DEBUG_ENABLED =
+  process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_MIRA_DEBUG === 'true';
 
 const DEFAULT_ORB_POS: OrbPoint = {
   x: PHONE_SCREEN_W - ORB_SIZE - 14,
@@ -88,6 +93,7 @@ function setNativeInputValue(input: HTMLInputElement | HTMLTextAreaElement, next
 
 export function MoMoSimulatorApp() {
   const [wallet, setWallet] = useState<WalletState>(() => createDefaultWalletState());
+  const [activePhoneApp, setActivePhoneApp] = useState<PhoneAppId>('home');
   const [activeTab, setActiveTab] = useState<WalletTab>('home');
   const [lang, setLang] = useState<AppLang>('vi');
   const [hideBalance, setHideBalance] = useState(false);
@@ -193,15 +199,11 @@ export function MoMoSimulatorApp() {
     };
 
     const metricTimer = window.setTimeout(updateMetrics, 0);
-    const introGreetingTimer = window.setTimeout(() => {
-      setShowIntroGreeting(false);
-    }, MIRA_GREETING_DURATION_MS);
     window.addEventListener('resize', updateMetrics);
 
     return () => {
       window.clearTimeout(hydrateTimer);
       window.clearTimeout(metricTimer);
-      window.clearTimeout(introGreetingTimer);
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
       }
@@ -234,6 +236,17 @@ export function MoMoSimulatorApp() {
       window.removeEventListener('resize', updateMetrics);
     };
   }, []);
+
+  // Chỉ bắt đầu đếm lời chào MIRA khi người dùng mở app MoMo lần đầu (không chạy ngầm lúc đang ở PhoneHomeScreen)
+  useEffect(() => {
+    if (activePhoneApp !== 'momo' || !showIntroGreeting) return;
+    const introGreetingTimer = window.setTimeout(() => {
+      setShowIntroGreeting(false);
+    }, MIRA_GREETING_DURATION_MS);
+    return () => {
+      window.clearTimeout(introGreetingTimer);
+    };
+  }, [activePhoneApp, showIntroGreeting]);
 
   useLayoutEffect(() => {
     const btn = orbButtonRef.current;
@@ -487,6 +500,12 @@ export function MoMoSimulatorApp() {
         is_default: bank.id === bankId,
       })),
     }));
+  };
+
+  const goToPhoneHome = () => {
+    closeFlow({ immediate: true });
+    closeMira({ immediate: true });
+    setActivePhoneApp('home');
   };
 
   const handleResetWallet = () => {
@@ -795,14 +814,19 @@ export function MoMoSimulatorApp() {
       ? '368px 20px'
       : `${Math.round(orbPos.x + ORB_SIZE / 2)}px ${Math.round(orbPos.y + ORB_SIZE / 2)}px`;
 
+  const isPhoneHome = activePhoneApp === 'home';
   const statusBarBg =
-    miraOpen && !miraClosing
-      ? 'bg-[#FDF5FB] text-slate-950'
-      : activeTab === 'home'
-        ? 'bg-[#EAF8D6] text-slate-950'
-        : activeTab === 'offers'
-          ? 'bg-[#DCEEFF] text-slate-950'
-          : 'bg-[#FCEBF5] text-slate-950';
+    activePhoneApp === 'home'
+      ? 'bg-transparent text-white'
+      : activePhoneApp === 'contacts'
+        ? 'bg-[#F2F2F7] text-slate-950'
+        : miraOpen && !miraClosing
+          ? 'bg-[#FDF5FB] text-slate-950'
+          : activeTab === 'home'
+            ? 'bg-[#EAF8D6] text-slate-950'
+            : activeTab === 'offers'
+              ? 'bg-[#DCEEFF] text-slate-950'
+              : 'bg-[#FCEBF5] text-slate-950';
 
   const scaledWidth = Math.round(PHONE_OUTER_W * viewport.scale);
   const scaledHeight = Math.round(PHONE_OUTER_H * viewport.scale);
@@ -864,7 +888,8 @@ export function MoMoSimulatorApp() {
           {/* Màn hình chính bên trong khung iPhone */}
           <div
             className={cn(
-              'relative flex flex-1 flex-col overflow-hidden bg-[#F5F6FA]',
+              'relative flex flex-1 flex-col overflow-hidden',
+              isPhoneHome ? 'bg-[#171E3E]' : 'bg-[#F5F6FA]',
               viewport.isMobile ? 'h-full w-full' : 'rounded-[46px]'
             )}
           >
@@ -887,7 +912,7 @@ export function MoMoSimulatorApp() {
             >
               <div className="flex w-20 items-center gap-1">
                 <span>20:52</span>
-                <BellOff className="size-3 text-slate-700" />
+                <BellOff className={cn('size-3', isPhoneHome ? 'text-white/80' : 'text-slate-700')} />
               </div>
 
               {/* Dynamic Island */}
@@ -895,7 +920,7 @@ export function MoMoSimulatorApp() {
                 aria-hidden="true"
                 className="relative flex h-[27px] w-[106px] items-center justify-end rounded-full bg-black pr-2.5 shadow-inner"
               >
-                {process.env.NODE_ENV !== 'production' && debugOpen && (
+                {IS_MIRA_DEBUG_ENABLED && debugOpen && (
                   <span className="absolute left-2 rounded-full bg-amber-400 px-1.5 py-[1px] text-[8px] font-black tracking-tight text-slate-950">
                     DEBUG
                   </span>
@@ -906,12 +931,12 @@ export function MoMoSimulatorApp() {
               {/* Cột sóng + Wifi + Pin 88% kiểu iOS */}
               <div className="flex w-20 items-center justify-end gap-1.5">
                 <div className="flex items-end gap-[1.5px]" aria-hidden="true">
-                  <span className="h-1.5 w-[2px] rounded-xs bg-slate-900" />
-                  <span className="h-2 w-[2px] rounded-xs bg-slate-900" />
-                  <span className="h-2.5 w-[2px] rounded-xs bg-slate-900" />
-                  <span className="h-3 w-[2px] rounded-xs bg-slate-900" />
+                  <span className={cn('h-1.5 w-[2px] rounded-xs', isPhoneHome ? 'bg-white' : 'bg-slate-900')} />
+                  <span className={cn('h-2 w-[2px] rounded-xs', isPhoneHome ? 'bg-white' : 'bg-slate-900')} />
+                  <span className={cn('h-2.5 w-[2px] rounded-xs', isPhoneHome ? 'bg-white' : 'bg-slate-900')} />
+                  <span className={cn('h-3 w-[2px] rounded-xs', isPhoneHome ? 'bg-white' : 'bg-slate-900')} />
                 </div>
-                <Wifi className="size-3.5 text-slate-900" />
+                <Wifi className={cn('size-3.5', isPhoneHome ? 'text-white' : 'text-slate-900')} />
                 <span className="rounded-[5px] bg-[#FACC15] px-1.5 py-[1px] text-[10px] font-black leading-tight text-slate-950">
                   88
                 </span>
@@ -920,7 +945,46 @@ export function MoMoSimulatorApp() {
 
             {/* Vùng nội dung ứng dụng + Modal + MIRA Chat (tự co lên khi bàn phím iOS bật) */}
             <div ref={appBodyRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-              {/* Nội dung 4 Tab chính */}
+              {activePhoneApp === 'home' && (
+                <PhoneHomeScreen
+                  lang={lang}
+                  wallet={wallet}
+                  onOpenApp={(app) => {
+                    handleDismissKeyboard();
+                    setActivePhoneApp(app);
+                  }}
+                />
+              )}
+
+              {activePhoneApp === 'contacts' && (
+                <PhoneContactsApp
+                  lang={lang}
+                  wallet={wallet}
+                  onUpdateWallet={handleUpdateWallet}
+                  onGoHome={goToPhoneHome}
+                  onTransferViaMoMo={(contact) => {
+                    handleDismissKeyboard();
+                    setActivePhoneApp('momo');
+                    setActiveTab('home');
+                    openFlow({
+                      type: 'transfer',
+                      mode: 'momo',
+                      prefillRecipient: {
+                        id: contact.id,
+                        name: contact.name,
+                        phone_or_account: contact.phone,
+                        channel: 'Ví MoMo',
+                        avatar_bg: contact.avatar_color ?? 'bg-sky-500 text-white',
+                        initials: contact.name.slice(0, 2).toUpperCase(),
+                      },
+                    });
+                  }}
+                />
+              )}
+
+              {activePhoneApp === 'momo' && (
+                <>
+                  {/* Nội dung 4 Tab chính */}
               <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
                 <div key={activeTab} className="mira-step-in min-h-full">
                   {activeTab === 'home' && (
@@ -1072,10 +1136,12 @@ export function MoMoSimulatorApp() {
                     />
                   </div>
 
-                  {/* Thanh Home Indicator iOS */}
-                  <div className="mt-1.5 pb-1.5" aria-hidden="true">
-                    <div className="mx-auto h-1 w-32 rounded-full bg-slate-900/80" />
-                  </div>
+                  {/* Thanh Home Indicator iOS (bấm để quay về Màn hình chính điện thoại) */}
+                  <IosHomeIndicator
+                    onPress={goToPhoneHome}
+                    label={lang === 'en' ? 'Return to iPhone Home Screen' : 'Về màn hình chính điện thoại'}
+                    className="mt-1"
+                  />
                 </nav>
               )}
 
@@ -1262,10 +1328,10 @@ export function MoMoSimulatorApp() {
                   openFlow(flow);
                 }}
                 debugForm={
-                  process.env.NODE_ENV !== 'production' && debugOpen ? debugForm : null
+                  IS_MIRA_DEBUG_ENABLED && debugOpen ? debugForm : null
                 }
                 onDebugLiveEval={(evalResult, ctx) => {
-                  if (process.env.NODE_ENV !== 'production' && debugOpen) {
+                  if (IS_MIRA_DEBUG_ENABLED && debugOpen) {
                     setLiveDebugResult(buildLiveDebugResultFromEval(evalResult, debugForm, ctx));
                   }
                 }}
@@ -1291,6 +1357,7 @@ export function MoMoSimulatorApp() {
                     onClearMessages={() => setMiraMessages([])}
                     onClose={() => closeMira()}
                     onGoHome={() => closeMira({ targetTab: 'home' })}
+                    onGoPhoneHome={goToPhoneHome}
                     onTriggerFlow={(flow) => {
                       closeMira();
                       openFlow(flow);
@@ -1298,6 +1365,8 @@ export function MoMoSimulatorApp() {
                     onSwitchTab={(tab) => closeMira({ targetTab: tab })}
                   />
                 </div>
+              )}
+                </>
               )}
             </div>
 
@@ -1350,7 +1419,7 @@ export function MoMoSimulatorApp() {
           </div>
         </div>
       )}
-      {(process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_MIRA_DEBUG === 'true') && (
+      {IS_MIRA_DEBUG_ENABLED && (
         <MiraDebugPanel
           isOpen={debugOpen}
           onOpenChange={setDebugOpen}
@@ -1358,6 +1427,7 @@ export function MoMoSimulatorApp() {
           onFormChange={setDebugForm}
           externalResult={liveDebugResult}
           onFillToPhone={(f) => {
+            setActivePhoneApp('momo');
             closeMira({ immediate: true });
             openFlow({
               type: 'transfer',

@@ -131,6 +131,7 @@ export function RiskSummaryCard({
       onClick={onOpenDetail}
       className={cn(
         'group w-full rounded-xl border px-3 py-2.5 text-left transition hover:shadow-sm cursor-pointer',
+        isRisky && 'mira-alert-in',
         style.ring,
         style.soft
       )}
@@ -139,6 +140,7 @@ export function RiskSummaryCard({
         <span
           className={cn(
             'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-white',
+            isRisky && 'mira-pulse-ring',
             style.solid
           )}
         >
@@ -154,7 +156,7 @@ export function RiskSummaryCard({
         </div>
       </div>
 
-      {isRisky && reasons.length > 0 ? (
+      {(isRisky || explanation.light === 'notice') && reasons.length > 0 ? (
         <ul className="mt-1.5 flex flex-col gap-1 pl-8">
           {reasons.map((r) => (
             <li key={r.text} className="flex gap-1.5 text-[10.5px] leading-snug text-slate-700">

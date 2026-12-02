@@ -2,10 +2,7 @@ import { createHash } from 'node:crypto';
 import { buildRecipientKey, normalizeAccountNumber, normalizeBankOrWalletCode } from '@/lib/db/seed-data';
 import { scanPhishingMessage } from '@/lib/risk-engine';
 import {
-  MiraDebugActionType,
   MiraDebugFormState,
-  MiraDebugPreset,
-  MiraDebugPresetId,
   MiraDebugRequestPayload,
   MiraDebugResult,
   MiraDebugScenario,
@@ -42,13 +39,19 @@ const DEBUG_ALLOWED_ROLES: ReadonlySet<MiraRole> = new Set<MiraRole>([
  * Tuyệt đối khóa mặc định trong production build.
  */
 export function isDebugPanelAllowed(): boolean {
-  if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production') {
+  if (process.env.VERCEL_ENV === 'production') {
+    return false;
+  }
+  if (process.env.MIRA_DEBUG_ENABLED === 'true') {
+    return true;
+  }
+  if (process.env.NODE_ENV === 'production') {
     return false;
   }
   if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
     return true;
   }
-  return process.env.MIRA_DEBUG_ENABLED === 'true';
+  return false;
 }
 
 export function isDebugRoleAllowed(role: MiraRole | undefined | null): boolean {

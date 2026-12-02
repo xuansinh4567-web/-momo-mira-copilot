@@ -7,6 +7,7 @@ services:
         NEXT_PUBLIC_USE_MOCK: ${NEXT_PUBLIC_USE_MOCK:-false}
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+        NEXT_PUBLIC_MIRA_DEBUG: ${NEXT_PUBLIC_MIRA_DEBUG:-true}
     container_name: momo-mira-fullstack
     env_file:
       - path: .env.local
@@ -17,6 +18,7 @@ services:
       - NODE_ENV=production
       - PORT=3001
       - HOSTNAME=0.0.0.0
+      - MIRA_DEBUG_ENABLED=${MIRA_DEBUG_ENABLED:-true}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s

@@ -1,7 +1,9 @@
 import { V2ActionTier } from './mira';
 
 export type AppLang = 'vi' | 'en';
+export type PhoneAppId = 'home' | 'momo' | 'contacts';
 export type WalletTab = 'home' | 'offers' | 'history' | 'profile';
+export type ContactsPermissionStatus = 'prompt' | 'granted' | 'denied';
 
 export type ActiveFlowModal =
   | null
@@ -35,6 +37,14 @@ export interface RecentContact {
   bank_name?: string;
   avatar_bg: string;
   initials: string;
+}
+
+export interface PhoneContact {
+  id: string;
+  name: string;
+  phone: string;
+  note?: string;
+  avatar_color?: string;
 }
 
 export type WalletTxDirection = 'in' | 'out';
@@ -110,6 +120,10 @@ export interface WalletState {
   daily_checkin_claimed?: boolean;
   linked_banks: LinkedBank[];
   recent_contacts: RecentContact[];
+  /** Danh bạ điện thoại trên thiết bị (thuộc app Danh Bạ tách rời) */
+  phone_contacts?: PhoneContact[];
+  /** Trạng thái quyền MoMo đọc Danh bạ điện thoại */
+  contacts_permission_status?: ContactsPermissionStatus;
   /** Danh sách khóa tin cậy `<BANK_OR_MOMO>:<ACCOUNT_NUMBER>` của người dùng */
   trusted_keys?: string[];
   /** Bộ đếm báo cáo lừa đảo từ cộng đồng (Automated AI Crowd-Immunity) */

@@ -5,6 +5,7 @@ import {
   normalizeBankOrWalletCode,
   SEED_RECIPIENT_INTEL,
 } from '@/lib/db/seed-data';
+import { getReadablePhoneContactsAsRecent, normalizePhoneNumber } from '@/lib/contacts';
 import { normalizeNoAccent } from '@/lib/risk-engine';
 import { classifyConversationIntent } from './conversation-intent';
 import { ActiveFlowModal, RecentContact, WalletState } from '@/types/wallet';
@@ -304,7 +305,15 @@ export function parseVoiceTransferCommand(
     };
   }
 
-  const matchedContact = findMatchingContact(qNoAccent, wallet.recent_contacts);
+  const phoneContacts = getReadablePhoneContactsAsRecent(wallet);
+  const seenAccounts = new Set(
+    wallet.recent_contacts.map((c) => normalizePhoneNumber(c.phone_or_account) || c.phone_or_account)
+  );
+  const combinedContacts = [
+    ...wallet.recent_contacts,
+    ...phoneContacts.filter((pc) => !seenAccounts.has(normalizePhoneNumber(pc.phone_or_account))),
+  ];
+  const matchedContact = findMatchingContact(qNoAccent, combinedContacts);
   const acctMatches = trimmed.match(/\b\d{6,16}\b/g) ?? [];
   const spokenAcct = acctMatches[0] ? normalizeAccountNumber(acctMatches[0]) : '';
   const spokenBank = detectBankFromText(qNoAccent);

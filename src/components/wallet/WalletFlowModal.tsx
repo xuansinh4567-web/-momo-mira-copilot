@@ -8,6 +8,7 @@ import {
   ArrowUpFromLine,
   ArrowUpRight,
   BadgeCheck,
+  BookUser,
   CheckCircle2,
   CreditCard,
   Droplets,
@@ -36,12 +37,16 @@ import {
 import { V2EvaluationResult } from '@/types/mira';
 import type { MiraDebugFormState } from '@/types/mira-debug';
 import { buildRecipientKey, normalizeBankOrWalletCode } from '@/lib/db/seed-data';
+import {
+  classifyRecipientPhoneBoundary,
+  getReadablePhoneContactsAsRecent,
+  isContactsPermissionGranted,
+} from '@/lib/contacts';
 import { applyDebugOverrideToEvaluation } from '@/lib/mira/debug-client-bridge';
 import {
   canConfirmCoolingOff,
   evaluateWalletTransfer,
   explainTransferRisk,
-  isReceiverFlagged,
   resolveWalletRecipientIntel,
 } from '@/lib/risk-engine';
 import { cn, formatVnd } from '@/lib/utils';
@@ -717,9 +722,8 @@ function TransferFlow({
 
   const [channel, setChannel] = useState<'momo' | 'bank'>(initialMode);
   const [step, setStep] = useState<'input' | 'confirm'>(canStartInConfirm ? 'confirm' : 'input');
-  const [popup, setPopup] = useState<null | 'early' | 'final'>(null);
+  const [popup, setPopup] = useState<null | 'final'>(null);
   const [showRiskDetail, setShowRiskDetail] = useState(false);
-  const [earlyDismissedKey, setEarlyDismissedKey] = useState<string | null>(null);
   const [recipientAccount, setRecipientAccount] = useState(
     prefillRecipient?.phone_or_account ?? ''
   );
@@ -754,6 +758,52 @@ function TransferFlow({
     return applyDebugOverrideToEvaluation(baseEval, debugForm);
   });
   const [coolingOffCountdown, setCoolingOffCountdown] = useState(0);
+  const permissionStatus = wallet.contacts_permission_status ?? 'prompt';
+  const contactsPermissionGranted = isContactsPermissionGranted(wallet);
+  const [contactsPromptDismissed, setContactsPromptDismissed] = useState(
+    () => permissionStatus !== 'prompt'
+  );
+  const showContactsPermissionDialog =
+    permissionStatus === 'prompt' && !contactsPromptDismissed;
+
+  const readablePhoneContacts = useMemo(
+    () => getReadablePhoneContactsAsRecent(wallet),
+    [wallet]
+  );
+
+  const phoneBoundary = useMemo(
+    () =>
+      classifyRecipientPhoneBoundary(wallet, {
+        channel,
+        bank_name: bankName,
+        account: recipientAccount,
+      }),
+    [wallet, channel, bankName, recipientAccount]
+  );
+
+  const handleResolveContactsPermission = (decision: 'granted' | 'denied') => {
+    setContactsPromptDismissed(true);
+    const updatedWallet: WalletState = {
+      ...wallet,
+      contacts_permission_status: decision,
+    };
+    onUpdateWallet((prev) => ({
+      ...prev,
+      contacts_permission_status: decision,
+    }));
+    if (step === 'confirm' && recipientAccount.trim().length >= 6) {
+      const bankCode = channel === 'bank' ? bankName : 'MOMO';
+      const baseEval = evaluateWalletTransfer(updatedWallet, {
+        channel,
+        bank_name: bankCode,
+        recipient_account: recipientAccount.trim(),
+        recipient_name: recipientName.trim(),
+        amount,
+        message: note.trim() || 'Chuyển tiền qua MoMo',
+      });
+      setRiskEval(applyDebugOverrideToEvaluation(baseEval, debugForm));
+    }
+  };
 
   const amount = parseDigitsAmount(amountRaw);
 
@@ -824,24 +874,6 @@ function TransferFlow({
       claimed_recipient_label: recipientName.trim(),
     });
 
-  const recipientKey = buildRecipientKey(
-    channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(bankName),
-    recipientAccount.trim()
-  );
-
-  // Kiểm tra người nhận ngay khi nhập xong STK: bị báo cáo / SIMO / ví gom-rút thì bật popup sớm
-  useEffect(() => {
-    if (step !== 'input' || popup || recipientAccount.trim().length < 6) return;
-    if (recipientKey === earlyDismissedKey || !isReceiverFlagged(resolveIntel())) return;
-    const timer = window.setTimeout(() => {
-      setRiskEval(computeTransferRisk());
-      setPopup('early');
-    }, 350);
-    return () => window.clearTimeout(timer);
-    // resolveIntel/computeTransferRisk đọc state mới nhất tại thời điểm hẹn giờ chạy
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recipientKey, step, popup, earlyDismissedKey]);
-
   const riskExplanation = useMemo(() => {
     if (!effectiveRiskEval) return null;
     const acct = recipientAccount.trim();
@@ -887,7 +919,6 @@ function TransferFlow({
   ) => {
     setError('');
     setReportedBanner('');
-    setEarlyDismissedKey(null);
     if (preset === 'mule_wallet') {
       setChannel('momo');
       setRecipientAccount('0359887766');
@@ -960,6 +991,19 @@ function TransferFlow({
 
     setError('');
     setReportedBanner('');
+    const latestBoundary = classifyRecipientPhoneBoundary(wallet, {
+      channel,
+      bank_name: bankName,
+      account: cleanAccount,
+    });
+    if (
+      channel === 'momo' &&
+      !latestBoundary.isUnknownPhone &&
+      latestBoundary.matchedPhoneContact &&
+      !recipientName.trim()
+    ) {
+      setRecipientName(latestBoundary.matchedPhoneContact.name);
+    }
     setRiskEval(computeTransferRisk());
     setStep('confirm');
   };
@@ -1080,8 +1124,6 @@ function TransferFlow({
 
   const handleCancelAndReportScam = () => {
     setPopup(null);
-    // Người dùng vừa tự báo cáo: không bật lại popup sớm cho chính tài khoản này
-    setEarlyDismissedKey(recipientKey);
     const code = channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(bankName);
     const key = buildRecipientKey(code, recipientAccount.trim());
     onUpdateWallet((prev) => ({
@@ -1250,6 +1292,74 @@ function TransferFlow({
                   );
                 })}
               </div>
+
+              {channel === 'momo' && (
+                <div className="mt-2.5 border-t border-slate-100 pt-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                      <BookUser className="size-3.5 text-[#007AFF]" />
+                      Từ Danh bạ điện thoại
+                    </span>
+                    {contactsPermissionGranted ? (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9.5px] font-bold text-emerald-700">
+                        {readablePhoneContacts.length} số đã lưu
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleResolveContactsPermission('granted')}
+                        className="cursor-pointer rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-[#007AFF] hover:bg-sky-100"
+                      >
+                        Cấp quyền đọc danh bạ
+                      </button>
+                    )}
+                  </div>
+
+                  {contactsPermissionGranted ? (
+                    readablePhoneContacts.length > 0 ? (
+                      <div className="no-scrollbar mt-1.5 flex gap-2 overflow-x-auto pb-1">
+                        {readablePhoneContacts.map((contact) => {
+                          const selected = recipientAccount.replace(/\D/g, '') === contact.phone_or_account;
+                          return (
+                            <button
+                              key={contact.id}
+                              type="button"
+                              onClick={() => handlePickContact(contact)}
+                              className={cn(
+                                'flex shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition cursor-pointer',
+                                selected
+                                  ? 'border-[#007AFF] bg-sky-50'
+                                  : 'border-slate-200 bg-slate-50 hover:bg-white'
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  'flex size-7 items-center justify-center rounded-full text-[10px] font-extrabold',
+                                  contact.avatar_bg
+                                )}
+                              >
+                                {contact.initials}
+                              </span>
+                              <div>
+                                <p className="text-[11px] font-bold text-slate-800">{contact.name}</p>
+                                <p className="text-[10px] text-slate-500">{contact.phone_or_account}</p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-[10.5px] text-slate-500">
+                        App Danh Bạ trên điện thoại chưa có liên hệ nào.
+                      </p>
+                    )
+                  ) : (
+                    <p className="mt-1 text-[10.5px] leading-relaxed text-amber-800">
+                      MoMo chưa được cấp quyền đọc Danh bạ điện thoại nên mọi số mới ngoài lịch sử đều bị đánh dấu Số lạ.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Recipient details */}
@@ -1290,6 +1400,40 @@ function TransferFlow({
                     }}
                     className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-[#A50064] focus:bg-white"
                   />
+                  {channel === 'momo' && recipientAccount.trim().length >= 6 && (
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      {phoneBoundary.status === 'IN_PHONE_CONTACTS' && phoneBoundary.matchedPhoneContact ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                          <CheckCircle2 className="size-3" />
+                          Trong Danh bạ điện thoại: {phoneBoundary.matchedPhoneContact.name}
+                        </span>
+                      ) : phoneBoundary.status === 'IN_RECENT_OR_TRUSTED' ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                          <CheckCircle2 className="size-3" />
+                          Người quen đã từng giao dịch trên MoMo
+                        </span>
+                      ) : phoneBoundary.status === 'PERMISSION_REQUIRED' ? (
+                        <div className="flex w-full items-center justify-between gap-2 rounded-xl bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
+                          <span className="inline-flex items-center gap-1">
+                            <AlertTriangle className="size-3 shrink-0" />
+                            Chưa cấp quyền Danh bạ — Đang coi là Số lạ
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleResolveContactsPermission('granted')}
+                            className="shrink-0 cursor-pointer underline"
+                          >
+                            Cấp quyền
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
+                          <AlertTriangle className="size-3" />
+                          Số điện thoại lạ — Không có trong Danh bạ điện thoại
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -1416,6 +1560,7 @@ function TransferFlow({
                 {riskExplanation && (
                   <div className="mt-2">
                     <RiskSummaryCard
+                      key={`${riskExplanation.light}-${riskExplanation.score}`}
                       explanation={riskExplanation}
                       onOpenDetail={() => setShowRiskDetail(true)}
                     />
@@ -1435,6 +1580,17 @@ function TransferFlow({
               <DetailRow
                 label={channel === 'bank' ? 'Số tài khoản' : 'Số điện thoại'}
                 value={recipientAccount.trim()}
+                tag={
+                  channel === 'momo'
+                    ? effectiveRiskEval?.reason_codes.includes('UNKNOWN_PHONE_NUMBER')
+                      ? { label: 'Số lạ · Ngoài danh bạ', tone: 'warn' }
+                      : phoneBoundary.status === 'IN_PHONE_CONTACTS'
+                        ? { label: 'Trong danh bạ ĐT', tone: 'good' }
+                        : phoneBoundary.status === 'IN_RECENT_OR_TRUSTED'
+                          ? { label: 'Đã từng chuyển', tone: 'good' }
+                          : null
+                    : null
+                }
               />
               <DetailRow label="Nguồn tiền" value="Ví MoMo" />
               <DetailRow label="Phí giao dịch" value="Miễn phí" highlight />
@@ -1483,6 +1639,45 @@ function TransferFlow({
         <RiskDetailSheet explanation={riskExplanation} onClose={() => setShowRiskDetail(false)} />
       )}
 
+      {showContactsPermissionDialog && (
+        <div
+          className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-6 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xin quyền đọc Danh bạ điện thoại"
+        >
+          <div className="w-full max-w-[285px] overflow-hidden rounded-[20px] bg-white/95 text-center shadow-2xl backdrop-blur-xl">
+            <div className="px-5 pb-4 pt-5">
+              <div className="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-2xl bg-sky-50 text-[#007AFF]">
+                <BookUser className="size-5" />
+              </div>
+              <h3 className="text-[15px] font-extrabold leading-snug text-slate-950">
+                &ldquo;MoMo&rdquo; muốn truy cập Danh bạ của bạn
+              </h3>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-slate-600">
+                MoMo đọc Danh bạ trên điện thoại để nhận diện người quen và cảnh báo khi bạn chuyển tiền tới số điện thoại lạ.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => handleResolveContactsPermission('denied')}
+                className="cursor-pointer border-r border-slate-200 py-3 text-[14px] font-medium text-[#007AFF] transition hover:bg-slate-50"
+              >
+                Không cho phép
+              </button>
+              <button
+                type="button"
+                onClick={() => handleResolveContactsPermission('granted')}
+                className="cursor-pointer py-3 text-[14px] font-bold text-[#007AFF] transition hover:bg-slate-50"
+              >
+                Cho phép
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {popup && riskExplanation && (
         <RiskPopup
           key={popup}
@@ -1501,7 +1696,6 @@ function TransferFlow({
             setRecipientName('');
           }}
           onDismissEarly={() => {
-            setEarlyDismissedKey(recipientKey);
             setPopup(null);
           }}
           onReport={handleCancelAndReportScam}
@@ -2467,10 +2661,17 @@ function RowTagChip({ tag }: { tag: RowTag }) {
         'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold ring-1',
         tag.tone === 'bad'
           ? 'bg-rose-50 text-rose-700 ring-rose-200'
-          : 'bg-amber-50 text-amber-800 ring-amber-200'
+          : tag.tone === 'good'
+            ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+            : 'bg-amber-50 text-amber-800 ring-amber-200'
       )}
     >
-      <AlertTriangle className="size-2.5" /> {tag.label}
+      {tag.tone === 'good' ? (
+        <CheckCircle2 className="size-2.5" />
+      ) : (
+        <AlertTriangle className="size-2.5" />
+      )}{' '}
+      {tag.label}
     </span>
   );
 }
@@ -2486,7 +2687,7 @@ function DetailRow({
   value: string;
   bold?: boolean;
   highlight?: boolean;
-  /** Nhãn cảnh báo của MIRA: tô đỏ giá trị và gắn nhãn giải thích ngay trên dòng. */
+  /** Nhãn cảnh báo của MIRA: tô màu giá trị và gắn nhãn giải thích ngay trên dòng. */
   tag?: RowTag | null;
 }) {
   return (
@@ -2498,7 +2699,12 @@ function DetailRow({
             'text-right break-words',
             bold ? 'font-bold text-slate-900' : 'font-medium text-slate-800',
             highlight && 'font-bold text-emerald-600',
-            tag && (tag.tone === 'bad' ? 'text-rose-700' : 'text-amber-800')
+            tag &&
+              (tag.tone === 'bad'
+                ? 'text-rose-700'
+                : tag.tone === 'good'
+                  ? 'text-emerald-700'
+                  : 'text-amber-800')
           )}
         >
           {value}
