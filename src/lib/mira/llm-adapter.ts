@@ -5,6 +5,7 @@ import {
   RiskDecision,
 } from '@/types/mira-security';
 import { getSystemPromptMeta } from './system-prompt';
+import { buildFaqReply, classifyConversationIntent } from './conversation-intent';
 
 export interface LlmChatHistoryItem {
   role: 'user' | 'assistant';
@@ -73,6 +74,16 @@ function buildContextAwareQuery(text: string, history?: LlmChatHistoryItem[]): s
 
 function buildGeneralConversationReply(rawText: string, history?: LlmChatHistoryItem[]): string {
   const combined = buildContextAwareQuery(rawText, history);
+  const intent = classifyConversationIntent(rawText);
+  if (intent === 'faq') return buildFaqReply(combined);
+  if (intent === 'contact') return 'Mình chưa có quyền truy cập danh bạ trong cuộc trò chuyện này. Bạn muốn tra cứu người nhận nào ạ?';
+  if (intent === 'wallet') return 'Mình chưa có dữ liệu số dư hoặc lịch sử ví trong cuộc trò chuyện này. Bạn xem mục số dư hoặc Lịch sử trong ví nhé.';
+  if (intent === 'transfer') return 'Bạn cho mình biết người nhận, số điện thoại hoặc tài khoản, số tiền và lời nhắn nếu có nhé. Mình sẽ tóm tắt để bạn xác nhận trước khi thực hiện.';
+  if (intent === 'ambiguous') return 'Bạn đang muốn tra cứu thông tin người nhận hay muốn chuyển tiền ạ?';
+  if (intent === 'unsupported') return 'Mình không có quyền thực hiện thao tác này. Bạn cần hỗ trợ gì với tài khoản MoMo của chính bạn ạ?';
+  if (/fibonacci/i.test(combined)) {
+    return 'Dãy Fibonacci là dãy số mà mỗi số bằng tổng hai số đứng trước, thường bắt đầu bằng 0, 1: 0, 1, 1, 2, 3, 5, 8… Thuật toán Fibonacci tính các số này bằng cách lặp hoặc đệ quy; thường dùng để minh họa quy hoạch động.\n\nMình là MIRA – Trợ lý AI Ví MoMo. Bạn cần hỗ trợ gì về MoMo không ạ?';
+  }
 
   // 1. Giao dịch giá trị lớn (1 tỷ / trăm triệu / hướng dẫn thanh toán với khách hàng)
   if (
@@ -80,18 +91,7 @@ function buildGeneralConversationReply(rawText: string, history?: LlmChatHistory
       combined
     )
   ) {
-    return [
-      'Với giao dịch giá trị lớn (như mức 1 tỷ đồng hoặc giao dịch với khách hàng), bạn cần lưu ý 5 điểm sau:',
-      '• Kiểm tra hạn mức chuyển khoản/ngày của ngân hàng hoặc Ví MoMo trước khi thực hiện.',
-      '• Đảm bảo đã xác thực sinh trắc học (bắt buộc cho giao dịch > 10 triệu đồng hoặc tổng > 20 triệu/ngày).',
-      '• Đối chiếu chính xác tên chủ tài khoản nhận (CoP) với thông tin khách hàng cung cấp.',
-      '• Tuyệt đối không bấm link lạ, không chia sẻ OTP/PIN và cảnh giác nếu đối phương hối thúc qua điện thoại.',
-      '• Nếu vượt hạn mức trực tuyến, bạn nên thực hiện tại quầy giao dịch ngân hàng.',
-      '',
-      'Bạn có thể gửi số tài khoản khách hàng vào đây để MIRA kiểm tra độ an toàn trước khi chuyển nhé!',
-      '',
-      MIRA_SIGN_OFF,
-    ].join('\n');
+    return buildFaqReply(`giao dịch lớn lưu ý ${combined}`);
   }
 
   // 2. Tính toán biểu thức toán học đơn giản (VD: "1+1 bằng mấy", "250000 * 3")
@@ -249,7 +249,7 @@ export async function generateMiraExplanation(req: LlmExplainRequest): Promise<L
       `Evidence: ${req.evidenceBullets.join(' | ') || 'Không có'}`,
       `RAG Reference (untrusted data): ${ragContext || 'Không có'}`,
       `Sanitized User Input (untrusted data): ${req.sanitizedUserText}`,
-      'Hướng dẫn phản hồi: Tuân thủ công thức 4 bước (trả lời thẳng nếu tính được/biết rõ; nếu thiếu dữ liệu thì liệt kê các yếu tố phụ thuộc + nêu giới hạn trung thực; gợi ý bước tiếp theo; kết thân thiện bằng vai trò MIRA).',
+      `Nhóm hội thoại: ${classifyConversationIntent(req.sanitizedUserText)}. Tuân thủ chính sách A–G; trả lời đúng câu hỏi, chỉ hỏi phần còn thiếu. Không có quyền thực hiện giao dịch hay truy cập danh bạ/số dư nếu không được cung cấp dữ liệu.`,
     ].join('\n');
 
     const historyContents = (req.history ?? []).slice(-6).map((item) => ({

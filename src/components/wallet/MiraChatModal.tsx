@@ -18,6 +18,7 @@ import {
 import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
 import { scanPhishingMessage } from '@/lib/risk-engine';
 import { SEED_RECIPIENT_INTEL } from '@/lib/db/seed-data';
+import { buildFaqReply, classifyConversationIntent } from '@/lib/mira/conversation-intent';
 import { parseVoiceTransferCommand } from '@/lib/mira/voice-command';
 import { cn, formatVnd } from '@/lib/utils';
 import { MiraOrbIcon } from './MiraOrbIcon';
@@ -138,11 +139,11 @@ function looksEnglish(text: string): boolean {
   );
 }
 
-function buildMiraReply(
+export function buildMiraReply(
   prompt: string,
   wallet: WalletState,
   lang: AppLang
-): { message: MiraMessage; isGenericFallback: boolean; autoOpenFlow?: ActiveFlowModal } {
+): { message: MiraMessage; isGenericFallback: boolean } {
   const raw = prompt.trim();
   const q = raw.toLowerCase();
   const replyInEn = lang === 'en' || looksEnglish(q);
@@ -156,13 +157,13 @@ function buildMiraReply(
   const isGreeting =
     /^(alo|a lô|xin chào|chào|chào bạn|hi|hello|hey|mira)[.!?\s]*$/i.test(q);
   const scanResult = scanPhishingMessage(raw, SEED_RECIPIENT_INTEL);
+  const conversationIntent = classifyConversationIntent(raw);
   const parsedTransfer = parseVoiceTransferCommand(raw, wallet);
   const preferVoiceTransferOverScan =
     parsedTransfer.isTransferCommand &&
     Boolean(parsedTransfer.amountVnd && (parsedTransfer.matchedContact || parsedTransfer.recipientAccount));
 
   let isGenericFallback = false;
-  let autoOpenFlow: ActiveFlowModal = null;
   if (scanResult.severity !== 'SAFE' && !preferVoiceTransferOverScan) {
     const flaggedDomains = scanResult.urls_found
       .filter((u) => !u.is_official_momo)
@@ -180,10 +181,61 @@ function buildMiraReply(
       .join('\n');
     const detailLines = [flaggedDomains, flaggedAccts].filter(Boolean).join('\n');
     text = detailLines ? `${scanResult.summary_vi}\n\n${detailLines}` : scanResult.summary_vi;
+  } else if (conversationIntent === 'transfer') {
+    const needsRecipient = !parsedTransfer.recipientAccount || !parsedTransfer.recipientName || (parsedTransfer.channel === 'bank' && !parsedTransfer.bankName);
+    if (needsRecipient || !parsedTransfer.amountVnd) {
+      text = needsRecipient && !parsedTransfer.amountVnd
+        ? (replyInEn ? 'Who would you like to transfer to, and how much?' : 'Bạn muốn chuyển cho ai và bao nhiêu tiền ạ?')
+        : needsRecipient
+          ? (replyInEn ? 'Please provide the recipient and their phone or account number.' : 'Bạn muốn chuyển cho ai ạ? Bạn gửi tên, số điện thoại hoặc tài khoản và ngân hàng nhận nếu có nhé.')
+          : (replyInEn ? `How much would you like to transfer to ${parsedTransfer.recipientName}?` : `Bạn muốn chuyển bao nhiêu cho ${parsedTransfer.recipientName} ạ?`);
+    } else if (parsedTransfer.insufficientBalance) {
+      text = replyInEn ? 'Your wallet balance is insufficient. What amount would you like to transfer?' : 'Số dư ví chưa đủ. Bạn muốn điều chỉnh số tiền thành bao nhiêu ạ?';
+    } else if (!parsedTransfer.readyForConfirm) {
+      text = replyInEn ? 'Please enter an amount of at least 1,000 VND.' : 'Bạn nhập số tiền từ 1.000đ trở lên nhé.';
+    } else {
+      text = replyInEn
+        ? `Please confirm: ${formatVnd(parsedTransfer.amountVnd)} to ${parsedTransfer.recipientName} (${parsedTransfer.recipientAccount}). Note: ${parsedTransfer.note}. May I open the confirmation screen?`
+        : `Bạn kiểm tra giúp mình: chuyển ${formatVnd(parsedTransfer.amountVnd)} cho ${parsedTransfer.recipientName} (${parsedTransfer.recipientAccount}). Lời nhắn: ${parsedTransfer.note}. Bạn có đồng ý mở màn hình xác nhận không?`;
+      action = {
+        label: replyInEn ? 'Agree — review transfer' : 'Đồng ý — xem xác nhận chuyển tiền',
+        flow: parsedTransfer.flow,
+      };
+    }
+  } else if (conversationIntent === 'faq') {
+    text = buildFaqReply(raw, replyInEn);
+  } else if (conversationIntent === 'ambiguous') {
+    text = replyInEn ? 'Are you asking about this recipient or would you like to make a transfer?' : 'Bạn đang muốn hỏi thông tin về người nhận hay muốn chuyển tiền ạ?';
   } else if (isGreeting) {
     text = replyInEn
       ? `Hi ${shortName}! I'm MIRA and I'm listening. You can ask about your balance, unpaid bills, spending history, or ask me to open Transfer / Top-up / QR.`
       : `Chào ${shortName}! MIRA đang nghe đây. Bạn có thể hỏi số dư ví, hóa đơn chưa trả, lịch sử chi tiêu hoặc nhờ mở nhanh Chuyển tiền, Nạp ĐT, Quét QR nhé!`;
+  } else if (
+    (conversationIntent === 'wallet' && !/(?:số dư|còn bao nhiêu|bao nhiêu tiền|balance|how much)/i.test(q)) ||
+    q.includes('đã chi') ||
+    q.includes('lịch sử') ||
+    q.includes('chi tiêu') ||
+    q.includes('đã tiêu') ||
+    q.includes('tổng tiêu') ||
+    q.includes('xem giao dịch') ||
+    q.includes('giao dịch gần đây') ||
+    q.includes('history') ||
+    q.includes('spend')
+  ) {
+    const outTxs = wallet.transactions.filter((t) => t.direction === 'out');
+    const totalOut = outTxs.reduce((acc, t) => acc + t.amount, 0);
+    const latest = wallet.transactions[0];
+    text = replyInEn
+      ? `You've made ${outTxs.length} outgoing transaction(s) totaling ${formatVnd(totalOut)}.${
+          latest ? ` Latest: "${latest.title}" (${formatVnd(latest.amount)}).` : ''
+        }`
+      : `Bạn đã thực hiện ${outTxs.length} giao dịch chi tiêu với tổng cộng ${formatVnd(
+          totalOut
+        )}.${latest ? ` Gần nhất là "${latest.title}" (${formatVnd(latest.amount)}).` : ''}`;
+    action = {
+      label: replyInEn ? 'View Transaction History' : 'Xem chi tiết Lịch sử',
+      tab: 'history',
+    };
   } else if (
     q.includes('số dư') ||
     q.includes('còn bao nhiêu') ||
@@ -234,65 +286,49 @@ function buildMiraReply(
       };
     }
   } else if (
-    parsedTransfer.isTransferCommand ||
-    q.includes('chuyển') ||
-    q.includes('transfer') ||
-    q.includes('send')
+    conversationIntent === 'contact' || (/(?:là ai|who is)/i.test(q) && wallet.recent_contacts.some((c) => q.includes(c.name.toLowerCase())))
   ) {
-    autoOpenFlow = parsedTransfer.flow;
-    const channelTarget =
-      parsedTransfer.channel === 'bank' && parsedTransfer.bankName
-        ? `${parsedTransfer.bankName} · ${parsedTransfer.recipientAccount}`
-        : parsedTransfer.recipientAccount;
+    const normalizeVn = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    const qNorm = normalizeVn(q);
+    const stopWords = new Set([
+      'ban', 'trong', 'danh', 'sach', 'ba', 'chuyen', 'khoan', 'tien', 'la', 'ai',
+      'co', 'khong', 'kh', 'tim', 'lien', 'he', 'ten', 'gi', 'nao', 'nguoi', 'mira',
+    ]);
+    const keywords = qNorm
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 2 && !stopWords.has(w));
+    const matches = wallet.recent_contacts.filter((c) => {
+      const nameNorm = normalizeVn(c.name);
+      const acctNorm = c.phone_or_account.toLowerCase();
+      return keywords.some((kw) => nameNorm.includes(kw) || acctNorm.includes(kw));
+    });
 
-    if (parsedTransfer.readyForConfirm && parsedTransfer.amountVnd) {
+    if (matches.length === 1) {
+      const c = matches[0];
+      const chLabel = c.channel === 'Ngân hàng' && c.bank_name ? c.bank_name : 'Ví MoMo';
       text = replyInEn
-        ? `MIRA prepared a ${formatVnd(parsedTransfer.amountVnd)} transfer to ${parsedTransfer.recipientName} (${channelTarget}) and opened the confirmation screen for you.`
-        : `MIRA đã điền sẵn lệnh chuyển ${formatVnd(parsedTransfer.amountVnd)} cho ${parsedTransfer.recipientName} (${channelTarget}) và mở ngay màn hình xác nhận chuyển tiền để bạn kiểm tra.`;
-      action = {
-        label: replyInEn
-          ? `Confirm ${formatVnd(parsedTransfer.amountVnd)} to ${parsedTransfer.recipientName}`
-          : `Xác nhận chuyển ${formatVnd(parsedTransfer.amountVnd)}`,
-        flow: parsedTransfer.flow,
-      };
-    } else if (parsedTransfer.insufficientBalance && parsedTransfer.amountVnd) {
+        ? `I found **${c.name}** (${c.phone_or_account} · ${chLabel}) in your recent transfer contacts. Are you asking about **${c.name}**?`
+        : `Mình tìm thấy liên hệ **${c.name}** (${c.phone_or_account} · ${chLabel}) trong danh sách chuyển khoản. Bạn đang hỏi về **${c.name}** đúng không ạ?\n\nNếu cần kiểm tra độ an toàn hoặc chuyển tiền cho liên hệ này, bạn nhắn mình nhé!`;
+    } else if (matches.length > 1) {
+      const summary = matches
+        .slice(0, 4)
+        .map(
+          (c) =>
+            `• ${c.name} (${c.phone_or_account} · ${c.channel === 'Ngân hàng' && c.bank_name ? c.bank_name : 'Ví MoMo'})`
+        )
+        .join('\n');
       text = replyInEn
-        ? `Your MoMo Wallet balance (${formatVnd(wallet.wallet_balance)}) is not enough to transfer ${formatVnd(parsedTransfer.amountVnd)}. MIRA opened the transfer screen so you can adjust the amount.`
-        : `Số dư Ví MoMo (${formatVnd(wallet.wallet_balance)}) chưa đủ để chuyển ${formatVnd(parsedTransfer.amountVnd)}. MIRA đã mở sẵn màn hình chuyển tiền để bạn điều chỉnh số tiền nhé.`;
-      action = {
-        label: replyInEn ? 'Open Transfer Screen' : 'Mở màn hình Chuyển tiền',
-        flow: parsedTransfer.flow,
-      };
-    } else if (
-      parsedTransfer.matchedContact ||
-      parsedTransfer.recipientAccount ||
-      parsedTransfer.bankName
-    ) {
-      const targetSummary =
-        parsedTransfer.recipientName && parsedTransfer.recipientAccount
-          ? `${parsedTransfer.recipientName} (${channelTarget})`
-          : parsedTransfer.recipientAccount || parsedTransfer.bankName || '';
-      text = replyInEn
-        ? `MIRA pre-filled transfer details for ${targetSummary}${parsedTransfer.amountVnd ? ` (${formatVnd(parsedTransfer.amountVnd)})` : ''}. Complete any missing details in the transfer modal.`
-        : `MIRA đã điền sẵn thông tin chuyển tiền ${targetSummary}${parsedTransfer.amountVnd ? ` (${formatVnd(parsedTransfer.amountVnd)})` : ''}. Mời bạn bổ sung thông tin còn thiếu nhé.`;
-      action = {
-        label: parsedTransfer.recipientName
-          ? replyInEn
-            ? `Transfer to ${parsedTransfer.recipientName}`
-            : `Chuyển cho ${parsedTransfer.recipientName}`
-          : replyInEn
-            ? 'Continue Transfer'
-            : 'Tiếp tục Chuyển tiền',
-        flow: parsedTransfer.flow,
-      };
+        ? `I found ${matches.length} matching contacts:\n${summary}\nWhich contact would you like to know about?`
+        : `Mình tìm thấy vài liên hệ khớp trong danh sách:\n${summary}\nBạn muốn xem thông tin liên hệ nào ạ?`;
     } else {
       text = replyInEn
-        ? `Would you like to transfer to another MoMo wallet or a bank account? I can open Transfer right away.`
-        : `Bạn muốn chuyển tiền qua Ví MoMo hay tài khoản Ngân hàng? MIRA có thể mở sẵn màn hình chuyển tiền cho bạn ngay.`;
-      action = {
-        label: replyInEn ? 'Open Transfer' : 'Mở màn hình Chuyển tiền',
-        flow: parsedTransfer.flow,
-      };
+        ? `I couldn't find any matching contact in your recent transfers. You can share the full phone or account number if you'd like me to check it.`
+        : `Mình chưa thấy liên hệ nào khớp trong danh sách chuyển khoản gần đây của bạn. Bạn có thể gửi số điện thoại hoặc số tài khoản đầy đủ để mình kiểm tra giúp nhé!`;
     }
   } else if (
     (q.includes('nạp tiền') && (q.includes('điện thoại') || q.includes('đt') || q.includes('card'))) ||
@@ -346,30 +382,6 @@ function buildMiraReply(
       flow: { type: 'qr' },
     };
   } else if (
-    q.includes('lịch sử') ||
-    q.includes('chi tiêu') ||
-    q.includes('đã tiêu') ||
-    q.includes('tổng tiêu') ||
-    q.includes('xem giao dịch') ||
-    q.includes('giao dịch gần đây') ||
-    q.includes('history') ||
-    q.includes('spend')
-  ) {
-    const outTxs = wallet.transactions.filter((t) => t.direction === 'out');
-    const totalOut = outTxs.reduce((acc, t) => acc + t.amount, 0);
-    const latest = wallet.transactions[0];
-    text = replyInEn
-      ? `You've made ${outTxs.length} outgoing transaction(s) totaling ${formatVnd(totalOut)}.${
-          latest ? ` Latest: "${latest.title}" (${formatVnd(latest.amount)}).` : ''
-        }`
-      : `Bạn đã thực hiện ${outTxs.length} giao dịch chi tiêu với tổng cộng ${formatVnd(
-          totalOut
-        )}.${latest ? ` Gần nhất là "${latest.title}" (${formatVnd(latest.amount)}).` : ''}`;
-    action = {
-      label: replyInEn ? 'View Transaction History' : 'Xem chi tiết Lịch sử',
-      tab: 'history',
-    };
-  } else if (
     q.includes('ưu đãi') ||
     q.includes('voucher') ||
     q.includes('quà') ||
@@ -379,6 +391,8 @@ function buildMiraReply(
       ? `You have ${unusedVouchers.length} unused voucher(s) waiting in your Offers tab.`
       : `Bạn đang có ${unusedVouchers.length} thẻ quà chưa sử dụng trong ví Ưu đãi.`;
     action = { label: replyInEn ? 'View Offers' : 'Xem Ưu đãi của tôi', tab: 'offers' };
+  } else if (wallet.recent_contacts.some((c) => c.name.toLowerCase().includes(q)) && q.length >= 2) {
+    text = replyInEn ? `Are you asking about ${raw} or would you like to transfer money to them?` : `Bạn đang hỏi thông tin về ${raw} hay muốn chuyển tiền cho bạn ấy ạ?`;
   } else {
     isGenericFallback = true;
     text = replyInEn
@@ -390,12 +404,15 @@ function buildMiraReply(
     message: {
       id: createMsgId('mira'),
       sender: 'mira',
-      text,
+      text: formatMiraReply(text),
       action,
     },
     isGenericFallback,
-    autoOpenFlow,
   };
+}
+
+function formatMiraReply(rawText: string): string {
+  return rawText.replace(/\*\*/g, '').trim();
 }
 
 export function MiraChatModal({
@@ -497,20 +514,12 @@ export function MiraChatModal({
     const {
       message: localReply,
       isGenericFallback,
-      autoOpenFlow,
     } = buildMiraReply(clean, wallet, lang);
 
     setInputText('');
     setLiveTranscript('');
     setShowQuickMenu(false);
     setVoiceHint('');
-
-    if (viaVoice && autoOpenFlow) {
-      onAppendMessages([userMsg, localReply]);
-      abortVoiceCapture();
-      onTriggerFlow(autoOpenFlow);
-      return;
-    }
 
     if (!isGenericFallback) {
       if (voiceStage) {
@@ -546,7 +555,7 @@ export function MiraChatModal({
           const aiReply: MiraMessage = {
             id: createMsgId('mira'),
             sender: 'mira',
-            text: data.answer,
+            text: formatMiraReply(data.answer),
           };
           if (voiceStage) {
             setVoiceSessionReply(aiReply);
@@ -904,8 +913,8 @@ export function MiraChatModal({
               <p className="text-[12px] leading-relaxed text-slate-600">
                 {voiceHint ||
                   (isEn
-                    ? 'Say “Transfer 200k to Đạt Thành” — MIRA opens confirmation instantly.'
-                    : 'Nói “Chuyển 200k cho Đạt Thành” — MIRA mở thẳng màn hình xác nhận an toàn.')}
+                    ? 'Say “Transfer 200k to Đạt Thành” — MIRA asks you to review the details first.'
+                    : 'Nói “Chuyển 200k cho Đạt Thành” — MIRA hỏi bạn xác nhận thông tin trước.')}
               </p>
             )}
           </div>

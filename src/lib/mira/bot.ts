@@ -9,6 +9,7 @@ import {
   ToolTraceSpan,
 } from '@/types/mira-security';
 import { miraCache } from './cache';
+import { classifyConversationIntent } from './conversation-intent';
 import { RISK_ENGINE_VERSION, RULE_VERSIONS, runPreTransferDecision } from './decision-engine';
 import { getFeatureFlags } from './feature-flags';
 import { runInputGuardrail, runOutputGuardrail } from './guardrails';
@@ -38,7 +39,8 @@ export function classifyIntent(message: string, hint?: MiraIntent): MiraIntent {
   if (/báo cáo|tố cáo|lừa đảo|report scam/i.test(lower)) return 'report_scam';
   if (/https?:\/\/|www\.|\.[a-z]{2,4}\b/i.test(lower)) return 'scan_url';
   if (/\b\d{8,16}\b/.test(lower)) return 'scan_account';
-  if (/chuyển tiền|kiểm tra trước|pre-transfer/i.test(lower)) return 'pre_transfer_check';
+  if (/kiểm tra trước|pre-transfer/i.test(lower)) return 'pre_transfer_check';
+  if (classifyConversationIntent(message) === 'transfer') return 'general_help';
   if (/tin nhắn|zalo|sms|công an|viện kiểm sát|trúng thưởng|hoàn tiền/i.test(lower)) {
     return 'scan_message';
   }

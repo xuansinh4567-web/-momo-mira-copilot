@@ -1,5 +1,5 @@
 {
-  "0": "MoMoSimulatorApp.tsx",
+  "0": "wallet.ts",
   "1": "phishing-scanner.ts",
   "2": "package.json",
   "3": "WalletFlowModal.tsx",
@@ -65,11 +65,21 @@
   "63": "ScopedMiraCache",
   "64": "mira-security.ts",
   "65": "MiraObservabilityStore",
-  "66": "decision-engine.ts",
+  "66": "api-routes.test.ts",
   "67": "evals.ts",
   "68": "rag.ts",
-  "69": "guardrails.ts",
+  "69": "debug-engine.ts",
   "70": "AI_FAST_CONTEXT — MoMo MIRA Copilot",
   "71": "layout.tsx",
-  "72": "miraBotDebug.md"
+  "72": "miraBotDebug.md",
+  "73": "MiraDebugPanel.tsx",
+  "74": "MoMoSimulatorApp.tsx",
+  "75": "RiskWarning.tsx",
+  "76": "MiraChatModal.tsx",
+  "77": "llm-adapter.ts",
+  "78": "IosVirtualKeyboard.tsx",
+  "79": "cn",
+  "80": "OffersTab.tsx",
+  "81": "debug-client-bridge.ts",
+  "82": "Giai đoạn 2: Phát triển Song song theo 3 Thành viên"
 }

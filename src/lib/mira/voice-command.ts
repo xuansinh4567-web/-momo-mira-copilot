@@ -6,6 +6,7 @@ import {
   SEED_RECIPIENT_INTEL,
 } from '@/lib/db/seed-data';
 import { normalizeNoAccent } from '@/lib/risk-engine';
+import { classifyConversationIntent } from './conversation-intent';
 import { ActiveFlowModal, RecentContact, WalletState } from '@/types/wallet';
 
 export interface ParsedVoiceTransfer {
@@ -251,37 +252,16 @@ const SINGLE_WORD_CONTACT_STOPWORDS = new Set([
 ]);
 
 function findMatchingContact(textNoAccent: string, contacts: RecentContact[]): RecentContact | null {
-  // Ưu tiên khớp cả họ tên đầy đủ trước
-  for (const contact of contacts) {
-    const full = normalizeNoAccent(contact.name);
-    if (full && textNoAccent.includes(full)) {
-      return contact;
-    }
-  }
-
-  // Khớp theo cụm 2 từ (đầu hoặc cuối tên) rồi mới tới tên riêng cuối (tránh khớp từ đệm như "cho", "chị", "anh")
-  for (const contact of contacts) {
-    const words = normalizeNoAccent(contact.name)
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter((w) => w.length >= 2);
-    if (words.length >= 2) {
-      const firstTwo = words.slice(0, 2).join(' ');
-      const lastTwo = words.slice(-2).join(' ');
-      if (new RegExp(`\\b${firstTwo}\\b`).test(textNoAccent) || new RegExp(`\\b${lastTwo}\\b`).test(textNoAccent)) {
-        return contact;
-      }
-    }
+  const fullMatches = contacts.filter((c) => c.name.trim() && textNoAccent.includes(normalizeNoAccent(c.name)));
+  if (fullMatches.length) return fullMatches.length === 1 ? fullMatches[0] : null;
+  const partialMatches = contacts.filter((contact) => {
+    const words = normalizeNoAccent(contact.name).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 2);
+    const phrases = words.length >= 2 ? [words.slice(0, 2).join(' '), words.slice(-2).join(' ')] : [];
     const givenName = words[words.length - 1];
-    if (
-      givenName &&
-      givenName.length >= 3 &&
-      !SINGLE_WORD_CONTACT_STOPWORDS.has(givenName) &&
-      new RegExp(`\\b${givenName}\\b`).test(textNoAccent)
-    ) {
-      return contact;
-    }
-  }
+    if (givenName?.length >= 3 && !SINGLE_WORD_CONTACT_STOPWORDS.has(givenName)) phrases.push(givenName);
+    return phrases.some((phrase) => ` ${textNoAccent} `.includes(` ${phrase} `));
+  });
+  if (partialMatches.length === 1) return partialMatches[0];
 
   return null;
 }
@@ -307,8 +287,7 @@ export function parseVoiceTransferCommand(
   const trimmed = rawText.trim();
   const qNoAccent = normalizeNoAccent(trimmed);
 
-  const isTransferCommand =
-    /\b(?:chuyen|chuyen tien|chuyen khoan|gui tien|transfer|send money|send)\b/.test(qNoAccent);
+  const isTransferCommand = classifyConversationIntent(trimmed) === 'transfer';
 
   if (!isTransferCommand) {
     return {
@@ -338,7 +317,7 @@ export function parseVoiceTransferCommand(
   if (matchedContact && (!spokenAcct || spokenAcct === matchedContact.phone_or_account)) {
     channel = matchedContact.channel === 'Ngân hàng' || spokenBank ? 'bank' : 'momo';
     bankName =
-      spokenBank ?? (channel === 'bank' ? (matchedContact.bank_name ?? 'Vietcombank') : undefined);
+      spokenBank ?? (channel === 'bank' ? matchedContact.bank_name : undefined);
     recipientAccount = matchedContact.phone_or_account;
     recipientName = matchedContact.name;
   } else if (spokenAcct) {
@@ -347,11 +326,11 @@ export function parseVoiceTransferCommand(
         ? findRecipientIntel(normalizeBankOrWalletCode(spokenBank), spokenAcct, SEED_RECIPIENT_INTEL)
         : null) ?? findRecipientIntelByAccountOnly(spokenAcct, SEED_RECIPIENT_INTEL);
 
-    const inferredCode = intel?.bank_or_wallet_code ?? (spokenBank ? normalizeBankOrWalletCode(spokenBank) : spokenAcct.startsWith('0') && spokenAcct.length === 10 ? 'MOMO' : 'VCB');
+    const inferredCode = intel?.bank_or_wallet_code ?? (spokenBank ? normalizeBankOrWalletCode(spokenBank) : spokenAcct.startsWith('0') && spokenAcct.length === 10 ? 'MOMO' : '');
     channel = inferredCode === 'MOMO' && !spokenBank ? 'momo' : 'bank';
     bankName =
       channel === 'bank'
-        ? (spokenBank ?? (inferredCode !== 'MOMO' ? inferredCode : 'Vietcombank'))
+        ? (spokenBank ?? (inferredCode && inferredCode !== 'MOMO' ? inferredCode : undefined))
         : undefined;
     recipientAccount = spokenAcct;
 
@@ -374,9 +353,9 @@ export function parseVoiceTransferCommand(
 
   const ignoredNums = [spokenAcct, matchedContact?.phone_or_account ?? ''].filter(Boolean);
   const amountVnd = parseAmountFromText(trimmed, ignoredNums);
-  const parsedNote = extractNoteFromCommand(trimmed) ?? 'Chuyển tiền bằng giọng nói MIRA';
+  const parsedNote = extractNoteFromCommand(trimmed) ?? 'Chuyển tiền qua MoMo';
 
-  const hasCompleteRecipient = recipientAccount.length >= 6 && recipientName.trim().length >= 2;
+  const hasCompleteRecipient = recipientAccount.length >= 6 && recipientName.trim().length >= 2 && (channel === 'momo' || Boolean(bankName));
   const hasValidAmount = typeof amountVnd === 'number' && amountVnd >= 1000;
   const insufficientBalance =
     typeof amountVnd === 'number' && amountVnd > wallet.wallet_balance;
