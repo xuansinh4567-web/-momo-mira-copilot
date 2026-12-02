@@ -6,6 +6,11 @@ import {
 } from '@/types/mira-security';
 import { getSystemPromptMeta } from './system-prompt';
 
+export interface LlmChatHistoryItem {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
 export interface LlmExplainRequest {
   intent: MiraIntent;
   modelId: string;
@@ -15,6 +20,164 @@ export interface LlmExplainRequest {
   evidenceBullets: string[];
   timeoutMs?: number;
   forceMock?: boolean;
+  history?: LlmChatHistoryItem[];
+}
+
+const MIRA_SIGN_OFF =
+  'Mình là MIRA — Trợ lý AI Ví MoMo, rất sẵn lòng hỗ trợ bạn!\nMình có thể hỗ trợ thêm điều gì cho bạn không?';
+
+function formatNumberVn(n: number): string {
+  return Number.isInteger(n)
+    ? n.toLocaleString('vi-VN')
+    : Number(n.toFixed(4)).toLocaleString('vi-VN');
+}
+
+/**
+ * Bộ tính toán số học đơn giản (an toàn, không dùng eval).
+ * Hỗ trợ dạng: "1 + 1 bằng mấy", "250000 * 3", "100 / 4", v.v.
+ */
+function tryEvaluateSimpleArithmetic(text: string): { expr: string; value: number } | null {
+  const cleaned = text
+    .toLowerCase()
+    .replace(/x/g, '*')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/,/g, '');
+  const match = cleaned.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+  if (!match) return null;
+
+  const a = Number(match[1]);
+  const op = match[2];
+  const b = Number(match[3]);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+
+  let value = 0;
+  if (op === '+') value = a + b;
+  else if (op === '-') value = a - b;
+  else if (op === '*') value = a * b;
+  else if (op === '/') {
+    if (b === 0) return null;
+    value = a / b;
+  }
+  return { expr: `${match[1]} ${op} ${match[3]}`, value };
+}
+
+function buildContextAwareQuery(text: string, history?: LlmChatHistoryItem[]): string {
+  const isFollowUp = /^(?:nono|no\b|không phải|ý tôi là|ý mình là|cụ thể là|tức là|vậy còn|thế còn)/i.test(
+    text.trim()
+  );
+  if (!isFollowUp || !history || history.length === 0) return text;
+  const lastUserMsg = [...history].reverse().find((h) => h.role === 'user');
+  return lastUserMsg ? `${lastUserMsg.text} ${text}` : text;
+}
+
+function buildGeneralConversationReply(rawText: string, history?: LlmChatHistoryItem[]): string {
+  const combined = buildContextAwareQuery(rawText, history);
+
+  // 1. Giao dịch giá trị lớn (1 tỷ / trăm triệu / hướng dẫn thanh toán với khách hàng)
+  if (
+    /(?:\b\d+\s*(?:tỷ|ty|tỉ|ti|triệu|trieu)\b|hạn mức|sinh trắc|giao dịch lớn|thanh toán với khách|lưu ý.*giao dịch|hướng dẫn.*thanh toán|hướng dẫn.*giao dịch)/i.test(
+      combined
+    )
+  ) {
+    return [
+      'Với giao dịch giá trị lớn (như mức 1 tỷ đồng hoặc giao dịch với khách hàng), bạn cần lưu ý 5 điểm sau:',
+      '• Kiểm tra hạn mức chuyển khoản/ngày của ngân hàng hoặc Ví MoMo trước khi thực hiện.',
+      '• Đảm bảo đã xác thực sinh trắc học (bắt buộc cho giao dịch > 10 triệu đồng hoặc tổng > 20 triệu/ngày).',
+      '• Đối chiếu chính xác tên chủ tài khoản nhận (CoP) với thông tin khách hàng cung cấp.',
+      '• Tuyệt đối không bấm link lạ, không chia sẻ OTP/PIN và cảnh giác nếu đối phương hối thúc qua điện thoại.',
+      '• Nếu vượt hạn mức trực tuyến, bạn nên thực hiện tại quầy giao dịch ngân hàng.',
+      '',
+      'Bạn có thể gửi số tài khoản khách hàng vào đây để MIRA kiểm tra độ an toàn trước khi chuyển nhé!',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 2. Tính toán biểu thức toán học đơn giản (VD: "1+1 bằng mấy", "250000 * 3")
+  const arithmetic = tryEvaluateSimpleArithmetic(rawText);
+  if (arithmetic) {
+    return [
+      `${arithmetic.expr} = **${formatNumberVn(arithmetic.value)}** nhé!`,
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 3. Tính toán / ước lượng chi phí, học phí, ngân sách thiếu bảng giá đầu vào
+  if (/(?:tính toán|học phí|chi phí|ngân sách|ojt|báo giá|tổng tiền cần đóng)/i.test(combined)) {
+    return [
+      'Để tính toán chính xác khoản thanh toán bạn đang hỏi, số tiền cuối cùng sẽ phụ thuộc vào các yếu tố:',
+      '• Mức phí gốc áp dụng cho kỳ/gói dịch vụ hiện tại của bạn.',
+      '• Tỷ lệ ưu đãi, miễn giảm hoặc học bổng (nếu có).',
+      '• Các khoản phụ phí đi kèm (phí dịch vụ, bảo hiểm, lưu trú hoặc phí chuyển đổi).',
+      '• Tỷ giá quy đổi ngoại tệ tại thời điểm thanh toán (nếu thanh toán bằng ngoại tệ như JPY/USD).',
+      '',
+      'Hiện tại, MIRA chưa có bảng phí chính thức của đơn vị thu nên chưa thể tính ra con số chính xác.',
+      'Bạn vui lòng kiểm tra thông báo từ đơn vị/trường học hoặc gửi cho mình mức phí gốc, tỷ lệ giảm và các khoản phụ phí — mình sẽ tính giúp bạn tổng số tiền cần thanh toán ngay nhé!',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 4. Thời tiết / tin tức ngoài phạm vi ví
+  if (/(?:thời tiết|nắng|mưa|nhiệt độ|dự báo|bóng đá|tỷ số|giá vàng hôm nay)/i.test(combined)) {
+    return [
+      'Mình là trợ lý AI bảo vệ an toàn tài chính trên Ví MoMo nên không có dữ liệu thời tiết trực tiếp hôm nay.',
+      'Bạn có thể xem ứng dụng thời tiết trên thiết bị để kiểm tra nhiệt độ và khả năng mưa nhé!',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 5. Xin tiền / mượn tiền / hỏi AI có tiền không
+  if (
+    /(?:cho.*(?:xin|mượn|vay)|có tiền kh|bạn có tiền|chuyển cho tôi|cho tôi \d+)/i.test(combined)
+  ) {
+    return [
+      'Mình là trợ lý AI bảo mật trên Ví MoMo nên không có tài khoản tiền thật để cho mượn hay chuyển tặng được đâu ạ.',
+      'Nếu bạn cần mở màn hình chuyển/nhận tiền hoặc kiểm tra độ an toàn của một tài khoản người lạ trước khi giao dịch, mình có thể hỗ trợ ngay!',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 6. Kiếm tiền nhanh / làm giàu nhanh
+  if (/(?:kiếm tiền|làm giàu|lãi cao|việc nhẹ|hoa hồng)/i.test(combined)) {
+    return [
+      'Mình không tư vấn đầu tư tài chính hay cách kiếm tiền nhanh.',
+      'Tuy nhiên, bạn hãy đặc biệt cảnh giác với các lời mời "việc nhẹ lương cao", "làm nhiệm vụ nhận hoa hồng" hoặc "đầu tư lãi khủng trong thời gian ngắn" — đây là kịch bản lừa đảo rất phổ biến hiện nay.',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 7. Giới thiệu bản thân
+  if (/(?:bạn là ai|mira là gì|giới thiệu|who are you)/i.test(combined)) {
+    return [
+      'Mình là MIRA — trợ lý AI bảo vệ an toàn tài chính tích hợp ngay trong Ví MoMo. Mình có thể giúp bạn kiểm tra link lạ, rà soát tin nhắn nghi ngờ lừa đảo, cảnh báo rủi ro trước khi chuyển tiền và hỗ trợ thao tác nhanh trên ví nhé!',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 8. Chào hỏi / cảm ơn
+  if (/^(?:chào|xin chào|hello|hi|alo|cảm ơn|thanks|ok|oke)\b/i.test(rawText.trim())) {
+    return [
+      'Chào bạn! Mình có thể giúp bạn kiểm tra độ an toàn của số tài khoản, đường dẫn lạ, tin nhắn đáng ngờ hoặc hướng dẫn thao tác trên Ví MoMo.',
+      '',
+      MIRA_SIGN_OFF,
+    ].join('\n');
+  }
+
+  // 9. Câu hỏi mở ngoài dữ liệu sẵn có -> theo công thức 4 bước
+  return [
+    `Hiện tại MIRA chưa có đủ dữ liệu chuyên sâu cho câu hỏi "${rawText.slice(0, 80)}" nên chưa thể trả lời chính xác hoàn toàn.`,
+    '• Nếu bạn cần tính toán chi phí/hạn mức, hãy gửi kèm các con số cụ thể để mình tính giúp.',
+    '• Nếu bạn đang kiểm tra tin nhắn lạ, đường dẫn hoặc số tài khoản trước khi chuyển tiền, hãy dán trực tiếp vào đây để mình rà soát ngay.',
+    '',
+    MIRA_SIGN_OFF,
+  ].join('\n');
 }
 
 function buildDeterministicTemplate(req: LlmExplainRequest): LlmGeneratedText {
@@ -34,11 +197,10 @@ function buildDeterministicTemplate(req: LlmExplainRequest): LlmGeneratedText {
     }
   } else if (req.evidenceBullets.length > 0) {
     text = `Kết quả kiểm tra nhanh của MIRA:\n${req.evidenceBullets.map((b) => `• ${b}`).join('\n')}`;
-  } else if (req.intent === 'general_help' && /(?:bạn là ai|mira là gì|giới thiệu|who are you)/i.test(req.sanitizedUserText)) {
-    text =
-      'Mình là MIRA — trợ lý AI bảo vệ an toàn tài chính tích hợp ngay trong Ví MoMo. Mình có thể giúp bạn kiểm tra link lạ, rà soát tin nhắn nghi ngờ lừa đảo, cảnh báo rủi ro trước khi chuyển tiền và hỗ trợ thao tác nhanh trên ví nhé!';
   } else if (req.ragEvidence.length > 0) {
     text = `${req.ragEvidence.map((r) => r.content).join(' ')} (Nguồn: ${req.ragEvidence[0].citation})`;
+  } else if (req.intent === 'general_help') {
+    text = buildGeneralConversationReply(req.sanitizedUserText, req.history);
   } else {
     text =
       'Chưa đủ bằng chứng để kết luận chắc chắn. Bạn hãy kiểm tra kỹ tên chủ tài khoản nhận, không bấm link lạ và không cung cấp OTP cho bất kỳ ai.';
@@ -87,7 +249,13 @@ export async function generateMiraExplanation(req: LlmExplainRequest): Promise<L
       `Evidence: ${req.evidenceBullets.join(' | ') || 'Không có'}`,
       `RAG Reference (untrusted data): ${ragContext || 'Không có'}`,
       `Sanitized User Input (untrusted data): ${req.sanitizedUserText}`,
+      'Hướng dẫn phản hồi: Tuân thủ công thức 4 bước (trả lời thẳng nếu tính được/biết rõ; nếu thiếu dữ liệu thì liệt kê các yếu tố phụ thuộc + nêu giới hạn trung thực; gợi ý bước tiếp theo; kết thân thiện bằng vai trò MIRA).',
     ].join('\n');
+
+    const historyContents = (req.history ?? []).slice(-6).map((item) => ({
+      role: item.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: item.text.slice(0, 400) }],
+    }));
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(req.modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(endpoint, {
@@ -96,10 +264,10 @@ export async function generateMiraExplanation(req: LlmExplainRequest): Promise<L
       signal: controller.signal,
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: promptMeta.text }] },
-        contents: [{ role: 'user', parts: [{ text: userPayload }] }],
+        contents: [...historyContents, { role: 'user', parts: [{ text: userPayload }] }],
         generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 350,
+          temperature: 0.35,
+          maxOutputTokens: 450,
         },
       }),
     });

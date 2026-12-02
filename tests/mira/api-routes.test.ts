@@ -131,4 +131,97 @@ describe('MIRA API Routes Integration Tests', () => {
     expect(allowed.status).toBe(200);
     expect(json.report.metrics.passRate).toBe(1);
   });
+
+  it('POST /api/mira/chat trả lời đúng ngữ cảnh hội thoại tự nhiên (1 tỷ, follow-up, thời tiết, xin tiền)', async () => {
+    const bigTxRes = await chatPost(
+      new Request('http://localhost/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userScopedActorId: 'u_ctx',
+          message: 'giờ tôi cần giao dịch 1 tỷ hướng dẫn tôi thanh toán',
+          forceMockLlm: true,
+        }),
+      })
+    );
+    const bigTxJson = await bigTxRes.json();
+    expect(bigTxRes.status).toBe(200);
+    expect(bigTxJson.answer).toContain('hạn mức');
+    expect(bigTxJson.answer).toContain('sinh trắc học');
+
+    const followUpRes = await chatPost(
+      new Request('http://localhost/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userScopedActorId: 'u_ctx',
+          message: 'nono ý tôi là hướng dẫn những việc cần chú ý lần này',
+          history: [{ role: 'user', text: 'giờ tôi cần giao dịch 1 tỷ hướng dẫn tôi thanh toán' }],
+          forceMockLlm: true,
+        }),
+      })
+    );
+    const followUpJson = await followUpRes.json();
+    expect(followUpJson.answer).toContain('sinh trắc học');
+
+    const weatherRes = await chatPost(
+      new Request('http://localhost/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userScopedActorId: 'u_ctx',
+          message: 'thời tiết hôm nay',
+          forceMockLlm: true,
+        }),
+      })
+    );
+    const weatherJson = await weatherRes.json();
+    expect(weatherJson.answer).toContain('không có dữ liệu thời tiết');
+    expect(weatherJson.answer).not.toContain('Chưa đủ bằng chứng');
+
+    const askMoneyRes = await chatPost(
+      new Request('http://localhost/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userScopedActorId: 'u_ctx',
+          message: 'cho tôi xin 500k',
+          forceMockLlm: true,
+        }),
+      })
+    );
+    const askMoneyJson = await askMoneyRes.json();
+    expect(askMoneyJson.answer).toContain('không có tài khoản tiền thật');
+    expect(askMoneyJson.answer).not.toContain('Công an');
+
+    const mathRes = await chatPost(
+      new Request('http://localhost/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userScopedActorId: 'u_ctx',
+          message: '1+1 bằng mấy',
+          forceMockLlm: true,
+        }),
+      })
+    );
+    const mathJson = await mathRes.json();
+    expect(mathJson.answer).toContain('2');
+    expect(mathJson.answer).toContain('MIRA');
+
+    const tuitionRes = await chatPost(
+      new Request('http://localhost/api/mira/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userScopedActorId: 'u_ctx',
+          message: 'tính toán giá trị học phí khi thanh toán học kì chuyên ngành OJT tại Nhật Bản',
+          forceMockLlm: true,
+        }),
+      })
+    );
+    const tuitionJson = await tuitionRes.json();
+    expect(tuitionJson.answer).toContain('Mức phí gốc');
+    expect(tuitionJson.answer).toContain('chưa có bảng phí chính thức');
+  });
 });

@@ -203,12 +203,16 @@ function buildMiraReply(
       flow: { type: 'topup' },
     };
   } else if (
-    q.includes('hóa đơn') ||
-    q.includes('điện') ||
-    q.includes('nước') ||
-    q.includes('bill') ||
-    q.includes('electricity') ||
-    q.includes('water')
+    !/(?:an toàn|lừa đảo|kiểm tra|check|scam|phishing|nghi ngờ|điện thoại)/i.test(q) &&
+    (q.includes('hóa đơn') ||
+      q.includes('tiền điện') ||
+      q.includes('điện lực') ||
+      q.includes('tiền nước') ||
+      q.includes('cấp nước') ||
+      /\b(?:evn|sawaco)\b/i.test(q) ||
+      q.includes('bill') ||
+      q.includes('electricity') ||
+      q.includes('water'))
   ) {
     if (unpaidBills.length === 0) {
       text = replyInEn
@@ -342,10 +346,12 @@ function buildMiraReply(
       flow: { type: 'qr' },
     };
   } else if (
-    q.includes('tiêu') ||
-    q.includes('chi') ||
     q.includes('lịch sử') ||
-    q.includes('giao dịch') ||
+    q.includes('chi tiêu') ||
+    q.includes('đã tiêu') ||
+    q.includes('tổng tiêu') ||
+    q.includes('xem giao dịch') ||
+    q.includes('giao dịch gần đây') ||
     q.includes('history') ||
     q.includes('spend')
   ) {
@@ -518,6 +524,12 @@ export function MiraChatModal({
     onAppendMessages([userMsg]);
     setIsReplying(true);
     try {
+      const recentHistory = messages
+        .slice(-6)
+        .map((m) => ({
+          role: m.sender === 'user' ? ('user' as const) : ('assistant' as const),
+          text: m.text.slice(0, 400),
+        }));
       const res = await fetch('/api/mira/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -525,6 +537,7 @@ export function MiraChatModal({
           message: clean,
           userScopedActorId: wallet.profile.id,
           locale: lang,
+          history: recentHistory,
         }),
       });
       if (res.ok) {

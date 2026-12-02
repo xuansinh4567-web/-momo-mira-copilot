@@ -18,6 +18,20 @@ export async function POST(req: Request) {
         ? body.userScopedActorId.trim()
         : 'wallet_user_default';
 
+    const rawHistory = Array.isArray(body.history) ? body.history : [];
+    const history = rawHistory
+      .filter(
+        (item): item is { role: 'user' | 'assistant'; text: string } =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          ((item as { role?: unknown }).role === 'user' ||
+            (item as { role?: unknown }).role === 'assistant') &&
+          typeof (item as { text?: unknown }).text === 'string' &&
+          (item as { text: string }).text.trim().length > 0
+      )
+      .slice(-6)
+      .map((item) => ({ role: item.role, text: item.text.slice(0, 500) }));
+
     const answer = await handleMiraBotRequest({
       message,
       userScopedActorId,
@@ -26,6 +40,7 @@ export async function POST(req: Request) {
       sessionId: typeof body.sessionId === 'string' ? body.sessionId : undefined,
       intentHint: typeof body.intentHint === 'string' ? (body.intentHint as MiraIntent) : undefined,
       forceMockLlm: Boolean(body.forceMockLlm),
+      history,
     });
 
     return NextResponse.json({ ok: true, ...answer });

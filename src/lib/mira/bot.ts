@@ -29,6 +29,7 @@ export interface MiraBotRequest {
   intentHint?: MiraIntent;
   preTransferContext?: Omit<PreTransferContext, 'userScopedActorId'>;
   forceMockLlm?: boolean;
+  history?: Array<{ role: 'user' | 'assistant'; text: string }>;
 }
 
 export function classifyIntent(message: string, hint?: MiraIntent): MiraIntent {
@@ -119,9 +120,12 @@ export async function handleMiraBotRequest(req: MiraBotRequest): Promise<MiraAns
   const sanitizedText = inputGuard.sanitizedText;
   const flags = getFeatureFlags();
 
-  // 2. Scoped Cache (không cache pre_transfer_check)
+  // 2. Scoped Cache (không cache pre_transfer_check, report_scam, hoặc câu nối tiếp hội thoại)
   const canUseCache =
-    flags.cacheEnabled && intent !== 'pre_transfer_check' && intent !== 'report_scam';
+    flags.cacheEnabled &&
+    intent !== 'pre_transfer_check' &&
+    intent !== 'report_scam' &&
+    (!req.history || req.history.length === 0);
   const cacheKey = miraCache.buildCacheKey({
     normalizedInputHash: miraCache.hashNormalizedInput(sanitizedText),
     userScope: req.userScopedActorId,
@@ -228,7 +232,14 @@ export async function handleMiraBotRequest(req: MiraBotRequest): Promise<MiraAns
     hasAmbiguity: intent === 'general_help' && evidenceBullets.length === 0,
   });
 
-  const ragEvidence = route.requiresRag
+  const shouldQueryRag =
+    route.requiresRag &&
+    (intent !== 'general_help' ||
+      /(?:lừa đảo|scam|phishing|công an|viện kiểm sát|tòa án|otp|mật khẩu|link lạ|giả mạo|simo|báo cáo|mira|bảo mật|chuyển nhầm)/i.test(
+        sanitizedText
+      ));
+
+  const ragEvidence = shouldQueryRag
     ? miraRag.retrieve({ query: sanitizedText, topK: 3 })
     : [];
 
@@ -244,6 +255,7 @@ export async function handleMiraBotRequest(req: MiraBotRequest): Promise<MiraAns
           evidenceBullets,
           timeoutMs: route.latencyBudgetMs,
           forceMock: req.forceMockLlm,
+          history: req.history,
         })
       : await generateMiraExplanation({
           intent,
@@ -253,6 +265,7 @@ export async function handleMiraBotRequest(req: MiraBotRequest): Promise<MiraAns
           ragEvidence,
           evidenceBullets,
           forceMock: true,
+          history: req.history,
         });
   const llmLatencyMs = Date.now() - llmStart;
 

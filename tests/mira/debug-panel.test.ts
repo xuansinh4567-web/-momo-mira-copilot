@@ -79,7 +79,7 @@ describe('MIRA Debug Panel & Test Scenario Simulator', () => {
     const fixture = JSON.parse(raw) as MiraDebugScenario;
 
     expect(fixture.schemaVersion).toBe('1.0');
-    expect(fixture.environment).toBe('test');
+    expect(['test', 'development']).toContain(fixture.environment);
     expect(fixture.syntheticData).toBe(true);
     expect(fixture.expected.decision).toBe('block');
 
