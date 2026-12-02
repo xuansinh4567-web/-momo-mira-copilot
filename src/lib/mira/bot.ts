@@ -17,7 +17,7 @@ import { generateMiraExplanation } from './llm-adapter';
 import { invokeMcpTool } from './mcp-tools';
 import { observability } from './observability';
 import { KNOWLEDGE_VERSION, miraRag } from './rag';
-import { routeMiraRequest } from './router';
+import { getSmallModelId, routeMiraRequest } from './router';
 import { getSystemPromptMeta } from './system-prompt';
 
 export interface MiraBotRequest {
@@ -131,7 +131,7 @@ export async function handleMiraBotRequest(req: MiraBotRequest): Promise<MiraAns
     userScope: req.userScopedActorId,
     policyVersion: promptMeta.policyId,
     knowledgeVersion: KNOWLEDGE_VERSION,
-    modelVersion: 'gemini-2.5-flash',
+    modelVersion: getSmallModelId(),
     promptVersion: promptMeta.version,
     locale,
     riskEngineVersion: RISK_ENGINE_VERSION,
@@ -248,7 +248,7 @@ export async function handleMiraBotRequest(req: MiraBotRequest): Promise<MiraAns
     route.target === 'SMALL_MODEL' || route.target === 'BIG_MODEL'
       ? await generateMiraExplanation({
           intent,
-          modelId: route.modelId ?? 'gemini-2.5-flash',
+          modelId: route.modelId ?? getSmallModelId(),
           sanitizedUserText: sanitizedText,
           deterministicDecision,
           ragEvidence,

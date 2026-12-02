@@ -28,7 +28,7 @@ import { observability } from './observability';
 import { KNOWLEDGE_VERSION, miraRag } from './rag';
 import { authorize } from './rbac';
 import { processReportScam } from './report-scam';
-import { routeMiraRequest } from './router';
+import { getSmallModelId, routeMiraRequest } from './router';
 import { getSystemPromptMeta } from './system-prompt';
 
 const DEBUG_ALLOWED_ROLES: ReadonlySet<MiraRole> = new Set<MiraRole>([
@@ -682,7 +682,7 @@ export async function runDebugAction(payload: MiraDebugRequestPayload): Promise<
       userScope: actorId,
       policyVersion: promptMeta.policyId,
       knowledgeVersion: KNOWLEDGE_VERSION,
-      modelVersion: 'gemini-2.5-flash',
+      modelVersion: getSmallModelId(),
       promptVersion: promptMeta.version,
       locale: 'vi',
       riskEngineVersion: RISK_ENGINE_VERSION,
@@ -730,7 +730,7 @@ export async function runDebugAction(payload: MiraDebugRequestPayload): Promise<
     triggeredRules.push('LLM_TIMEOUT_FALLBACK');
     const tpl = await generateMiraExplanation({
       intent,
-      modelId: 'gemini-2.5-flash',
+      modelId: getSmallModelId(),
       sanitizedUserText: inputGuard.sanitizedText,
       deterministicDecision: { ...realDecision, decision, riskScore: score, riskLevel, isHardBlock },
       ragEvidence: [],
@@ -741,7 +741,7 @@ export async function runDebugAction(payload: MiraDebugRequestPayload): Promise<
   } else if (route.target === 'SMALL_MODEL' || route.target === 'BIG_MODEL' || payload.action === 'run_content_scan') {
     const llmOut = await generateMiraExplanation({
       intent,
-      modelId: route.modelId ?? 'gemini-2.5-flash',
+      modelId: route.modelId ?? getSmallModelId(),
       sanitizedUserText: inputGuard.sanitizedText,
       deterministicDecision: { ...realDecision, decision, riskScore: score, riskLevel, isHardBlock },
       ragEvidence: ragEvidenceFull,
