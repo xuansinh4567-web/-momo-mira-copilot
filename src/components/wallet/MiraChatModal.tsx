@@ -134,7 +134,11 @@ function createMsgId(prefix: string): string {
 }
 
 function looksEnglish(text: string): boolean {
-  return /\b(hi|hello|hey|balance|how much|transfer|send|bill|electricity|water|mobile|top up|topup|history|spend|spending|offer|voucher|lucky|qr|pay|check)\b/i.test(
+  // Nếu chứa dấu tiếng Việt thì không coi là câu tiếng Anh (tránh `\bhi\b` khớp nhầm chữ "hiện")
+  if (/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(text)) {
+    return false;
+  }
+  return /(?:^|[\s,.;:!?])(hi|hello|hey|balance|how much|transfer|send|bill|electricity|water|mobile|top up|topup|history|spend|spending|offer|voucher|lucky|qr|pay|check)(?=$|[\s,.;:!?])/i.test(
     text
   );
 }
@@ -435,6 +439,7 @@ export function MiraChatModal({
 }: MiraChatModalProps) {
   const [voiceStage, setVoiceStage] = useState(() => entryMode === 'voice');
   const [hasSwitchedStage, setHasSwitchedStage] = useState(false);
+  const [introWinkDone, setIntroWinkDone] = useState(false);
   const [inputText, setInputText] = useState('');
   const [showQuickMenu, setShowQuickMenu] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -466,6 +471,14 @@ export function MiraChatModal({
     }, 260);
     return () => window.clearTimeout(timer);
   }, [open, isClosing, voiceStage]);
+
+  useEffect(() => {
+    if (!open || isClosing || voiceStage || introWinkDone) return;
+    const winkTimer = window.setTimeout(() => {
+      setIntroWinkDone(true);
+    }, 3600);
+    return () => window.clearTimeout(winkTimer);
+  }, [open, isClosing, voiceStage, introWinkDone]);
 
   useEffect(() => {
     if (!open || isClosing || entryMode !== 'voice' || didAutoStartVoiceRef.current) return;
@@ -844,7 +857,7 @@ export function MiraChatModal({
                     : 'Bắt đầu nói với MIRA'
               }
               className={cn(
-                'group relative flex size-40 flex-col items-center justify-center rounded-full p-[3px] shadow-[0_14px_44px_rgba(216,45,139,0.22)] transition-transform duration-300 cursor-pointer active:scale-95',
+                'group relative flex size-44 flex-col items-center justify-center rounded-full p-[3.5px] shadow-[0_18px_46px_rgba(216,45,139,0.24)] transition-transform duration-300 cursor-pointer active:scale-95',
                 isListening ? 'scale-105' : 'hover:scale-105'
               )}
               style={{
@@ -852,20 +865,21 @@ export function MiraChatModal({
                   'conic-gradient(from 45deg, #f472b6, #a855f7, #38bdf8, #22d3ee, #f472b6)',
               }}
             >
-              <span className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.96)_0%,rgba(253,242,248,0.92)_58%,rgba(243,232,255,0.95)_100%)] backdrop-blur-xl">
+              <span className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_22%,rgba(255,255,255,0.98)_0%,rgba(255,242,249,0.95)_58%,rgba(248,229,245,0.96)_100%)] shadow-[inset_0_3px_10px_rgba(255,255,255,0.95)] backdrop-blur-xl">
                 <MiraOrbIcon
                   size="lg"
-                  behavior={isListening ? 'look' : 'idle'}
+                  behavior={isListening ? 'look' : 'wink'}
                   isActive={isListening || isReplying}
+                  className="-mt-1"
                 />
-                {/* Sóng âm Equalizer nhảy nhịp bên dưới mắt MIRA khi đang nghe */}
-                <span className="mt-3 flex h-4 items-center gap-1" aria-hidden="true">
+                {/* Sóng âm Equalizer nhảy nhịp bên dưới chân Mascot MIRA */}
+                <span className="mt-1.5 flex h-3.5 items-center gap-1" aria-hidden="true">
                   {[0, 0.16, 0.32, 0.2, 0.08].map((delay, idx) => (
                     <span
                       key={idx}
                       className={cn(
-                        'w-1 rounded-full bg-gradient-to-t from-[#D82D8B] via-[#A855F7] to-[#38BDF8] transition-all',
-                        isListening ? 'mira-voice-wave-bar h-4' : 'h-1.5 opacity-55'
+                        'w-1 rounded-full bg-gradient-to-t from-[#A50064] via-[#D82D8B] to-[#F472B6] transition-all',
+                        isListening ? 'mira-voice-wave-bar h-3.5' : 'h-1.5 opacity-55'
                       )}
                       style={isListening ? { animationDelay: `${delay}s` } : undefined}
                     />
@@ -1013,7 +1027,7 @@ export function MiraChatModal({
     <div
       key="chat-stage"
       className={cn(
-        'absolute inset-0 z-50 flex flex-col bg-gradient-to-b from-[#FDF5FB] via-[#FAF6FD] to-[#FFFFFF] text-slate-900 will-change-transform',
+        'absolute inset-0 z-50 flex flex-col bg-gradient-to-b from-[#FDF5FB] via-[#FFF6FC] to-[#FFFFFF] text-slate-900 will-change-transform',
         isClosing
           ? 'animate-mira-close pointer-events-none'
           : hasSwitchedStage
@@ -1024,9 +1038,9 @@ export function MiraChatModal({
       role="dialog"
       aria-label={isEn ? 'AI Assistant - MIRA' : 'Trợ thủ AI - MIRA'}
     >
-      {/* Top Header */}
-      <div className="flex shrink-0 items-center justify-between px-3.5 pb-2.5 pt-1">
-        <div className="flex items-center gap-2">
+      {/* Top Header 2.5D đồng bộ Mascot MoMo */}
+      <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 border-b border-pink-100/80 bg-white/70 px-3.5 pb-2.5 pt-1.5 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -1034,19 +1048,30 @@ export function MiraChatModal({
               onClose();
             }}
             aria-label={isEn ? 'Back' : 'Quay lại'}
-            className="flex size-8 items-center justify-center rounded-full bg-white/85 text-slate-700 shadow-xs hover:bg-white cursor-pointer"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-pink-100/90 bg-white text-slate-700 shadow-[0_4px_10px_rgba(165,0,100,0.09),inset_0_1px_0_#fff] transition hover:bg-pink-50 cursor-pointer"
           >
             <ArrowLeft className="size-4" />
           </button>
-          <h2 className="text-[14px] font-bold text-slate-900">
-            {isEn ? 'AI Assistant - MIRA' : 'Trợ thủ AI - MIRA'}
-          </h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <MiraOrbIcon size="sm" className="size-8 shrink-0 ring-pink-200" />
+            <div className="min-w-0 leading-tight">
+              <h2 className="truncate text-[13.5px] font-extrabold tracking-tight text-slate-900">
+                {isEn ? 'AI Assistant - MIRA' : 'Trợ thủ AI - MIRA'}
+              </h2>
+              <p className="flex items-center gap-1 whitespace-nowrap text-[10px] font-semibold text-[#A50064]/80">
+                <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span className="truncate">
+                  {isEn ? 'MoMo AI · Online' : 'MoMo AI · Trực tuyến'}
+                </span>
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Nút chuyển nhanh ngôn ngữ Việt / Anh (đồng bộ cả Micro & Giao diện) */}
           <div
-            className="flex items-center rounded-full bg-white/90 p-0.5 shadow-xs ring-1 ring-pink-100"
+            className="flex items-center rounded-full border border-pink-100/90 bg-white p-0.5 shadow-[0_3px_10px_rgba(165,0,100,0.08),inset_0_1px_0_#fff]"
             role="group"
             aria-label={isEn ? 'Switch language' : 'Đổi ngôn ngữ'}
           >
@@ -1055,7 +1080,9 @@ export function MiraChatModal({
               onClick={() => onChangeLang('vi')}
               className={cn(
                 'rounded-full px-2 py-0.5 text-[10px] font-extrabold transition cursor-pointer',
-                lang === 'vi' ? 'bg-[#D82D8B] text-white' : 'text-slate-600 hover:text-slate-900'
+                lang === 'vi'
+                  ? 'bg-gradient-to-b from-[#E1258C] to-[#A50064] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               )}
             >
               VI
@@ -1065,30 +1092,33 @@ export function MiraChatModal({
               onClick={() => onChangeLang('en')}
               className={cn(
                 'rounded-full px-2 py-0.5 text-[10px] font-extrabold transition cursor-pointer',
-                lang === 'en' ? 'bg-[#D82D8B] text-white' : 'text-slate-600 hover:text-slate-900'
+                lang === 'en'
+                  ? 'bg-gradient-to-b from-[#E1258C] to-[#A50064] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               )}
             >
               EN
             </button>
           </div>
 
-          {messages.length > 0 && (
+          {messages.length > 0 ? (
             <button
               type="button"
               onClick={onClearMessages}
               title={isEn ? 'New chat' : 'Cuộc trò chuyện mới'}
               aria-label={isEn ? 'New chat' : 'Cuộc trò chuyện mới'}
-              className="flex size-7 items-center justify-center rounded-full bg-white/85 text-slate-600 shadow-xs hover:bg-white cursor-pointer"
+              className="flex size-7 items-center justify-center rounded-full border border-pink-100/90 bg-white text-slate-600 shadow-[0_3px_8px_rgba(165,0,100,0.08),inset_0_1px_0_#fff] hover:bg-pink-50 cursor-pointer"
             >
               <RotateCcw className="size-3.5" />
             </button>
+          ) : (
+            <span
+              className="flex size-7 items-center justify-center rounded-full border border-pink-100/90 bg-white text-[#D82D8B] shadow-[0_3px_8px_rgba(165,0,100,0.08),inset_0_1px_0_#fff]"
+              aria-hidden="true"
+            >
+              <Star className="size-3.5 fill-pink-100" />
+            </span>
           )}
-          <span
-            className="flex size-7 items-center justify-center rounded-full bg-white/85 text-slate-600 shadow-xs"
-            aria-hidden="true"
-          >
-            <Star className="size-3.5" />
-          </span>
           <button
             type="button"
             onClick={() => {
@@ -1096,52 +1126,81 @@ export function MiraChatModal({
               onGoHome();
             }}
             aria-label={isEn ? 'Go to MoMo Home' : 'Về trang chủ MoMo'}
-            className="flex size-7 items-center justify-center rounded-full bg-white/85 text-slate-700 shadow-xs hover:text-[#D82D8B] cursor-pointer"
+            className="flex size-7 items-center justify-center rounded-full border border-pink-100/90 bg-white text-slate-700 shadow-[0_3px_8px_rgba(165,0,100,0.08),inset_0_1px_0_#fff] hover:text-[#D82D8B] cursor-pointer"
           >
             <Home className="size-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Nội dung trò chuyện */}
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-3">
+      {/* Nội dung trò chuyện phong cách 2.5D MoMo Mascot */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-3.5 pb-3">
         {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center pb-12">
-            {/* Hào quang Apple Intelligence / Siri */}
+          <div className="relative flex min-h-full flex-col items-center justify-center py-3 text-center">
+            {/* Quầng sáng pastel 2.5D mềm mại phía sau Mascot */}
             <div
-              className="pointer-events-none absolute inset-x-6 top-1/4 h-56 rounded-full opacity-80 blur-2xl"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-8 top-6 h-44 rounded-full opacity-85 blur-2xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(236,72,153,0.22) 0%, rgba(168,85,247,0.24) 45%, rgba(56,189,248,0.18) 70%, rgba(255,255,255,0) 85%)',
+                  'radial-gradient(circle, rgba(244,114,182,0.26) 0%, rgba(216,45,139,0.14) 48%, rgba(255,255,255,0) 80%)',
               }}
             />
 
-            <div className="relative flex max-w-[316px] items-start gap-5">
-              <MiraOrbIcon size="lg" behavior="auto" autoMode="full" className="mt-0.5 ml-1" />
-              <div>
-                <p className="text-[20px] font-extrabold leading-snug tracking-tight text-slate-900">
+            {/* Sân khấu bệ nổi 2.5D nâng Mascot MoMo */}
+            <div className="relative flex flex-col items-center">
+              <div className="relative flex size-[124px] items-center justify-center rounded-[34px] border border-white/95 bg-gradient-to-b from-white via-[#FFF5FA] to-[#FCE4F1] shadow-[0_16px_34px_-10px_rgba(216,45,139,0.26),inset_0_2px_6px_rgba(255,255,255,1)]">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-[#F472B6] to-[#A50064] text-white shadow-[0_4px_10px_rgba(165,0,100,0.3)] ring-2 ring-white"
+                >
+                  <Sparkles className="size-3" />
+                </span>
+                <MiraOrbIcon
+                  size="lg"
+                  behavior={introWinkDone ? 'auto' : 'wink'}
+                  autoMode="full"
+                />
+              </div>
+
+              <div className="mt-3 max-w-[300px]">
+                <p className="text-[17px] font-extrabold leading-snug tracking-tight text-slate-900">
                   {isEn
                     ? `Hi ${shortName}, how can MIRA help you today?`
                     : `Chào ${shortName}, MIRA có thể giúp gì cho bạn?`}
                 </p>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-1 text-[11.5px] text-slate-500">
                   {isEn ? (
                     <>
-                      Tap <span className="font-bold text-[#D82D8B]">Speak</span> for Vietnamese or
-                      English voice commands, or type below.
+                      Tap <span className="font-bold text-[#D82D8B]">Speak</span> for voice commands
+                      or pick a quick card below.
                     </>
                   ) : (
                     <>
-                      Chạm nút <span className="font-bold text-[#D82D8B]">Nói</span> để ra lệnh
-                      giọng nói Việt / Anh hoặc nhập câu hỏi ở bên dưới.
+                      Chạm nút <span className="font-bold text-[#D82D8B]">Nói</span> để ra lệnh thoại
+                      hoặc chọn nhanh gợi ý bên dưới.
                     </>
                   )}
                 </p>
               </div>
             </div>
+
+            {/* Thẻ gợi ý nhanh nổi khối 2.5D */}
+            <div className="relative z-10 mt-3.5 grid w-full max-w-[336px] grid-cols-2 gap-2">
+              {QUICK_PROMPTS[lang].slice(0, 4).map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => submitPrompt(prompt)}
+                  className="rounded-2xl border border-pink-100/95 bg-white/95 px-3 py-2 text-left text-[11px] font-bold leading-snug text-slate-700 shadow-[0_6px_14px_-4px_rgba(165,0,100,0.12),inset_0_1.5px_0_#ffffff] transition hover:-translate-y-0.5 hover:border-[#D82D8B]/50 hover:text-[#A50064] active:translate-y-0 cursor-pointer"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-2.5">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
@@ -1151,32 +1210,42 @@ export function MiraChatModal({
                 >
                   <div
                     className={cn(
-                      'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-xs',
-                      isUser
-                        ? 'rounded-br-sm bg-gradient-to-br from-[#B80D6E] to-[#E12B8F] text-white'
-                        : 'rounded-bl-sm border border-pink-100 bg-white text-slate-800'
+                      'flex max-w-[88%] items-end gap-2',
+                      isUser ? 'flex-row-reverse' : 'flex-row'
                     )}
                   >
-                    {!isUser && (
-                      <div className="mb-1 flex items-center gap-1.5">
-                        <MiraOrbIcon size="sm" className="size-4" />
-                        <span className="text-[11px] font-bold text-[#A50064]">MIRA AI</span>
-                      </div>
-                    )}
-                    <p className="whitespace-pre-line">{msg.text}</p>
-                    {isUser && msg.viaVoice && (
-                      <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-pink-100">
-                        <Mic className="size-2.5" />{' '}
-                        {isEn ? 'Voice input' : 'Nhập bằng giọng nói'}
-                      </span>
-                    )}
+                    {!isUser && <MiraOrbIcon size="sm" className="mb-0.5 size-7" />}
+                    <div
+                      className={cn(
+                        'rounded-[20px] px-3.5 py-2.5 text-[13px] leading-relaxed',
+                        isUser
+                          ? 'rounded-br-md bg-gradient-to-br from-[#B50068] via-[#D82D8B] to-[#EC4899] text-white shadow-[0_8px_18px_-5px_rgba(216,45,139,0.42),inset_0_1px_1px_rgba(255,255,255,0.35)]'
+                          : 'rounded-bl-md border border-pink-100/95 bg-white text-slate-800 shadow-[0_8px_18px_-6px_rgba(165,0,100,0.13),inset_0_1.5px_0_#ffffff]'
+                      )}
+                    >
+                      {!isUser && (
+                        <div className="mb-0.5 flex items-center gap-1">
+                          <span className="text-[10.5px] font-extrabold text-[#A50064]">MIRA AI</span>
+                        </div>
+                      )}
+                      <p className="whitespace-pre-line">{msg.text}</p>
+                      {isUser && msg.viaVoice && (
+                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-pink-100">
+                          <Mic className="size-2.5" />{' '}
+                          {isEn ? 'Voice input' : 'Nhập bằng giọng nói'}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {msg.action && (
                     <button
                       type="button"
                       onClick={() => handleActionClick(msg.action!)}
-                      className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-pink-50 px-3 py-1.5 text-xs font-bold text-[#A50064] shadow-xs hover:bg-pink-100 cursor-pointer"
+                      className={cn(
+                        'mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-pink-200/90 bg-gradient-to-b from-[#FFF5FA] to-[#FCE4F1] px-3.5 py-1.5 text-xs font-extrabold text-[#A50064] shadow-[0_5px_12px_-3px_rgba(216,45,139,0.22),inset_0_1px_0_#ffffff] transition hover:brightness-98 active:scale-98 cursor-pointer',
+                        !isUser && 'ml-9'
+                      )}
                     >
                       <Sparkles className="size-3.5" />
                       {msg.action.label}
@@ -1186,11 +1255,11 @@ export function MiraChatModal({
               );
             })}
             {isReplying && (
-              <div className="flex flex-col items-start">
-                <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-pink-100 bg-white px-3.5 py-2.5 text-[13px] text-slate-500 shadow-xs">
-                  <div className="mb-1 flex items-center gap-1.5">
-                    <MiraOrbIcon size="sm" className="size-4 animate-pulse" />
-                    <span className="text-[11px] font-bold text-[#A50064]">MIRA AI</span>
+              <div className="flex items-end gap-2">
+                <MiraOrbIcon size="sm" className="mb-0.5 size-7 animate-pulse" />
+                <div className="max-w-[82%] rounded-[20px] rounded-bl-md border border-pink-100/95 bg-white px-3.5 py-2.5 text-[13px] text-slate-500 shadow-[0_8px_18px_-6px_rgba(165,0,100,0.13),inset_0_1.5px_0_#ffffff]">
+                  <div className="mb-0.5 flex items-center gap-1.5">
+                    <span className="text-[10.5px] font-extrabold text-[#A50064]">MIRA AI</span>
                   </div>
                   <p>{isEn ? 'Thinking...' : 'MIRA đang trả lời...'}</p>
                 </div>
@@ -1201,9 +1270,9 @@ export function MiraChatModal({
         )}
       </div>
 
-      {/* Bảng gợi ý nhanh */}
+      {/* Bảng gợi ý nhanh 2.5D */}
       {showQuickMenu && !isListening && (
-        <div className="mx-3 mb-2 rounded-2xl border border-pink-100 bg-white p-2.5 shadow-lg">
+        <div className="mx-3 mb-2 rounded-2xl border border-pink-100 bg-white/95 p-2.5 shadow-[0_12px_26px_-6px_rgba(165,0,100,0.18),inset_0_1.5px_0_#ffffff]">
           <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {isEn ? 'Suggested prompts for MIRA' : 'Câu hỏi gợi ý cho MIRA'}
           </p>
@@ -1213,7 +1282,7 @@ export function MiraChatModal({
                 key={prompt}
                 type="button"
                 onClick={() => submitPrompt(prompt)}
-                className="rounded-xl border border-pink-100 bg-pink-50/60 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-[#D82D8B] hover:text-[#A50064] cursor-pointer"
+                className="rounded-xl border border-pink-100 bg-pink-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 shadow-[inset_0_1px_0_#fff] transition hover:border-[#D82D8B] hover:text-[#A50064] cursor-pointer"
               >
                 {prompt}
               </button>
@@ -1222,12 +1291,12 @@ export function MiraChatModal({
         </div>
       )}
 
-      {/* Khung đang nghe Micro */}
+      {/* Khung đang nghe Micro 2.5D */}
       {isListening && (
-        <div className="mx-3 mb-2 rounded-2xl border border-pink-200 bg-gradient-to-br from-pink-50 via-white to-violet-50 p-3 shadow-lg">
+        <div className="mx-3 mb-2 rounded-2xl border border-pink-200/90 bg-gradient-to-br from-[#FFF4FA] via-white to-[#F9F2FF] p-3 shadow-[0_12px_28px_-6px_rgba(216,45,139,0.2),inset_0_1.5px_0_#ffffff]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="relative flex size-7 items-center justify-center rounded-full bg-[#D82D8B] text-white">
+              <span className="relative flex size-7 items-center justify-center rounded-full bg-gradient-to-br from-[#E1258C] to-[#A50064] text-white shadow-sm">
                 <Mic className="size-3.5 animate-pulse" />
               </span>
               <div>
@@ -1293,7 +1362,7 @@ export function MiraChatModal({
         </div>
       )}
 
-      {/* Thanh nhập liệu dưới cùng */}
+      {/* Thanh nhập liệu dưới cùng nổi khối 2.5D */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -1309,16 +1378,16 @@ export function MiraChatModal({
           }}
           aria-label={isEn ? 'Open prompt menu' : 'Mở menu gợi ý'}
           className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-full border bg-white shadow-sm transition cursor-pointer',
+            'flex size-10 shrink-0 items-center justify-center rounded-full border bg-white shadow-[0_6px_14px_-4px_rgba(165,0,100,0.14),inset_0_1.5px_0_#ffffff] transition cursor-pointer',
             showQuickMenu
               ? 'border-[#D82D8B] text-[#A50064]'
-              : 'border-slate-100 text-slate-700 hover:bg-slate-50'
+              : 'border-pink-100/90 text-slate-700 hover:bg-pink-50/50'
           )}
         >
           <Menu className="size-4" />
         </button>
 
-        <div className="flex flex-1 items-center gap-2 rounded-full border border-slate-100 bg-white py-1.5 pl-4 pr-1.5 shadow-[0_6px_20px_rgba(165,0,100,0.08)]">
+        <div className="flex flex-1 items-center gap-2 rounded-full border border-pink-100/95 bg-white py-1.5 pl-4 pr-1.5 shadow-[0_10px_24px_-6px_rgba(165,0,100,0.14),inset_0_1.5px_0_#ffffff]">
           <input
             ref={chatInputRef}
             type="text"
@@ -1333,7 +1402,7 @@ export function MiraChatModal({
             <button
               type="submit"
               aria-label={isEn ? 'Send message' : 'Gửi tin nhắn'}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#D82D8B] text-white shadow-xs hover:bg-[#A50064] cursor-pointer"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#E1258C] to-[#A50064] text-white shadow-[0_4px_10px_rgba(165,0,100,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-105 cursor-pointer"
             >
               <ArrowUp className="size-4" />
             </button>
@@ -1346,10 +1415,10 @@ export function MiraChatModal({
                 handleToggleVoice();
               }}
               className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition cursor-pointer',
                 isListening
-                  ? 'bg-[#D82D8B] text-white'
-                  : 'bg-[#FDF0F7] text-[#A50064] hover:bg-pink-100'
+                  ? 'bg-gradient-to-b from-[#E1258C] to-[#A50064] text-white shadow-[0_4px_10px_rgba(165,0,100,0.32)]'
+                  : 'border border-pink-200/80 bg-gradient-to-b from-[#FFF2F8] to-[#FCE2F0] text-[#A50064] shadow-[0_3px_8px_rgba(216,45,139,0.14),inset_0_1px_0_#ffffff] hover:brightness-98'
               )}
             >
               <span>

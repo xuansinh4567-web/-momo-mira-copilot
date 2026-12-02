@@ -15,6 +15,7 @@ import {
   PiggyBank,
   QrCode,
   Receipt,
+  ScanFace,
   ScanLine,
   ShieldBan,
   Smartphone,
@@ -54,6 +55,7 @@ interface WalletFlowModalProps {
   onClose: () => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
   onSwitchFlow: (flow: ActiveFlowModal) => void;
+  onAuthenticateFaceId?: () => Promise<boolean>;
   debugForm?: MiraDebugFormState | null;
   onDebugLiveEval?: (
     evalResult: V2EvaluationResult,
@@ -160,6 +162,7 @@ export function WalletFlowModal({
   onClose,
   onUpdateWallet,
   onSwitchFlow,
+  onAuthenticateFaceId,
   debugForm,
   onDebugLiveEval,
 }: WalletFlowModalProps) {
@@ -196,6 +199,7 @@ export function WalletFlowModal({
             onClose={onClose}
             onUpdateWallet={onUpdateWallet}
             onSwitchFlow={onSwitchFlow}
+            onAuthenticateFaceId={onAuthenticateFaceId}
             debugForm={debugForm}
             onDebugLiveEval={onDebugLiveEval}
           />
@@ -211,6 +215,7 @@ interface WalletFlowContentProps {
   onClose: () => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
   onSwitchFlow: (flow: ActiveFlowModal) => void;
+  onAuthenticateFaceId?: () => Promise<boolean>;
   debugForm?: MiraDebugFormState | null;
   onDebugLiveEval?: WalletFlowModalProps['onDebugLiveEval'];
 }
@@ -221,6 +226,7 @@ function WalletFlowContent({
   onClose,
   onUpdateWallet,
   onSwitchFlow,
+  onAuthenticateFaceId,
   debugForm,
   onDebugLiveEval,
 }: WalletFlowContentProps) {
@@ -269,6 +275,7 @@ function WalletFlowContent({
           onClose={onClose}
           onCommit={commitTransaction}
           onUpdateWallet={onUpdateWallet}
+          onAuthenticateFaceId={onAuthenticateFaceId}
           debugForm={debugForm}
           onDebugLiveEval={onDebugLiveEval}
         />
@@ -674,6 +681,7 @@ function TransferFlow({
   onClose,
   onCommit,
   onUpdateWallet,
+  onAuthenticateFaceId,
   debugForm,
   onDebugLiveEval,
 }: {
@@ -687,6 +695,7 @@ function TransferFlow({
     mutate: (prev: WalletState) => Partial<WalletState>
   ) => void;
   onUpdateWallet: (updater: (prev: WalletState) => WalletState) => void;
+  onAuthenticateFaceId?: () => Promise<boolean>;
   debugForm?: MiraDebugFormState | null;
   onDebugLiveEval?: WalletFlowModalProps['onDebugLiveEval'];
 }) {
@@ -722,6 +731,15 @@ function TransferFlow({
     hasInsufficientPrefillBalance ? 'Số dư Ví MoMo không đủ.' : ''
   );
   const [reportedBanner, setReportedBanner] = useState('');
+  const [isVerifyingFaceId, setIsVerifyingFaceId] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [riskEval, setRiskEval] = useState<V2EvaluationResult | null>(() => {
     if (!canStartInConfirm) return null;
     const bankCode = initialMode === 'bank' ? prefillBank : 'MOMO';
@@ -1004,7 +1022,25 @@ function TransferFlow({
     });
   };
 
+  const executeTransferWithFaceId = async (evaluation: V2EvaluationResult) => {
+    if (isVerifyingFaceId) return;
+    if (!onAuthenticateFaceId) {
+      commitTransfer('Thành công', evaluation);
+      return;
+    }
+
+    setIsVerifyingFaceId(true);
+    setPopup(null);
+    const authenticated = await onAuthenticateFaceId();
+    if (!mountedRef.current) return;
+    setIsVerifyingFaceId(false);
+    if (authenticated) {
+      commitTransfer('Thành công', evaluation);
+    }
+  };
+
   const handleConfirmTransfer = () => {
+    if (isVerifyingFaceId) return;
     const latestEval = computeTransferRisk();
     setRiskEval(latestEval);
 
@@ -1018,11 +1054,11 @@ function TransferFlow({
       return;
     }
 
-    commitTransfer('Thành công', latestEval);
+    void executeTransferWithFaceId(latestEval);
   };
 
   const handleWarningProceedAnyway = () => {
-    if (!canConfirmCoolingOff(coolingOffCountdown)) {
+    if (isVerifyingFaceId || !canConfirmCoolingOff(coolingOffCountdown)) {
       return;
     }
     const evaluation = riskEval ?? computeTransferRisk();
@@ -1030,7 +1066,7 @@ function TransferFlow({
       commitTransfer('Bị chặn', evaluation);
       return;
     }
-    commitTransfer('Thành công', evaluation);
+    void executeTransferWithFaceId(evaluation);
   };
 
   // Câu hỏi Có/Không ở mức Nguy hiểm: "Có" = dấu hiệu đang bị lừa -> hủy & báo cáo
@@ -1413,17 +1449,31 @@ function TransferFlow({
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <button
               type="button"
+              disabled={isVerifyingFaceId}
               onClick={() => setStep('input')}
-              className="rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
             >
               Chỉnh sửa
             </button>
             <button
               type="button"
+              disabled={isVerifyingFaceId}
               onClick={handleConfirmTransfer}
-              className="rounded-2xl bg-[#A50064] py-3 text-xs font-extrabold text-white shadow-sm hover:bg-[#8c0055] cursor-pointer"
+              className={cn(
+                'flex items-center justify-center gap-1.5 rounded-2xl py-3 text-xs font-extrabold text-white shadow-sm transition',
+                isVerifyingFaceId
+                  ? 'bg-slate-900 cursor-wait'
+                  : 'bg-[#A50064] hover:bg-[#8c0055] cursor-pointer'
+              )}
             >
-              Xác nhận chuyển
+              {isVerifyingFaceId ? (
+                <>
+                  <ScanFace className="size-4 animate-pulse text-sky-400" />
+                  <span>Đang quét Face ID...</span>
+                </>
+              ) : (
+                'Xác nhận chuyển'
+              )}
             </button>
           </div>
         </div>

@@ -268,354 +268,603 @@ body {
 
 @keyframes miraBodyFloat3D {
   0%, 100% {
-    transform: translate3d(0, 0px, 0) rotateX(2deg);
+    transform: translateY(0px) rotateX(2deg);
   }
   50% {
-    transform: translate3d(0, -1.5px, 3px) rotateX(-3deg);
+    transform: translateY(-1.5px) rotateX(-3deg);
   }
 }
 
 @keyframes miraBodyGreetBounce {
   0%, 100% {
-    transform: translate3d(0, 0px, 0) rotateZ(0deg) rotateY(0deg);
+    transform: translateY(0px) rotateZ(0deg) rotateY(0deg);
   }
   15%, 45%, 75% {
-    transform: translate3d(0, -2.5px, 4px) rotateZ(4deg) rotateY(8deg);
+    transform: translateY(-2.5px) rotateZ(4deg) rotateY(8deg);
   }
   30%, 60% {
-    transform: translate3d(0, 0px, 2px) rotateZ(-2deg) rotateY(-6deg);
+    transform: translateY(0px) rotateZ(-2deg) rotateY(-6deg);
   }
 }
 
-/* Đổi sang TAY TRÁI vẫy chào hướng vào khoảng không thoáng bên trong màn hình */
-@keyframes miraArmWaveLeft3D {
+/* ==========================================================================
+   MIRA 3D SOFT-CLAY MASCOT ANIMATIONS (Unified SVG viewBox 120×144 Rigging)
+   ========================================================================== */
+
+/* Tay trái vẫy chào vào phía trong màn hình (greeting) */
+@keyframes mira3dWaveLeft {
   0% {
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(6deg);
+    transform: rotate(0deg);
   }
   12% {
-    transform: translate3d(-3px, -4px, 10px) rotateX(10deg) rotateY(14deg) rotateZ(124deg);
+    transform: rotate(106deg);
   }
   24% {
-    transform: translate3d(-5px, -5px, 14px) rotateX(-12deg) rotateY(-18deg) rotateZ(154deg);
+    transform: rotate(138deg);
   }
   36% {
-    transform: translate3d(-2px, -3px, 10px) rotateX(12deg) rotateY(18deg) rotateZ(112deg);
+    transform: rotate(102deg);
   }
   48% {
-    transform: translate3d(-5px, -5px, 14px) rotateX(-12deg) rotateY(-18deg) rotateZ(154deg);
+    transform: rotate(138deg);
   }
   60% {
-    transform: translate3d(-2px, -3px, 10px) rotateX(12deg) rotateY(18deg) rotateZ(112deg);
+    transform: rotate(102deg);
   }
   72% {
-    transform: translate3d(-5px, -5px, 14px) rotateX(-12deg) rotateY(-18deg) rotateZ(154deg);
+    transform: rotate(136deg);
   }
   84% {
-    transform: translate3d(-2px, -3px, 10px) rotateX(10deg) rotateY(14deg) rotateZ(118deg);
+    transform: rotate(106deg);
   }
   100% {
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(6deg);
+    transform: rotate(0deg);
   }
 }
 
-@keyframes miraArm3DLeft {
+/* Tay phải vẫy tinh nghịch kiểu ảnh 3D tham chiếu MoMo (wink) */
+@keyframes mira3dWaveRightWink {
   0%, 100% {
-    transform: translate3d(0px, 0px, 2px) rotateX(6deg) rotateY(10deg) rotateZ(6deg);
+    transform: rotate(-108deg);
   }
   50% {
-    transform: translate3d(-0.5px, -1.5px, 5px) rotateX(-8deg) rotateY(18deg) rotateZ(3deg);
+    transform: rotate(-134deg);
   }
 }
 
-@keyframes miraArm3DRight {
+/* Nhịp thở nhẹ hai tay 3D khi đứng nghỉ */
+@keyframes mira3dArmIdleLeft {
   0%, 100% {
-    transform: translate3d(0px, 0px, 2px) rotateX(-6deg) rotateY(-10deg) rotateZ(-6deg);
+    transform: rotate(2deg);
   }
   50% {
-    transform: translate3d(0.5px, -1.5px, 5px) rotateX(8deg) rotateY(-18deg) rotateZ(-3deg);
+    transform: rotate(-5deg);
   }
 }
 
-/* Pha lấy kính lúp từ SAU LƯNG -> đặt SÁT NGANG MẮT soi rồi nhìn qua nhìn lại -> cất ra SAU LƯNG */
+@keyframes mira3dArmIdleRight {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+/* 1. HOẠT ẢNH SOI KÍNH LÚP (inspect 5.2s): với sau lưng -> áp đúng tâm mắt (60,52) soi trái/giữa/phải -> cất sau lưng */
 @keyframes miraBodyInspectTurn {
   0%, 18%, 84%, 100% {
     transform: rotateY(0deg) rotateX(0deg) rotateZ(0deg);
   }
   26% {
-    transform: rotateY(6deg) rotateX(-2deg) rotateZ(2deg);
+    transform: rotateY(5deg) rotateX(-2deg) rotateZ(2deg);
   }
-  34%, 48% {
-    transform: rotateY(-26deg) rotateX(6deg) rotateZ(-4deg) translateY(-1px);
+  35%, 47% {
+    transform: rotateY(-18deg) rotateX(4deg) rotateZ(-3deg) translateY(-1px);
   }
-  56%, 64% {
-    transform: rotateY(0deg) rotateX(8deg) rotateZ(0deg) translateY(-1px);
+  54%, 63% {
+    transform: rotateY(0deg) rotateX(6deg) rotateZ(0deg) translateY(-1px);
   }
-  70%, 79% {
-    transform: rotateY(26deg) rotateX(4deg) rotateZ(4deg) translateY(-1px);
+  70%, 78% {
+    transform: rotateY(18deg) rotateX(4deg) rotateZ(3deg) translateY(-1px);
   }
 }
 
-@keyframes miraInspectArmEye {
+@keyframes mira3dInspectBackArm {
   0% {
-    z-index: 20;
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(-6deg);
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
   }
   8% {
-    /* Tay phải với ra sau lưng giữa thân để lấy kính lúp */
-    z-index: 2;
-    transform: translate3d(-10px, 2px, -20px) rotateX(-18deg) rotateY(28deg) rotateZ(36deg);
+    opacity: 1;
+    transform: translate(-14px, 2px) rotate(22deg) scale(0.86);
   }
-  16% {
-    /* Kéo kính lúp từ sau lưng vòng qua mép ngoài bên phải */
-    z-index: 2;
-    transform: translate3d(6px, 2px, -10px) rotateX(-8deg) rotateY(14deg) rotateZ(-28deg);
+  17% {
+    opacity: 1;
+    transform: translate(7px, -2px) rotate(-22deg) scale(0.95);
   }
-  24% {
-    /* Đưa tròng kính lúp áp ngang trước đôi mắt */
-    z-index: 30;
-    transform: translate3d(2px, 3px, 18px) rotateX(8deg) rotateY(-8deg) rotateZ(78deg);
+  19%, 81% {
+    opacity: 0;
+    transform: translate(7px, -2px) rotate(-22deg) scale(0.95);
   }
-  34%, 48% {
-    /* Áp sát kính lúp vào mắt và quay nhìn sang TRÁI */
-    z-index: 30;
-    transform: translate3d(-4px, 4px, 22px) rotateX(10deg) rotateY(-24deg) rotateZ(92deg);
+  83% {
+    opacity: 1;
+    transform: translate(7px, -2px) rotate(-22deg) scale(0.95);
   }
-  56%, 64% {
-    /* Giữ kính lúp ngay giữa hai mắt nhìn thẳng soi kỹ */
-    z-index: 30;
-    transform: translate3d(1px, 4px, 24px) rotateX(12deg) rotateY(0deg) rotateZ(86deg);
-  }
-  70%, 79% {
-    /* Áp kính lúp vào mắt và quay nhìn sang PHẢI */
-    z-index: 30;
-    transform: translate3d(4px, 3px, 22px) rotateX(8deg) rotateY(24deg) rotateZ(78deg);
-  }
-  86% {
-    /* Kéo kính lúp ra mép phải chuẩn bị cất */
-    z-index: 2;
-    transform: translate3d(6px, 2px, -10px) rotateX(-8deg) rotateY(14deg) rotateZ(-28deg);
-  }
-  94% {
-    /* Cất kính lúp gọn lại ra sau lưng */
-    z-index: 2;
-    transform: translate3d(-10px, 2px, -20px) rotateX(-18deg) rotateY(28deg) rotateZ(34deg);
+  92% {
+    opacity: 1;
+    transform: translate(-14px, 2px) rotate(22deg) scale(0.86);
   }
   100% {
-    z-index: 20;
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(-6deg);
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
   }
 }
 
-@keyframes miraInspectPropDraw {
-  0%, 6% {
+@keyframes mira3dBackPropVisibility {
+  0%, 7% {
     opacity: 0;
-    transform: scale(0.42);
+    transform: scale(0.5);
   }
-  12% {
-    opacity: 0.92;
-    transform: scale(0.85);
-  }
-  20%, 84% {
+  13%, 87% {
     opacity: 1;
     transform: scale(1);
   }
-  92% {
-    opacity: 0.72;
-    transform: scale(0.75);
-  }
-  96%, 100% {
+  94%, 100% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.5);
+  }
+}
+
+@keyframes mira3dInspectFront {
+  0%, 17% {
+    opacity: 0;
+    transform: translate(30px, 32px) rotate(28deg) scale(0.82);
+  }
+  19% {
+    opacity: 1;
+    transform: translate(22px, 22px) rotate(18deg) scale(0.92);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  35%, 47% {
+    opacity: 1;
+    transform: translate(-12px, 0px) rotate(-8deg) scale(1.03);
+  }
+  54%, 63% {
+    opacity: 1;
+    transform: translate(0px, -1.5px) rotate(0deg) scale(1.06);
+  }
+  70%, 78% {
+    opacity: 1;
+    transform: translate(12px, 0px) rotate(8deg) scale(1.03);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(22px, 22px) rotate(18deg) scale(0.92);
+  }
+  84%, 100% {
+    opacity: 0;
+    transform: translate(30px, 32px) rotate(28deg) scale(0.82);
   }
 }
 
 @keyframes miraInspectEyeScan {
   0%, 22%, 84%, 100% {
-    transform: translate3d(0px, 0px, 2px) scale(1);
+    transform: translate(0px, 0px);
   }
-  34%, 48% {
-    transform: translate3d(-4.5px, -0.5px, 2px) scale(1.12);
+  35%, 47% {
+    transform: translate(-4px, -0.5px);
   }
-  56%, 64% {
-    transform: translate3d(0px, -1px, 2px) scale(1.14);
+  54%, 63% {
+    transform: translate(0px, -1px);
   }
-  70%, 79% {
-    transform: translate3d(4.5px, -0.5px, 2px) scale(1.12);
-  }
-}
-
-@keyframes miraInspectGlint {
-  0% {
-    transform: translateX(-20px) rotate(25deg);
-    opacity: 0;
-  }
-  45% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateX(20px) rotate(25deg);
-    opacity: 0;
+  70%, 78% {
+    transform: translate(4px, -0.5px);
   }
 }
 
-/* Pha lấy SỔ & BÚT từ SAU LƯNG -> cầm sổ QUAY BÌA RA NGOÀI (nội dung chỉ MIRA thấy) & viết ở mặt trong -> cất ra SAU LƯNG */
-@keyframes miraNoteLeftBookCover {
+/* 2. HOẠT ẢNH GHI CHÉP SỔ (note 5.2s): móc sổ & bút sau lưng -> bìa hồng che nội dung trước ngực, ngòi bút viết CHÍNH XÁC bên trong mặt sau bìa -> cất sau lưng */
+@keyframes mira3dNoteBackLeft {
   0% {
-    z-index: 20;
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(6deg);
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
   }
-  9% {
-    /* Tay trái với ra sau lưng lấy sổ */
-    z-index: 2;
-    transform: translate3d(10px, 2px, -20px) rotateX(-18deg) rotateY(-28deg) rotateZ(-36deg);
+  8% {
+    opacity: 1;
+    transform: translate(14px, 2px) rotate(-22deg) scale(0.86);
   }
   17% {
-    /* Vòng sổ từ sau lưng qua mép hông trái */
-    z-index: 2;
-    transform: translate3d(-6px, 6px, -10px) rotateX(-8deg) rotateY(-14deg) rotateZ(42deg);
+    opacity: 1;
+    transform: translate(-6px, -2px) rotate(20deg) scale(0.95);
   }
-  24% {
-    /* Đặt quyển sổ quay mặt chữ vào phía MIRA ở phần ngực dưới để KHÔNG che mắt */
-    z-index: 30;
-    transform: translate3d(2px, 11px, 18px) rotateX(-18deg) rotateY(16deg) rotateZ(-42deg);
+  19%, 81% {
+    opacity: 0;
+    transform: translate(-6px, -2px) rotate(20deg) scale(0.95);
   }
-  32%, 78% {
-    z-index: 30;
-    transform: translate3d(4px, 12px, 20px) rotateX(-20deg) rotateY(14deg) rotateZ(-46deg);
+  83% {
+    opacity: 1;
+    transform: translate(-6px, -2px) rotate(20deg) scale(0.95);
   }
-  86% {
-    z-index: 2;
-    transform: translate3d(-6px, 6px, -10px) rotateX(-8deg) rotateY(-14deg) rotateZ(42deg);
-  }
-  94% {
-    z-index: 2;
-    transform: translate3d(10px, 2px, -20px) rotateX(-18deg) rotateY(-28deg) rotateZ(-34deg);
+  92% {
+    opacity: 1;
+    transform: translate(14px, 2px) rotate(-22deg) scale(0.86);
   }
   100% {
-    z-index: 20;
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(6deg);
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
   }
 }
 
-@keyframes miraNoteRightPenInner {
+@keyframes mira3dNoteBackRight {
   0% {
-    z-index: 20;
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(-6deg);
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
   }
-  9% {
-    /* Tay phải với ra sau lưng lấy bút */
-    z-index: 2;
-    transform: translate3d(-10px, 2px, -20px) rotateX(-18deg) rotateY(28deg) rotateZ(36deg);
+  8% {
+    opacity: 1;
+    transform: translate(-14px, 2px) rotate(22deg) scale(0.86);
   }
   17% {
-    /* Vòng bút từ sau lưng qua mép hông phải */
-    z-index: 2;
-    transform: translate3d(6px, 3px, -10px) rotateX(-8deg) rotateY(14deg) rotateZ(-42deg);
+    opacity: 1;
+    transform: translate(6px, -2px) rotate(-20deg) scale(0.95);
   }
-  24% {
-    /* Đặt cây bút ở tầng giữa (z-25 < bìa sổ z-30) để ngòi thò vào MẶT TRONG quyển sổ */
-    z-index: 25;
-    transform: translate3d(1px, 3px, 12px) rotateX(14deg) rotateY(-18deg) rotateZ(46deg);
+  19%, 81% {
+    opacity: 0;
+    transform: translate(6px, -2px) rotate(-20deg) scale(0.95);
   }
-  31% {
-    /* Nét 1: kéo bút sang trái bên trong sổ */
-    z-index: 25;
-    transform: translate3d(-6px, 2px, 12px) rotateX(18deg) rotateY(-24deg) rotateZ(66deg);
+  83% {
+    opacity: 1;
+    transform: translate(6px, -2px) rotate(-20deg) scale(0.95);
   }
-  39% {
-    /* Nét 1: lia bút sang phải */
-    z-index: 25;
-    transform: translate3d(2px, 4px, 12px) rotateX(12deg) rotateY(-10deg) rotateZ(38deg);
-  }
-  47% {
-    /* Nét 2: lướt sang trái */
-    z-index: 25;
-    transform: translate3d(-6px, 5px, 12px) rotateX(18deg) rotateY(-24deg) rotateZ(64deg);
-  }
-  55% {
-    /* Nét 2: lia sang phải */
-    z-index: 25;
-    transform: translate3d(2px, 6px, 12px) rotateX(12deg) rotateY(-10deg) rotateZ(36deg);
-  }
-  63% {
-    /* Nét 3: lướt sang trái */
-    z-index: 25;
-    transform: translate3d(-6px, 7px, 12px) rotateX(20deg) rotateY(-24deg) rotateZ(62deg);
-  }
-  72% {
-    /* Nét 3: viết xong sang phải */
-    z-index: 25;
-    transform: translate3d(2px, 7px, 12px) rotateX(12deg) rotateY(-10deg) rotateZ(36deg);
-  }
-  84% {
-    z-index: 2;
-    transform: translate3d(6px, 3px, -10px) rotateX(-8deg) rotateY(14deg) rotateZ(-42deg);
-  }
-  94% {
-    z-index: 2;
-    transform: translate3d(-10px, 2px, -20px) rotateX(-18deg) rotateY(28deg) rotateZ(34deg);
+  92% {
+    opacity: 1;
+    transform: translate(-14px, 2px) rotate(22deg) scale(0.86);
   }
   100% {
-    z-index: 20;
-    transform: translate3d(0px, 0px, 2px) rotateX(0deg) rotateY(0deg) rotateZ(-6deg);
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
   }
 }
 
-@keyframes miraNoteCoverAppear {
-  0%, 7% {
+@keyframes mira3dNoteFront {
+  0%, 17% {
     opacity: 0;
-    transform: scale(0.38) rotateZ(12deg);
+    transform: translate(-24px, 8px) rotate(-14deg) scale(0.84);
   }
-  15% {
-    opacity: 0.92;
-    transform: scale(0.84) rotateZ(28deg);
-  }
-  24%, 78% {
+  20% {
     opacity: 1;
-    transform: scale(1) rotateZ(46deg);
+    transform: translate(-10px, 3px) rotate(-5deg) scale(0.95);
   }
-  87% {
-    opacity: 0.85;
-    transform: scale(0.72) rotateZ(20deg);
+  25%, 77% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
   }
-  95%, 100% {
+  81% {
+    opacity: 1;
+    transform: translate(-12px, 4px) rotate(-7deg) scale(0.92);
+  }
+  84%, 100% {
     opacity: 0;
-    transform: scale(0.35) rotateZ(10deg);
+    transform: translate(-24px, 8px) rotate(-14deg) scale(0.84);
   }
 }
 
-@keyframes miraNotePenAppearInner {
-  0%, 7% {
+@keyframes mira3dNotePenGroup {
+  0%, 17% {
     opacity: 0;
-    transform: scale(0.4) rotateZ(-10deg);
+    transform: translate(22px, 12px) rotate(-16deg) scale(0.84);
   }
-  15% {
-    opacity: 0.92;
-    transform: scale(0.84) rotateZ(-20deg);
-  }
-  24%, 80% {
+  20% {
     opacity: 1;
-    transform: scale(1) rotateZ(-24deg);
+    transform: translate(10px, 4px) rotate(-8deg) scale(0.95);
   }
-  89% {
-    opacity: 0.78;
-    transform: scale(0.72) rotateZ(-14deg);
+  26% {
+    opacity: 1;
+    transform: translate(-6.5px, -1px) rotate(6deg);
   }
-  95%, 100% {
+  34% {
+    opacity: 1;
+    transform: translate(6.5px, 0px) rotate(-6deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-6px, 1.5px) rotate(5deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(6.5px, 2px) rotate(-6deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-5.5px, 3px) rotate(5deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(6px, 3.5px) rotate(-5deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(0px, 1px) rotate(0deg);
+  }
+  81% {
+    opacity: 1;
+    transform: translate(16px, 9px) rotate(-12deg) scale(0.9);
+  }
+  84%, 100% {
     opacity: 0;
-    transform: scale(0.38) rotateZ(-8deg);
+    transform: translate(22px, 12px) rotate(-16deg) scale(0.84);
   }
 }
 
 @keyframes miraNoteEyeWatch {
+  0%, 20%, 82%, 100% {
+    transform: translate(0px, 0px);
+  }
+  26%, 42%, 58% {
+    transform: translate(-2.6px, 3.2px);
+  }
+  34%, 50%, 66% {
+    transform: translate(2.6px, 3.6px);
+  }
+}
+
+/* 3. HOẠT ẢNH MỚI — MÓC BILL TỪ SAU LƯNG RA & NHÌN BILL (bill 5.4s) */
+@keyframes mira3dBillBackLeft {
+  0% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(2px, -2px) rotate(-8deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(5px, -4px) rotate(-18deg);
+  }
+  20%, 80% {
+    opacity: 0;
+    transform: translate(5px, -4px) rotate(-18deg);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(5px, -4px) rotate(-18deg);
+  }
+  92% {
+    opacity: 1;
+    transform: translate(2px, -1px) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+@keyframes mira3dBillBackRight {
+  0% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  9% {
+    opacity: 1;
+    transform: translate(-15px, 2px) rotate(24deg) scale(0.85);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(8px, -2px) rotate(-22deg) scale(0.96);
+  }
+  20%, 80% {
+    opacity: 0;
+    transform: translate(8px, -2px) rotate(-22deg) scale(0.96);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(8px, -2px) rotate(-22deg) scale(0.96);
+  }
+  92% {
+    opacity: 1;
+    transform: translate(-15px, 2px) rotate(24deg) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+@keyframes mira3dBillFront {
+  0%, 18% {
+    opacity: 0;
+    transform: translate(26px, 8px) rotate(14deg) scale(0.82);
+  }
+  21% {
+    opacity: 1;
+    transform: translate(10px, 3px) rotate(5deg) scale(0.95);
+  }
+  28%, 45% {
+    opacity: 1;
+    transform: translate(0px, -2px) rotate(-2.5deg) scale(1);
+  }
+  52%, 69% {
+    opacity: 1;
+    transform: translate(0px, -6px) rotate(2deg) scale(1.03);
+  }
+  75%, 79% {
+    opacity: 1;
+    transform: translate(0px, -1.5px) rotate(0deg) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(14px, 5px) rotate(8deg) scale(0.9);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: translate(26px, 8px) rotate(14deg) scale(0.82);
+  }
+}
+
+@keyframes mira3dBodyBillNod {
   0%, 20%, 84%, 100% {
-    transform: translate3d(0px, 0px, 2px);
+    transform: translateY(0px) rotateX(0deg) rotateZ(0deg);
   }
-  31%, 47%, 63% {
-    transform: translate3d(-2.5px, 3px, 2px);
+  28%, 45% {
+    transform: translateY(0.5px) rotateX(7deg) rotateZ(-2deg);
   }
-  39%, 55%, 72% {
-    transform: translate3d(2.5px, 3.5px, 2px);
+  52%, 69% {
+    transform: translateY(-1px) rotateX(10deg) rotateZ(2deg);
+  }
+  76% {
+    transform: translateY(1px) rotateX(12deg) rotateZ(0deg);
+  }
+}
+
+@keyframes miraBillEyeRead {
+  0%, 20%, 82%, 100% {
+    transform: translate(0px, 0px);
+  }
+  28% {
+    transform: translate(-3px, 3.2px);
+  }
+  42% {
+    transform: translate(3px, 3.5px);
+  }
+  52% {
+    transform: translate(-3px, 4.6px);
+  }
+  68% {
+    transform: translate(3.2px, 5px);
+  }
+  76% {
+    transform: translate(0px, 4.2px);
+  }
+}
+
+/* 4. HOẠT ẢNH BỊ XÁCH TỪ SAU GÁY NHƯ MÈO CON (carried) & THẢ XUỐNG ĐÁP ĐẤT (dropped) */
+@keyframes mira3dCarryPickup {
+  0% {
+    transform: translateY(8px) scaleX(1.08) scaleY(0.92);
+  }
+  58% {
+    transform: translateY(-2px) scaleX(0.95) scaleY(1.05);
+  }
+  100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes mira3dCarryBodyLoop {
+  0%, 100% {
+    transform: scaleX(0.95) scaleY(1.055) rotate(-2.5deg);
+  }
+  50% {
+    transform: scaleX(0.95) scaleY(1.055) rotate(2.5deg);
+  }
+}
+
+@keyframes mira3dScruffPinch {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scaleY(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scaleY(1);
+  }
+}
+
+@keyframes mira3dCarryArmLeft {
+  0%, 100% {
+    transform: translate(1px, 2px) rotate(-14deg);
+  }
+  50% {
+    transform: translate(1.5px, 2.5px) rotate(-22deg);
+  }
+}
+
+@keyframes mira3dCarryArmRight {
+  0%, 100% {
+    transform: translate(-1px, 2px) rotate(14deg);
+  }
+  50% {
+    transform: translate(-1.5px, 2.5px) rotate(22deg);
+  }
+}
+
+@keyframes mira3dCarryLegs {
+  0%, 100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes mira3dDroppedLand {
+  0% {
+    transform: translateY(-9px) scaleX(0.95) scaleY(1.06);
+  }
+  34% {
+    transform: translateY(2.5px) scaleX(1.13) scaleY(0.86);
+  }
+  56% {
+    transform: translateY(-3.5px) scaleX(0.97) scaleY(1.04);
+  }
+  78% {
+    transform: translateY(1px) scaleX(1.03) scaleY(0.97);
+  }
+  100% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes mira3dDroppedShadow {
+  0% {
+    opacity: 0.4;
+    transform: translateY(6px) scale(0.55);
+  }
+  34% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.26);
+  }
+  56% {
+    opacity: 0.8;
+    transform: translateY(1px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes mira3dDropArmLeft {
+  0% {
+    transform: rotate(-14deg);
+  }
+  34% {
+    transform: rotate(24deg);
+  }
+  64% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes mira3dDropArmRight {
+  0% {
+    transform: rotate(14deg);
+  }
+  34% {
+    transform: rotate(-24deg);
+  }
+  64% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(0deg);
   }
 }
 
@@ -693,94 +942,193 @@ body {
 }
 
 .mira-eye-blink {
+  transform-box: view-box;
   animation: miraEyeBlink 4.2s ease-in-out infinite;
 }
 
 .mira-eye-look-around {
+  transform-box: view-box;
   animation: miraEyeLookAround 3.6s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
 }
 
 .mira-body-look-tilt {
-  transform-style: preserve-3d;
   animation: miraBodyLookTilt 3.6s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
 }
 
 .mira-body-float-3d {
-  transform-style: preserve-3d;
   animation: miraBodyFloat3D 3s ease-in-out infinite;
 }
 
 .mira-body-greet-bounce {
-  transform-style: preserve-3d;
   animation: miraBodyGreetBounce 4.2s ease-in-out 1 both;
 }
 
 .mira-body-inspect-turn {
-  transform-style: preserve-3d;
   animation: miraBodyInspectTurn 5.2s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
 }
 
-.mira-arm-wave-left-3d {
-  transform-origin: center 2px;
-  transform-style: preserve-3d;
-  animation: miraArmWaveLeft3D 4.2s ease-in-out 1 both;
+.mira3d-body-bill-nod {
+  animation: mira3dBodyBillNod 5.4s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
 }
 
-.mira-arm-3d-left {
-  transform-origin: center 2px;
-  transform-style: preserve-3d;
-  animation: miraArm3DLeft 2.8s ease-in-out infinite;
+.mira3d-wave-left {
+  transform-box: view-box;
+  animation: mira3dWaveLeft 4.2s ease-in-out 1 both;
 }
 
-.mira-arm-3d-right {
-  transform-origin: center 2px;
-  transform-style: preserve-3d;
-  animation: miraArm3DRight 2.8s ease-in-out infinite;
+.mira3d-wave-right-wink {
+  transform-box: view-box;
+  animation: mira3dWaveRightWink 2.2s ease-in-out infinite;
 }
 
-.mira-inspect-arm-eye {
-  transform-origin: center 2px;
-  transform-style: preserve-3d;
-  animation: miraInspectArmEye 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+.mira3d-arm-idle-left {
+  transform-box: view-box;
+  animation: mira3dArmIdleLeft 2.8s ease-in-out infinite;
 }
 
-.mira-inspect-prop-draw {
-  transform-origin: center bottom;
-  animation: miraInspectPropDraw 5.2s ease-in-out 1 both;
+.mira3d-arm-idle-right {
+  transform-box: view-box;
+  animation: mira3dArmIdleRight 2.8s ease-in-out infinite;
+}
+
+.mira3d-inspect-back-arm {
+  transform-box: view-box;
+  animation: mira3dInspectBackArm 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+}
+
+.mira3d-inspect-back-prop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mira3dBackPropVisibility 5.2s ease-in-out 1 both;
+}
+
+.mira3d-inspect-front {
+  transform-box: view-box;
+  transform-origin: 60px 52px;
+  animation: mira3dInspectFront 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
 }
 
 .mira-inspect-eye-scan {
+  transform-box: view-box;
   animation: miraInspectEyeScan 5.2s ease-in-out 1 both;
 }
 
-.mira-inspect-glint {
-  animation: miraInspectGlint 1.4s ease-in-out infinite;
+.mira3d-note-back-left {
+  transform-box: view-box;
+  animation: mira3dNoteBackLeft 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
 }
 
-.mira-note-left-book-cover {
-  transform-origin: center 2px;
-  transform-style: preserve-3d;
-  animation: miraNoteLeftBookCover 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+.mira3d-note-back-right {
+  transform-box: view-box;
+  animation: mira3dNoteBackRight 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
 }
 
-.mira-note-right-pen-inner {
-  transform-origin: center 2px;
-  transform-style: preserve-3d;
-  animation: miraNoteRightPenInner 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+.mira3d-note-back-prop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mira3dBackPropVisibility 5.2s ease-in-out 1 both;
 }
 
-.mira-note-cover-appear {
-  transform-origin: center center;
-  animation: miraNoteCoverAppear 5.2s ease-in-out 1 both;
+.mira3d-note-front {
+  transform-box: view-box;
+  transform-origin: 59px 102px;
+  animation: mira3dNoteFront 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
 }
 
-.mira-note-pen-appear-inner {
-  transform-origin: center bottom;
-  animation: miraNotePenAppearInner 5.2s ease-in-out 1 both;
+.mira3d-note-pen-group {
+  transform-box: view-box;
+  transform-origin: 60px 88px;
+  animation: mira3dNotePenGroup 5.2s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
 }
 
 .mira-note-eye-watch {
+  transform-box: view-box;
   animation: miraNoteEyeWatch 5.2s ease-in-out 1 both;
+}
+
+.mira3d-bill-back-left {
+  transform-box: view-box;
+  animation: mira3dBillBackLeft 5.4s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+}
+
+.mira3d-bill-back-right {
+  transform-box: view-box;
+  animation: mira3dBillBackRight 5.4s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+}
+
+.mira3d-bill-back-prop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mira3dBackPropVisibility 5.4s ease-in-out 1 both;
+}
+
+.mira3d-bill-front {
+  transform-box: view-box;
+  transform-origin: 60px 104px;
+  animation: mira3dBillFront 5.4s cubic-bezier(0.32, 0.05, 0.22, 1) 1 both;
+}
+
+.mira-bill-eye-read {
+  transform-box: view-box;
+  animation: miraBillEyeRead 5.4s ease-in-out 1 both;
+}
+
+.mira3d-carry-swing {
+  transform-origin: 50% 6%;
+  transform: translateY(-8px) rotate(var(--mira-carry-tilt, 0deg));
+  transition: transform 70ms linear;
+  will-change: transform;
+}
+
+.mira3d-carry-pickup {
+  transform-box: view-box;
+  transform-origin: 60px 10px;
+  animation: mira3dCarryPickup 180ms cubic-bezier(0.22, 1.35, 0.36, 1) 1 both;
+}
+
+.mira3d-carry-body-sway {
+  transform-origin: 50% 6%;
+  animation: mira3dCarryBodyLoop 1.35s ease-in-out infinite;
+}
+
+.mira3d-scruff-pinch {
+  transform-box: view-box;
+  transform-origin: 60px 14px;
+  animation: mira3dScruffPinch 150ms cubic-bezier(0.22, 1.3, 0.36, 1) backwards;
+}
+
+.mira3d-carry-arm-left {
+  transform-box: view-box;
+  animation: mira3dCarryArmLeft 0.9s ease-in-out infinite;
+}
+
+.mira3d-carry-arm-right {
+  transform-box: view-box;
+  animation: mira3dCarryArmRight 0.9s ease-in-out infinite;
+}
+
+.mira3d-carry-legs {
+  transform-box: view-box;
+  animation: mira3dCarryLegs 0.95s ease-in-out infinite;
+}
+
+.mira3d-dropped-land {
+  transform-origin: 50% 96%;
+  animation: mira3dDroppedLand 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.mira3d-dropped-shadow {
+  animation: mira3dDroppedShadow 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.mira3d-drop-arm-left {
+  transform-box: view-box;
+  animation: mira3dDropArmLeft 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.mira3d-drop-arm-right {
+  transform-box: view-box;
+  animation: mira3dDropArmRight 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
 }
 
 .mira-greeting-bubble-in {
@@ -818,18 +1166,36 @@ body {
   .mira-body-float-3d,
   .mira-body-greet-bounce,
   .mira-body-inspect-turn,
-  .mira-arm-wave-left-3d,
-  .mira-arm-3d-left,
-  .mira-arm-3d-right,
-  .mira-inspect-arm-eye,
-  .mira-inspect-prop-draw,
+  .mira3d-body-bill-nod,
+  .mira3d-wave-left,
+  .mira3d-wave-right-wink,
+  .mira3d-arm-idle-left,
+  .mira3d-arm-idle-right,
+  .mira3d-inspect-back-arm,
+  .mira3d-inspect-back-prop,
+  .mira3d-inspect-front,
   .mira-inspect-eye-scan,
-  .mira-inspect-glint,
-  .mira-note-left-book-cover,
-  .mira-note-right-pen-inner,
-  .mira-note-cover-appear,
-  .mira-note-pen-appear-inner,
+  .mira3d-note-back-left,
+  .mira3d-note-back-right,
+  .mira3d-note-back-prop,
+  .mira3d-note-front,
+  .mira3d-note-pen-group,
   .mira-note-eye-watch,
+  .mira3d-bill-back-left,
+  .mira3d-bill-back-right,
+  .mira3d-bill-back-prop,
+  .mira3d-bill-front,
+  .mira-bill-eye-read,
+  .mira3d-carry-pickup,
+  .mira3d-carry-body-sway,
+  .mira3d-scruff-pinch,
+  .mira3d-carry-arm-left,
+  .mira3d-carry-arm-right,
+  .mira3d-carry-legs,
+  .mira3d-dropped-land,
+  .mira3d-dropped-shadow,
+  .mira3d-drop-arm-left,
+  .mira3d-drop-arm-right,
   .mira-greeting-bubble-in {
     animation: none;
   }

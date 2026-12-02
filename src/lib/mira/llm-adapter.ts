@@ -258,6 +258,17 @@ export async function generateMiraExplanation(req: LlmExplainRequest): Promise<L
     }));
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(req.modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const generationConfig: Record<string, unknown> = {
+      temperature: 0.35,
+      maxOutputTokens: 450,
+    };
+    // Giữ độ trễ ~800ms (dưới ngưỡng timeout 3.5s): tắt/giảm thinking cho tác vụ giải thích nhanh
+    if (/^gemini-3/i.test(req.modelId)) {
+      generationConfig.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+    } else if (/^gemini-2\.5-/i.test(req.modelId)) {
+      generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -265,10 +276,7 @@ export async function generateMiraExplanation(req: LlmExplainRequest): Promise<L
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: promptMeta.text }] },
         contents: [...historyContents, { role: 'user', parts: [{ text: userPayload }] }],
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 450,
-        },
+        generationConfig,
       }),
     });
 
@@ -277,9 +285,15 @@ export async function generateMiraExplanation(req: LlmExplainRequest): Promise<L
     }
 
     const json = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+      }>;
     };
-    const generated = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    const generated = (json.candidates?.[0]?.content?.parts ?? [])
+      .filter((part) => !part.thought && typeof part.text === 'string')
+      .map((part) => part.text)
+      .join('')
+      .trim();
     if (!generated) {
       return buildDeterministicTemplate(req);
     }
