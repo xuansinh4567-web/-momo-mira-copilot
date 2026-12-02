@@ -15,8 +15,19 @@ export interface RouterInput {
   hasAmbiguity?: boolean;
 }
 
-const SMALL_MODEL_ID = 'gemini-2.5-flash';
-const BIG_MODEL_ID = 'gemini-2.5-pro';
+/**
+ * Model mặc định khi không cấu hình env. gemini-2.5-* đã ngừng cấp cho key mới (Google trả 404),
+ * nên mặc định dùng gemini-3.5-flash-lite. Đọc env lúc runtime để đổi model không cần sửa code.
+ */
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+export function getSmallModelId(): string {
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+}
+
+export function getBigModelId(): string {
+  return process.env.GEMINI_BIG_MODEL?.trim() || getSmallModelId();
+}
 
 /**
  * Deterministic Router: phân loại request trước khi gọi model.
@@ -99,7 +110,7 @@ export function routeMiraRequest(input: RouterInput): RouteDecision {
     return {
       intent: input.intent,
       target: 'BIG_MODEL',
-      modelId: BIG_MODEL_ID,
+      modelId: getBigModelId(),
       complexity: 'high',
       confidence: input.deterministicConfidence,
       estimatedTokens,
@@ -113,12 +124,12 @@ export function routeMiraRequest(input: RouterInput): RouteDecision {
   return {
     intent: input.intent,
     target: 'SMALL_MODEL',
-    modelId: SMALL_MODEL_ID,
+    modelId: getSmallModelId(),
     complexity: 'medium',
     confidence: input.deterministicConfidence,
     estimatedTokens,
     latencyBudgetMs,
-    reason: 'Dùng small model (gemini-2.5-flash) để giải thích ngắn gọn kèm RAG.',
+    reason: `Dùng small model (${getSmallModelId()}) để giải thích ngắn gọn kèm RAG.`,
     requiresRag: true,
   };
 }
