@@ -29,7 +29,8 @@ export type V2RiskReasonCode =
   | 'SCAM_COERCION_LURE_SEMANTICS'
   | 'MALICIOUS_OR_SPOOFED_URL'
   | 'TRUSTED_ACCOUNT_ATO_ANOMALY'
-  | 'ZERO_DAY_HIGH_TICKET_ESCALATION';
+  | 'ZERO_DAY_HIGH_TICKET_ESCALATION'
+  | 'UNKNOWN_PHONE_NUMBER';
 
 /** Một sự kiện trong dòng thời gian gần đây của tài khoản nhận (hiển thị cho người dùng, chỉ để diễn giải). */
 export interface ReceiverHistoryEvent {
@@ -72,6 +73,10 @@ export interface V2TransferPayload {
   claimed_recipient_label?: string;
   message?: string;
   attached_url?: string | null;
+  /** Cờ xác định SĐT lạ (chỉ đặt khi đánh giá qua lớp adapter Ví + Danh bạ điện thoại) */
+  is_unknown_phone?: boolean;
+  /** MoMo đã được người dùng cấp quyền đọc Danh bạ điện thoại hay chưa */
+  phone_contact_permission_granted?: boolean;
 }
 
 export interface V2EvaluationInput {
@@ -101,6 +106,7 @@ export interface V2EvaluationResult {
   account_holder_type: AccountHolderType;
   is_trusted_key: boolean;
   is_same_name_self: boolean;
+  is_unknown_phone?: boolean;
   cooling_off_seconds: number;
   headline_vi: string;
   evidence_bullets_vi: string[];

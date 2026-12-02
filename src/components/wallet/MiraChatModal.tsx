@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { ActiveFlowModal, AppLang, WalletState, WalletTab } from '@/types/wallet';
+import { getReadablePhoneContactsAsRecent, isContactsPermissionGranted, normalizePhoneNumber } from '@/lib/contacts';
 import { scanPhishingMessage } from '@/lib/risk-engine';
 import { SEED_RECIPIENT_INTEL } from '@/lib/db/seed-data';
 import { buildFaqReply, classifyConversationIntent } from '@/lib/mira/conversation-intent';
@@ -52,6 +53,7 @@ interface MiraChatModalProps {
   onClearMessages: () => void;
   onClose: () => void;
   onGoHome: () => void;
+  onGoPhoneHome?: () => void;
   onTriggerFlow: (flow: ActiveFlowModal) => void;
   onSwitchTab: (tab: WalletTab) => void;
 }
@@ -286,7 +288,11 @@ export function buildMiraReply(
       };
     }
   } else if (
-    conversationIntent === 'contact' || (/(?:là ai|who is)/i.test(q) && wallet.recent_contacts.some((c) => q.includes(c.name.toLowerCase())))
+    conversationIntent === 'contact' ||
+    (/(?:là ai|who is)/i.test(q) &&
+      [...wallet.recent_contacts, ...getReadablePhoneContactsAsRecent(wallet)].some((c) =>
+        q.includes(c.name.toLowerCase())
+      ))
   ) {
     const normalizeVn = (s: string) =>
       s
@@ -302,7 +308,18 @@ export function buildMiraReply(
     const keywords = qNorm
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 2 && !stopWords.has(w));
-    const matches = wallet.recent_contacts.filter((c) => {
+    const readablePhoneContacts = getReadablePhoneContactsAsRecent(wallet);
+    const seenKeys = new Set<string>();
+    const searchableContacts = [
+      ...readablePhoneContacts.map((c) => ({ ...c, source: 'phone' as const })),
+      ...wallet.recent_contacts.map((c) => ({ ...c, source: 'recent' as const })),
+    ].filter((c) => {
+      const k = `${c.name.toLowerCase()}::${normalizePhoneNumber(c.phone_or_account) || c.phone_or_account}`;
+      if (seenKeys.has(k)) return false;
+      seenKeys.add(k);
+      return true;
+    });
+    const matches = searchableContacts.filter((c) => {
       const nameNorm = normalizeVn(c.name);
       const acctNorm = c.phone_or_account.toLowerCase();
       return keywords.some((kw) => nameNorm.includes(kw) || acctNorm.includes(kw));
@@ -310,25 +327,44 @@ export function buildMiraReply(
 
     if (matches.length === 1) {
       const c = matches[0];
-      const chLabel = c.channel === 'Ngân hàng' && c.bank_name ? c.bank_name : 'Ví MoMo';
+      const chLabel =
+        c.source === 'phone'
+          ? replyInEn
+            ? 'Phone Contacts'
+            : 'Danh bạ điện thoại'
+          : c.channel === 'Ngân hàng' && c.bank_name
+            ? c.bank_name
+            : 'Ví MoMo';
       text = replyInEn
-        ? `I found **${c.name}** (${c.phone_or_account} · ${chLabel}) in your recent transfer contacts. Are you asking about **${c.name}**?`
-        : `Mình tìm thấy liên hệ **${c.name}** (${c.phone_or_account} · ${chLabel}) trong danh sách chuyển khoản. Bạn đang hỏi về **${c.name}** đúng không ạ?\n\nNếu cần kiểm tra độ an toàn hoặc chuyển tiền cho liên hệ này, bạn nhắn mình nhé!`;
+        ? `I found **${c.name}** (${c.phone_or_account} · ${chLabel}). Are you asking about **${c.name}**?`
+        : `Mình tìm thấy liên hệ **${c.name}** (${c.phone_or_account} · ${chLabel}). Bạn đang hỏi về **${c.name}** đúng không ạ?\n\nNếu cần kiểm tra độ an toàn hoặc chuyển tiền cho liên hệ này, bạn nhắn mình nhé!`;
     } else if (matches.length > 1) {
       const summary = matches
         .slice(0, 4)
         .map(
           (c) =>
-            `• ${c.name} (${c.phone_or_account} · ${c.channel === 'Ngân hàng' && c.bank_name ? c.bank_name : 'Ví MoMo'})`
+            `• ${c.name} (${c.phone_or_account} · ${
+              c.source === 'phone'
+                ? replyInEn
+                  ? 'Phone Contacts'
+                  : 'Danh bạ điện thoại'
+                : c.channel === 'Ngân hàng' && c.bank_name
+                  ? c.bank_name
+                  : 'Ví MoMo'
+            })`
         )
         .join('\n');
       text = replyInEn
         ? `I found ${matches.length} matching contacts:\n${summary}\nWhich contact would you like to know about?`
-        : `Mình tìm thấy vài liên hệ khớp trong danh sách:\n${summary}\nBạn muốn xem thông tin liên hệ nào ạ?`;
+        : `Mình tìm thấy vài liên hệ khớp:\n${summary}\nBạn muốn xem thông tin liên hệ nào ạ?`;
+    } else if (!isContactsPermissionGranted(wallet)) {
+      text = replyInEn
+        ? `I couldn't find that contact in recent transfers, and MoMo hasn't been granted Phone Contacts permission yet. Open Transfer to allow Contacts access or share the full phone number!`
+        : `Mình chưa thấy liên hệ này trong lịch sử chuyển khoản, và MoMo hiện chưa được cấp quyền đọc Danh bạ điện thoại. Bạn có thể vào Chuyển tiền để cấp quyền hoặc gửi SĐT đầy đủ cho mình kiểm tra nhé!`;
     } else {
       text = replyInEn
-        ? `I couldn't find any matching contact in your recent transfers. You can share the full phone or account number if you'd like me to check it.`
-        : `Mình chưa thấy liên hệ nào khớp trong danh sách chuyển khoản gần đây của bạn. Bạn có thể gửi số điện thoại hoặc số tài khoản đầy đủ để mình kiểm tra giúp nhé!`;
+        ? `I couldn't find any matching contact in Phone Contacts or recent transfers. You can share the full phone or account number if you'd like me to check it.`
+        : `Mình chưa thấy liên hệ nào khớp trong Danh bạ điện thoại hay lịch sử chuyển khoản. Bạn có thể gửi số điện thoại hoặc số tài khoản đầy đủ để mình kiểm tra giúp nhé!`;
     }
   } else if (
     (q.includes('nạp tiền') && (q.includes('điện thoại') || q.includes('đt') || q.includes('card'))) ||
@@ -391,7 +427,12 @@ export function buildMiraReply(
       ? `You have ${unusedVouchers.length} unused voucher(s) waiting in your Offers tab.`
       : `Bạn đang có ${unusedVouchers.length} thẻ quà chưa sử dụng trong ví Ưu đãi.`;
     action = { label: replyInEn ? 'View Offers' : 'Xem Ưu đãi của tôi', tab: 'offers' };
-  } else if (wallet.recent_contacts.some((c) => c.name.toLowerCase().includes(q)) && q.length >= 2) {
+  } else if (
+    [...wallet.recent_contacts, ...getReadablePhoneContactsAsRecent(wallet)].some((c) =>
+      c.name.toLowerCase().includes(q)
+    ) &&
+    q.length >= 2
+  ) {
     text = replyInEn ? `Are you asking about ${raw} or would you like to transfer money to them?` : `Bạn đang hỏi thông tin về ${raw} hay muốn chuyển tiền cho bạn ấy ạ?`;
   } else {
     isGenericFallback = true;
@@ -430,6 +471,7 @@ export function MiraChatModal({
   onClearMessages,
   onClose,
   onGoHome,
+  onGoPhoneHome,
   onTriggerFlow,
   onSwitchTab,
 }: MiraChatModalProps) {
@@ -1367,8 +1409,15 @@ export function MiraChatModal({
 
       {/* Thanh Home Indicator iOS (ẩn khi bàn phím iOS đang hiện vì bàn phím đã có sẵn thanh Home) */}
       {!hideHomeIndicator && (
-        <div className="shrink-0 pb-2 pt-0.5" aria-hidden="true">
-          <div className="mx-auto h-1 w-32 rounded-full bg-slate-900/80" />
+        <div className="shrink-0 pb-2 pt-0.5">
+          <button
+            type="button"
+            onClick={onGoPhoneHome ?? onClose}
+            aria-label={isEn ? 'Return to iPhone Home Screen' : 'Về màn hình chính điện thoại'}
+            className="mx-auto block cursor-pointer rounded-full px-6 py-1 transition hover:opacity-75"
+          >
+            <div className="mx-auto h-1 w-32 rounded-full bg-slate-900/80" />
+          </button>
         </div>
       )}
     </div>

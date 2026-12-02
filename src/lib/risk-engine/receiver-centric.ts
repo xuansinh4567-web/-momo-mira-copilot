@@ -200,6 +200,7 @@ export function evaluateReceiverCentricV2(input: V2EvaluationInput): V2Evaluatio
       account_holder_type: intel.account_holder_type,
       is_trusted_key: isTrustedKey,
       is_same_name_self: isSameNameSelf,
+      is_unknown_phone: Boolean(transfer.is_unknown_phone),
       cooling_off_seconds: params.cooling_off_seconds,
       headline_vi: params.headline_vi,
       evidence_bullets_vi: params.evidence_bullets_vi,
@@ -396,9 +397,7 @@ export function evaluateReceiverCentricV2(input: V2EvaluationInput): V2Evaluatio
     sB += 15;
     reasons.push('ZERO_DAY_OR_NEW_RECIPIENT');
     evidence.push(
-      days === 0
-        ? 'Tài khoản thụ hưởng mới xuất hiện lần đầu tiên hôm nay (Zero-day) trên hệ thống giao dịch.'
-        : `Tài khoản thụ hưởng mới xuất hiện (${days} ngày), chưa có lịch sử giao dịch ổn định.`
+      'Tài khoản thụ hưởng mới hoạt động gần đây, chưa có lịch sử giao dịch ổn định.'
     );
   } else if (days <= 90) {
     sB += 5;
@@ -421,6 +420,15 @@ export function evaluateReceiverCentricV2(input: V2EvaluationInput): V2Evaluatio
     reasons.push('ACTIVE_COMMUNITY_SCAM_REPORTS');
     evidence.push(
       'Vừa ghi nhận 1 báo cáo nghi lừa đảo từ cộng đồng người dùng đối với tài khoản nhận này.'
+    );
+  }
+  if (transfer.is_unknown_phone) {
+    sB += 20;
+    reasons.push('UNKNOWN_PHONE_NUMBER');
+    evidence.push(
+      transfer.phone_contact_permission_granted === false
+        ? 'Số điện thoại này chưa từng giao dịch trên Ví và MoMo chưa được cấp quyền đọc Danh bạ điện thoại để xác minh người quen.'
+        : 'Số điện thoại lạ: không nằm trong Danh bạ điện thoại và chưa từng có lịch sử giao dịch trước đây.'
     );
   }
   sB = Math.min(40, sB);
@@ -543,7 +551,8 @@ export function evaluateReceiverCentricV2(input: V2EvaluationInput): V2Evaluatio
     headlineVi = 'Phát hiện dấu hiệu Giả mạo / Lệch thông tin người nhận!';
   } else if (
     total >= V2_THRESHOLDS.CAUTION_MIN &&
-    transfer.amount_vnd >= V2_THRESHOLDS.CAUTION_MIN_AMOUNT_VND
+    (transfer.amount_vnd >= V2_THRESHOLDS.CAUTION_MIN_AMOUNT_VND ||
+      Boolean(transfer.is_unknown_phone))
   ) {
     actionTier = 'CAUTION_BANNER';
     benchmarkAction = 'CAUTION_PASS_1S';

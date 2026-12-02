@@ -168,13 +168,6 @@ function worstTone(signals: RiskSignal[]): SignalTone {
   );
 }
 
-function formatAccountAge(days: number): string {
-  if (days <= 0) return 'Hôm nay';
-  if (days >= 365) return `${Math.floor(days / 365)} năm`;
-  if (days >= 60) return `${Math.floor(days / 30)} tháng`;
-  return `${days} ngày`;
-}
-
 function formatMillions(vnd: number): string {
   return `${(vnd / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} triệu`;
 }
@@ -264,7 +257,14 @@ function buildReceiverGroup(input: ExplainTransferInput, codes: Set<V2RiskReason
   if (codes.has('ZERO_DAY_OR_NEW_RECIPIENT')) {
     signals.push({
       tone: 'warn',
-      text: days <= 0 ? 'Tài khoản mới xuất hiện lần đầu hôm nay' : `Tài khoản mới xuất hiện ${days} ngày`,
+      text: 'Tài khoản mới hoạt động gần đây, chưa có lịch sử ổn định',
+    });
+  }
+  if (codes.has('UNKNOWN_PHONE_NUMBER')) {
+    signals.push({
+      tone: 'warn',
+      text: 'Số điện thoại lạ — chưa có trong Danh bạ điện thoại',
+      detail: 'Hãy kiểm tra đúng tên chủ tài khoản nhận trước khi xác nhận chuyển.',
     });
   }
 
@@ -281,7 +281,7 @@ function buildReceiverGroup(input: ExplainTransferInput, codes: Set<V2RiskReason
   if (codes.has('ESTABLISHED_CORPORATE_FAST_PASS')) {
     signals.push({
       tone: 'good',
-      text: `Pháp nhân hoạt động ${formatAccountAge(days)}, chưa có báo cáo`,
+      text: 'Pháp nhân hoạt động ổn định, chưa có báo cáo lừa đảo',
     });
   }
 
@@ -294,7 +294,7 @@ function buildReceiverGroup(input: ExplainTransferInput, codes: Set<V2RiskReason
     if (days > 90 && intel.active_scam_reports === 0) {
       signals.push({
         tone: 'good',
-        text: `Tài khoản hoạt động ${formatAccountAge(days)}, chưa có báo cáo lừa đảo`,
+        text: 'Tài khoản có lịch sử hoạt động ổn định, chưa có báo cáo lừa đảo',
       });
     }
   }
@@ -407,7 +407,7 @@ function buildAmountGroup(input: ExplainTransferInput, codes: Set<V2RiskReasonCo
 /* -------------------------------------------------------------------------- */
 
 function buildDossier(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>): ReceiverDossier {
-  const { evaluation, intel, channel, priorTransfersToRecipient, lastTransferAt } = input;
+  const { evaluation, intel, priorTransfersToRecipient, lastTransferAt } = input;
   const days = intel.momo_tenure_or_first_seen_days;
   const isCorporate = intel.account_holder_type === 'CORPORATE_MERCHANT';
 
@@ -424,9 +424,11 @@ function buildDossier(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>)
               ? { label: 'Người quen', tone: 'good' }
               : intel.is_verified_merchant || codes.has('ESTABLISHED_CORPORATE_FAST_PASS')
                 ? { label: 'Pháp nhân xác thực', tone: 'good' }
-                : days <= 15
-                  ? { label: 'Tài khoản mới', tone: 'warn' }
-                  : { label: 'Chưa có báo cáo', tone: 'neutral' };
+                : codes.has('UNKNOWN_PHONE_NUMBER')
+                  ? { label: 'Số điện thoại lạ', tone: 'warn' }
+                  : days <= 15
+                    ? { label: 'Tài khoản mới', tone: 'warn' }
+                    : { label: 'Chưa có báo cáo', tone: 'neutral' };
 
   const lastLabel = formatRelativeDate(lastTransferAt);
   const relationship =
@@ -441,48 +443,21 @@ function buildDossier(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>)
       tone: intel.active_scam_reports > 0 ? 'bad' : 'good',
     },
     {
-      label: 'Tuổi tài khoản',
-      value: formatAccountAge(days),
-      tone: days <= 15 ? 'bad' : days <= 90 ? 'warn' : 'good',
+      label: 'Danh sách SIMO',
+      value:
+        intel.external_intel_status === 'SIMO_BLACKLIST'
+          ? 'Danh sách đen'
+          : intel.external_intel_status === 'SIMO_WATCHLIST'
+            ? 'Đang theo dõi'
+            : 'Sạch',
+      tone: intel.external_intel_status === 'CLEAN' ? 'good' : 'bad',
     },
     {
-      label: 'Người gửi (60 phút)',
-      value: `${intel.momo_fan_in_60m} ví`,
-      tone: intel.momo_fan_in_60m >= 3 && !isCorporate ? 'bad' : 'neutral',
+      label: 'Loại tài khoản',
+      value: isCorporate ? 'Pháp nhân' : 'Cá nhân',
+      tone: 'neutral',
     },
   ];
-
-  if (channel === 'momo') {
-    const ratio = intel.on_us_cashout_ratio_15m ?? 0;
-    facts.push({
-      label: 'Rút ra trong 15 phút',
-      value: `${Math.round(ratio * 100)}%`,
-      tone: ratio >= 0.8 ? 'bad' : ratio >= 0.5 ? 'warn' : 'good',
-    });
-  } else {
-    const vol = intel.off_us_60m_volume_vnd ?? 0;
-    facts.push({
-      label: 'Tiền vào (60 phút)',
-      value: vol > 0 ? formatMillions(vol) : '0đ',
-      tone: vol >= 15_000_000 && !isCorporate ? 'bad' : 'neutral',
-    });
-  }
-
-  facts.push({
-    label: 'Danh sách SIMO',
-    value:
-      intel.external_intel_status === 'SIMO_BLACKLIST'
-        ? 'Danh sách đen'
-        : intel.external_intel_status === 'SIMO_WATCHLIST'
-          ? 'Đang theo dõi'
-          : 'Sạch',
-    tone: intel.external_intel_status === 'CLEAN' ? 'good' : 'bad',
-  });
-  facts.push({
-    label: 'Loại tài khoản',
-    value: isCorporate ? 'Pháp nhân' : 'Cá nhân',
-    tone: 'neutral',
-  });
 
   return {
     name: intel.official_holder_name,
@@ -494,9 +469,10 @@ function buildDossier(input: ExplainTransferInput, codes: Set<V2RiskReasonCode>)
     facts,
     events: intel.recent_events ?? [],
     dataNote:
-      intel.recent_events && intel.recent_events.length > 0
+      (intel.recent_events && intel.recent_events.length > 0
         ? 'Dữ liệu tổng hợp từ hệ thống MoMo, NAPAS/SIMO và báo cáo cộng đồng (dữ liệu mẫu demo).'
-        : 'Tên chủ tài khoản được đối chiếu tự động. Hãy chắc chắn đúng người bạn muốn chuyển.',
+        : 'Tên chủ tài khoản được đối chiếu tự động. Hãy chắc chắn đúng người bạn muốn chuyển.') +
+      ' MIRA đánh giá rủi ro tự động và ẩn chi tiết định danh cá nhân theo Chính sách Quyền riêng tư.',
   };
 }
 
@@ -545,6 +521,12 @@ function buildHeadline(
     return { headline: 'Giao dịch an toàn', subline: 'MIRA không thấy dấu hiệu bất thường.' };
   }
   if (light === 'notice') {
+    if (codes.has('UNKNOWN_PHONE_NUMBER')) {
+      return {
+        headline: 'Số điện thoại lạ — Kiểm tra kỹ trước khi chuyển',
+        subline: `Số này chưa có trong Danh bạ điện thoại. Chủ tài khoản thật là ${intel.official_holder_name}.`,
+      };
+    }
     return {
       headline: 'Kiểm tra kỹ tên chủ tài khoản trước khi chuyển',
       subline: `Chủ tài khoản thật là ${intel.official_holder_name}. Hãy chắc chắn đúng người bạn muốn chuyển.`,
