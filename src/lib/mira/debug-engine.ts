@@ -36,16 +36,19 @@ const DEBUG_ALLOWED_ROLES: ReadonlySet<MiraRole> = new Set<MiraRole>([
 
 /**
  * Kiểm tra môi trường server có cho phép Debug Panel không.
- * Tuyệt đối khóa mặc định trong production build.
+ * Khóa mặc định trong production build; chỉ mở khi có cờ opt-in tường minh.
  */
 export function isDebugPanelAllowed(): boolean {
-  if (process.env.VERCEL_ENV === 'production') {
+  if (process.env.MIRA_DEBUG_ENABLED === 'false') {
     return false;
   }
-  if (process.env.MIRA_DEBUG_ENABLED === 'true') {
+  if (
+    process.env.MIRA_DEBUG_ENABLED === 'true' ||
+    process.env.NEXT_PUBLIC_MIRA_DEBUG === 'true'
+  ) {
     return true;
   }
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production') {
     return false;
   }
   if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
