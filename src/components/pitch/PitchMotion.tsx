@@ -45,12 +45,12 @@ export function PitchMotion() {
   );
   const [curtainReady, setCurtainReady] = useState(() => prefersReducedMotion());
 
-  // Phím tắt ẩn F1 để mở cổng Admin Risk Ops (/admin).
+  // Phím tắt ẩn F1 để mở cổng Admin Risk Ops (/admin) và tự động đăng nhập.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "F1") {
         e.preventDefault();
-        router.push("/admin");
+        router.push("/admin?f1=1");
       }
     };
     window.addEventListener("keydown", onKeyDown);

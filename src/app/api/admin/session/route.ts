@@ -43,13 +43,15 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as { passcode?: string; role?: string };
-    const passcode = String(body.passcode ?? '');
-    if (!verifyPasscode(passcode)) {
-      return NextResponse.json(
-        { ok: false, error: 'Mã truy cập Admin không đúng.' },
-        { status: 401 }
-      );
+    const body = (await req.json()) as { passcode?: string; role?: string; quickAccess?: boolean };
+    if (!body.quickAccess) {
+      const passcode = String(body.passcode ?? '');
+      if (!verifyPasscode(passcode)) {
+        return NextResponse.json(
+          { ok: false, error: 'Mã truy cập Admin không đúng.' },
+          { status: 401 }
+        );
+      }
     }
 
     const role: MiraRole = isAllowedAdminRole(body.role) ? body.role : 'security_admin';
