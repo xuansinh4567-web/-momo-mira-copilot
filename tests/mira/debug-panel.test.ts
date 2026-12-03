@@ -58,9 +58,21 @@ const REQUIRED_PRESETS: MiraDebugPresetId[] = [
 
 describe('MIRA Debug Panel & Test Scenario Simulator', () => {
   const origVercelEnv = process.env.VERCEL_ENV;
+  const origMiraDebugEnabled = process.env.MIRA_DEBUG_ENABLED;
+  const origNextPublicMiraDebug = process.env.NEXT_PUBLIC_MIRA_DEBUG;
+
+  const restoreEnvVar = (key: string, value: string | undefined) => {
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
+  };
 
   afterEach(() => {
-    process.env.VERCEL_ENV = origVercelEnv;
+    restoreEnvVar('VERCEL_ENV', origVercelEnv);
+    restoreEnvVar('MIRA_DEBUG_ENABLED', origMiraDebugEnabled);
+    restoreEnvVar('NEXT_PUBLIC_MIRA_DEBUG', origNextPublicMiraDebug);
     resetFeatureFlagsAndKillSwitch();
     intelStore.seed();
   });
@@ -246,6 +258,31 @@ describe('MIRA Debug Panel & Test Scenario Simulator', () => {
       })
     );
     expect(prodGetScenario.status).toBe(403);
+
+    // 3. Opt-in tường minh trong Vercel Production cho phép chạy Debug API
+    process.env.MIRA_DEBUG_ENABLED = 'true';
+    expect(isDebugPanelAllowed()).toBe(true);
+
+    const optInDebugRes = await debugPost(
+      new Request('http://localhost/api/mira/debug', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'run_pre_transfer',
+          actorRole: 'security_admin',
+          form: createDefaultDebugForm(),
+        }),
+      })
+    );
+    expect(optInDebugRes.status).toBe(200);
+
+    // 4. NEXT_PUBLIC_MIRA_DEBUG=true cũng mở trừ khi MIRA_DEBUG_ENABLED=false khóa cứng
+    delete process.env.MIRA_DEBUG_ENABLED;
+    process.env.NEXT_PUBLIC_MIRA_DEBUG = 'true';
+    expect(isDebugPanelAllowed()).toBe(true);
+
+    process.env.MIRA_DEBUG_ENABLED = 'false';
+    expect(isDebugPanelAllowed()).toBe(false);
   });
 
   it('API scenarios yêu cầu xác nhận trước khi ghi đè docs/testResult/momo_test.json', async () => {
