@@ -1,19 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Barlow_Condensed } from "next/font/google";
 import "./pitch.css";
 import { PitchMotion } from "./PitchMotion";
 
 /** Class của trang pitch đều có tiền tố `pp-` (xem pitch.css) để không đụng style của ví. */
 const s = new Proxy({} as Record<string, string>, { get: (_t, k) => `pp-${String(k)}` });
 
-const display = Barlow_Condensed({
-  variable: "--font-display",
-  subsets: ["latin", "vietnamese"],
-  weight: ["600", "700", "800"],
-});
-
 const APP_HREF = "/app";
+
+const MARQUEE_ITEMS = [
+  "10 GIÂY QUYẾT ĐỊNH",
+  "CHỐNG LỪA ĐẢO",
+  "3 TRỤ CỘT",
+  "KHÓA 15 GIÂY",
+  "MIRA AI",
+  "MOMO TECH CONTEST 2026",
+];
 
 const NAV = [
   { href: "#van-de", label: "Vấn đề" },
@@ -98,7 +100,7 @@ function Kicker({ children }: { children: React.ReactNode }) {
 
 function TryButton({ big, children = "Dùng thử MIRA" }: { big?: boolean; children?: React.ReactNode }) {
   return (
-    <Link href={APP_HREF} className={big ? `${s.cta} ${s.ctaBig}` : s.cta}>
+    <Link href={APP_HREF} className={big ? `${s.cta} ${s.ctaBig}` : s.cta} data-magnet="">
       {children}
       <span aria-hidden>→</span>
     </Link>
@@ -107,7 +109,7 @@ function TryButton({ big, children = "Dùng thử MIRA" }: { big?: boolean; chil
 
 export function PitchPage() {
   return (
-    <div className={`${s.root} pp-anim ${display.variable}`}>
+    <div className={`${s.root} pp-anim`}>
       {/* 0 · Thanh điều hướng */}
       <header className={s.nav}>
         <div className={s.navInner}>
@@ -125,7 +127,7 @@ export function PitchPage() {
               </a>
             ))}
           </nav>
-          <Link href={APP_HREF} className={s.navCta}>
+          <Link href={APP_HREF} className={s.navCta} data-magnet="">
             Dùng thử
           </Link>
         </div>
@@ -138,12 +140,13 @@ export function PitchPage() {
 
       <main id="top">
         {/* 1 · Mở đầu */}
-        <section id="mo-dau" className={`${s.section} ${s.dark} ${s.hero}`} aria-labelledby="hero-h">
+        <section id="mo-dau" className={`${s.section} ${s.dark} ${s.hero}`} aria-labelledby="hero-h" data-star-canvas="">
+          <div className={s.gridBg} aria-hidden />
           <div className={`${s.wrap} ${s.heroGrid}`}>
             <div data-stagger="">
               <Kicker>Hồ sơ MIRA · MoMo Tech Contest 2026</Kicker>
               <h1 id="hero-h" className={s.heroH}>
-                10 giây trước khi tiền rời ví.
+                <span className={s.heroHi}>10 giây</span> trước khi tiền rời ví.
               </h1>
               <p className={s.heroQuote}>
                 Không chặn người dùng. Đặt bằng chứng trước mặt họ, ngay trước nút Xác nhận.
@@ -160,7 +163,7 @@ export function PitchPage() {
               </div>
               <p className={s.heroMeta}>Trợ lý AI · Chống lừa đảo · An ninh mạng · Không cần đăng nhập</p>
             </div>
-            <figure className={s.heroFig} data-reveal="side">
+            <figure className={s.heroFig} data-reveal="side" data-tilt="">
               <span className={s.tag}>Bằng chứng: tên cơ quan, tài khoản cá nhân</span>
               <Phone
                 src="/pitch/confirm-police.jpg"
@@ -170,6 +173,22 @@ export function PitchPage() {
             </figure>
           </div>
         </section>
+
+        {/* Dải chữ chạy MoMo TechDay */}
+        <div className={s.marquee} aria-hidden="true">
+          <div className={s.marqueeTrack}>
+            {[0, 1].map((dup) => (
+              <div key={dup} className={s.marqueeTrack}>
+                {MARQUEE_ITEMS.map((text, idx) => (
+                  <span key={`${dup}-${text}`} className={`${s.marqueeItem} ${idx % 2 === 1 ? "is-solid" : ""}`}>
+                    <span>{text}</span>
+                    <i className={s.marqueeStar} />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* 2 · Vấn đề */}
         <section id="van-de" className={s.section} aria-labelledby="problem-h">
@@ -185,12 +204,15 @@ export function PitchPage() {
                   không phải người thật sự nhận tiền.
                 </p>
               </div>
-              <aside className={s.card} data-reveal="">
+              <aside className={s.card} data-reveal="" data-spot="" data-tilt="">
                 <p className={s.cardWho}>Bộ Công an · 29/12/2025</p>
-                <p className={s.cardNum}>40.000</p>
+                <p className={s.cardNum} data-count="40000">
+                  40.000
+                </p>
                 <p className={s.cardUnit}>tỷ đồng thiệt hại (gần mức này)</p>
                 <p className={s.cardDesc}>
-                  24.295 vụ lừa đảo chiếm đoạt tài sản trên không gian mạng, giai đoạn 2020–2025.
+                  <span data-count="24295">24.295</span> vụ lừa đảo chiếm đoạt tài sản trên không gian mạng, giai đoạn
+                  2020–2025.
                 </p>
                 <p className={s.cite}>
                   Đại tá Nguyễn Thanh Hà, Phó Cục trưởng Cục Cảnh sát hình sự, tại hội thảo khoa học cấp quốc gia. Nguồn:
@@ -311,12 +333,15 @@ export function PitchPage() {
                 <p className={s.src}>5 dòng đầu lấy từ ca “Giả Công an”. Dòng cuối áp dụng khi chuyển tới số điện thoại.</p>
               </div>
               <div className={s.stack}>
-                <aside className={s.card} data-reveal="">
+                <aside className={s.card} data-reveal="" data-spot="" data-tilt="">
                   <p className={s.cardWho}>NHNN · Hệ thống SIMO · 10/2026</p>
-                  <p className={s.cardNum}>1,9 triệu</p>
+                  <p className={s.cardNum} data-count="1.9" data-decimals="1" data-suffix=" triệu">
+                    1,9 triệu
+                  </p>
                   <p className={s.cardUnit}>lượt khách dừng hoặc hủy giao dịch sau khi được cảnh báo</p>
                   <p className={s.cardDesc}>
-                    Trên 5,8 triệu lượt cảnh báo, bảo vệ gần 7.200 tỷ đồng, sau khoảng một năm vận hành.
+                    Trên <span data-count="5.8" data-decimals="1">5,8</span> triệu lượt cảnh báo, bảo vệ gần{" "}
+                    <span data-count="7200">7.200</span> tỷ đồng, sau khoảng một năm vận hành.
                   </p>
                   <p className={s.cite}>
                     Ông Hoàng Minh Tiến, Phó Cục trưởng Cục CNTT, NHNN. Nguồn: Thời báo Ngân hàng, 18/11/2026. Số liệu
@@ -333,7 +358,8 @@ export function PitchPage() {
         </section>
 
         {/* 5 · Sản phẩm */}
-        <section id="san-pham" className={s.section} aria-labelledby="product-h">
+        <section id="san-pham" className={`${s.section} ${s.gridSection}`} aria-labelledby="product-h">
+          <div className={s.gridBgLight} aria-hidden />
           <div className={s.wrap}>
             <div className={s.productHead}>
               <div>
@@ -348,14 +374,14 @@ export function PitchPage() {
               </p>
             </div>
             <div className={s.phones} data-stagger="">
-              <figure>
+              <figure data-tilt="" data-spot="">
                 <Phone src="/pitch/confirm-safe.jpg" alt="Màn Xác nhận: MIRA báo Giao dịch an toàn cho PHAM HAI QUAN" />
                 <figcaption>
                   <b className={s.capSafe}>An toàn: đi thẳng</b>
                   “PHAM HAI QUAN” chứa chữ “hải quan” nhưng là tên người thật. MIRA không báo nhầm.
                 </figcaption>
               </figure>
-              <figure>
+              <figure data-tilt="" data-spot="">
                 <Phone
                   src="/pitch/confirm-shipper.jpg"
                   alt="Màn Xác nhận: MIRA cần kiểm tra, tên tổng đài nhưng là tài khoản cá nhân"
@@ -365,7 +391,7 @@ export function PitchPage() {
                   Bạn ghi “Tong dai Giao Hang Tiet Kiem” nhưng đây là tài khoản cá nhân, mới hoạt động.
                 </figcaption>
               </figure>
-              <figure>
+              <figure data-tilt="" data-spot="">
                 <Phone
                   src="/pitch/cooling-police.jpg"
                   alt="Màn cảnh báo khóa 15 giây với hồ sơ người nhận và nút Không chuyển nữa"
@@ -483,7 +509,7 @@ export function PitchPage() {
               Luật tính điểm. AI giải thích. Người dùng quyết định.
             </h2>
             <div className={s.lanes} data-stagger="">
-              <div className={s.lane}>
+              <div className={s.lane} data-spot="">
                 <h3>Luật</h3>
                 <p className={s.laneWhat}>TypeScript, tất định</p>
                 <ul>
@@ -492,7 +518,7 @@ export function PitchPage() {
                   <li className={s.no}>Không gọi mạng, không phụ thuộc AI</li>
                 </ul>
               </div>
-              <div className={s.lane}>
+              <div className={s.lane} data-spot="">
                 <h3 className={s.laneAi}>AI · Gemini</h3>
                 <p className={s.laneWhat}>Giải thích, trả lời</p>
                 <ul>
@@ -501,7 +527,7 @@ export function PitchPage() {
                   <li className={s.no}>Không được đổi điểm hay mở khóa giao dịch</li>
                 </ul>
               </div>
-              <div className={s.lane}>
+              <div className={s.lane} data-spot="">
                 <h3>Người dùng</h3>
                 <p className={s.laneWhat}>Người quyết định cuối</p>
                 <ul>
@@ -622,7 +648,7 @@ export function PitchPage() {
               Phần còn thiếu là dữ liệu thật, không phải ý tưởng.
             </h2>
             <ol className={s.road} data-stagger="">
-              <li className={s.roadNow}>
+              <li className={s.roadNow} data-spot="" data-tilt="">
                 <p className={s.roadLab}>Đã chạy</p>
                 <h3>Bản demo online</h3>
                 <ul>
@@ -631,20 +657,22 @@ export function PitchPage() {
                   <li>Nhận ra số lạ ngoài Danh bạ điện thoại</li>
                   <li>AI giải thích, chat, ra lệnh bằng giọng nói</li>
                   <li>Báo cáo lừa đảo từ cộng đồng</li>
-                  <li>99 bài kiểm thử tự động</li>
+                  <li>
+                    <span data-count="99">99</span> bài kiểm thử tự động
+                  </li>
                 </ul>
               </li>
-              <li>
+              <li data-spot="" data-tilt="">
                 <p className={s.roadLab}>Bước 1 · chưa làm</p>
                 <h3>Nối dữ liệu thật</h3>
                 <p>Tra tên thụ hưởng qua NAPAS, danh sách SIMO, đồ thị giao dịch của ví thay cho dữ liệu giả lập.</p>
               </li>
-              <li>
+              <li data-spot="" data-tilt="">
                 <p className={s.roadLab}>Bước 2 · chưa làm</p>
                 <h3>Chạy ẩn, đo thật</h3>
                 <p>Chấm điểm song song nhưng không hiện cho người dùng. Đo tỷ lệ báo nhầm và bắt trúng theo từng mức.</p>
               </li>
-              <li>
+              <li data-spot="" data-tilt="">
                 <p className={s.roadLab}>Bước 3 · chưa làm</p>
                 <h3>Chỉnh ngưỡng, bật dần</h3>
                 <p>Hiệu chỉnh ngưỡng 65 / 85 theo số đo, rồi mở dần theo nhóm người dùng.</p>
@@ -658,7 +686,7 @@ export function PitchPage() {
         </section>
 
         {/* 10 · Dùng thử ngay */}
-        <section id="dung-thu" className={`${s.section} ${s.dark}`} aria-labelledby="try-h">
+        <section id="dung-thu" className={`${s.section} ${s.dark}`} aria-labelledby="try-h" data-star-canvas="">
           <div className={s.wrap}>
             <div className={s.tryGrid}>
               <div>
@@ -684,7 +712,7 @@ export function PitchPage() {
                   <TryButton big>Mở sản phẩm</TryButton>
                 </div>
               </div>
-              <figure className={s.tryFig} data-reveal="side">
+              <figure className={s.tryFig} data-reveal="side" data-tilt="">
                 <Phone src="/pitch/home.jpg" alt="Màn hình chính điện thoại giả lập với app Danh Bạ và MoMo" />
               </figure>
             </div>

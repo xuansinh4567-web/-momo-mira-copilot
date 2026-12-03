@@ -32,6 +32,7 @@ next-env.d.ts
 CLAUDE.md
 .claude/
 Team_Review_Report.md
+LinkOther.md
 
 # Test & Playwright artifacts
 coverage/
