@@ -271,6 +271,163 @@ class InMemoryIntelStore {
   getAllIntelProfiles(): RecipientIntelProfile[] {
     return Array.from(this.intelMap.values());
   }
+
+  listAllIntel(): RecipientIntel[] {
+    return Array.from(this.intelMap.values()).map((item) => ({ ...item }));
+  }
+
+  upsertRecipientIntel(
+    input: Partial<RecipientIntelProfile> & {
+      bank_or_wallet_code: string;
+      account_number: string;
+    }
+  ): RecipientIntel {
+    const bankCode = normalizeBankOrWalletCode(input.bank_or_wallet_code);
+    const cleanAcct = normalizeAccountNumber(input.account_number);
+    const key = buildRecipientKey(bankCode, cleanAcct);
+    const now = new Date().toISOString();
+    const existing = this.intelMap.get(key) ?? this.lookupRecipient(bankCode, cleanAcct);
+
+    const updated: RecipientIntel = {
+      ...existing,
+      ...input,
+      bank_or_wallet_code: bankCode,
+      account_number: cleanAcct,
+      recipient_key: key,
+      trustLevel: 'TRUSTED_INTERNAL_DATA',
+      updated_at: now,
+    };
+
+    this.intelMap.set(key, updated);
+
+    if (updated.external_intel_status === 'SIMO_BLACKLIST') {
+      this.blacklistMap.set(key, {
+        recipient_key: key,
+        bank_or_wallet_code: bankCode,
+        account_number: cleanAcct,
+        reason: updated.scam_archetype_hint ?? 'ADMIN_BLACKLIST',
+        source: 'ADMIN',
+        created_at: now,
+        active: true,
+      });
+    } else if (this.blacklistMap.has(key)) {
+      const currentBl = this.blacklistMap.get(key)!;
+      this.blacklistMap.set(key, { ...currentBl, active: false });
+    }
+
+    return { ...updated };
+  }
+
+  listBlacklist(): BlacklistEntry[] {
+    return Array.from(this.blacklistMap.values())
+      .filter((item) => item.active)
+      .map((item) => ({ ...item }));
+  }
+
+  removeBlacklistEntry(bankOrWalletCode: string, accountNumber: string): boolean {
+    const bankCode = normalizeBankOrWalletCode(bankOrWalletCode);
+    const cleanAcct = normalizeAccountNumber(accountNumber);
+    const key = buildRecipientKey(bankCode, cleanAcct);
+    const existing = this.blacklistMap.get(key);
+    if (!existing || !existing.active) return false;
+
+    this.blacklistMap.set(key, { ...existing, active: false });
+    const intel = this.intelMap.get(key);
+    if (intel && intel.external_intel_status === 'SIMO_BLACKLIST') {
+      this.intelMap.set(key, {
+        ...intel,
+        external_intel_status: 'CLEAN',
+        updated_at: new Date().toISOString(),
+      });
+    }
+    return true;
+  }
+
+  listWhitelist(userScopedActorId = 'default_user'): WhitelistEntry[] {
+    const userSet = this.whitelistMap.get(userScopedActorId);
+    if (!userSet) return [];
+    const now = new Date().toISOString();
+    return Array.from(userSet).map((key) => ({
+      user_scoped_actor_id: userScopedActorId,
+      recipient_key: key,
+      label: this.intelMap.get(key)?.official_holder_name ?? 'Trusted Contact',
+      verified: true,
+      created_at: now,
+    }));
+  }
+
+  addWhitelistEntry(
+    userScopedActorId: string,
+    bankOrWalletCode: string,
+    accountNumber: string
+  ): WhitelistEntry {
+    const bankCode = normalizeBankOrWalletCode(bankOrWalletCode);
+    const cleanAcct = normalizeAccountNumber(accountNumber);
+    const key = buildRecipientKey(bankCode, cleanAcct);
+    let userSet = this.whitelistMap.get(userScopedActorId);
+    if (!userSet) {
+      userSet = new Set<string>();
+      this.whitelistMap.set(userScopedActorId, userSet);
+    }
+    userSet.add(key);
+    return {
+      user_scoped_actor_id: userScopedActorId,
+      recipient_key: key,
+      label: this.intelMap.get(key)?.official_holder_name ?? 'Trusted Contact',
+      verified: true,
+      created_at: new Date().toISOString(),
+    };
+  }
+
+  removeWhitelistEntry(
+    userScopedActorId: string,
+    bankOrWalletCode: string,
+    accountNumber: string
+  ): boolean {
+    const bankCode = normalizeBankOrWalletCode(bankOrWalletCode);
+    const cleanAcct = normalizeAccountNumber(accountNumber);
+    const key = buildRecipientKey(bankCode, cleanAcct);
+    const userSet = this.whitelistMap.get(userScopedActorId);
+    if (!userSet) return false;
+    return userSet.delete(key);
+  }
+
+  resolveScamReport(
+    bankOrWalletCode: string,
+    accountNumber: string,
+    resolution: 'ESCALATE_BLACKLIST' | 'MARK_WATCHLIST' | 'DISMISS'
+  ): RecipientIntel | null {
+    const bankCode = normalizeBankOrWalletCode(bankOrWalletCode);
+    const cleanAcct = normalizeAccountNumber(accountNumber);
+    const key = buildRecipientKey(bankCode, cleanAcct);
+    const current = this.intelMap.get(key);
+    if (!current) return null;
+
+    const now = new Date().toISOString();
+    if (resolution === 'ESCALATE_BLACKLIST') {
+      this.addBlacklistEntry({
+        bank_or_wallet_code: bankCode,
+        account_number: cleanAcct,
+        reason: current.scam_archetype_hint ?? 'ADMIN_ESCALATED_SCAM_REPORT',
+        source: 'ADMIN',
+      });
+      return { ...this.intelMap.get(key)! };
+    }
+
+    const updated: RecipientIntel = {
+      ...current,
+      external_intel_status: resolution === 'MARK_WATCHLIST' ? 'SIMO_WATCHLIST' : 'CLEAN',
+      active_scam_reports: resolution === 'DISMISS' ? 0 : current.active_scam_reports,
+      updated_at: now,
+    };
+    this.intelMap.set(key, updated);
+    return { ...updated };
+  }
 }
 
-export const intelStore = new InMemoryIntelStore();
+const globalForMira = globalThis as typeof globalThis & {
+  __miraIntelStore?: InMemoryIntelStore;
+};
+
+export const intelStore =
+  globalForMira.__miraIntelStore ?? (globalForMira.__miraIntelStore = new InMemoryIntelStore());

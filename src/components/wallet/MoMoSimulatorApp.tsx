@@ -22,7 +22,12 @@ import {
   OrbPoint,
   snapOrbToEdgeOrCorner,
 } from '@/lib/mira/orb-snap';
-import { loadWalletState, resetWalletState, saveWalletState } from '@/lib/wallet-storage';
+import {
+  loadWalletState,
+  resetWalletState,
+  saveWalletState,
+  subscribeWalletSync,
+} from '@/lib/wallet-storage';
 import { cn } from '@/lib/utils';
 import type { MiraDebugFormState, MiraDebugResult } from '@/types/mira-debug';
 import { ActiveFlowModal, AppLang, PhoneAppId, WalletState, WalletTab } from '@/types/wallet';
@@ -200,8 +205,12 @@ export function MoMoSimulatorApp() {
 
     const metricTimer = window.setTimeout(updateMetrics, 0);
     window.addEventListener('resize', updateMetrics);
+    const unsubscribeSync = subscribeWalletSync((nextWallet) => {
+      setWallet(nextWallet);
+    });
 
     return () => {
+      unsubscribeSync();
       window.clearTimeout(hydrateTimer);
       window.clearTimeout(metricTimer);
       if (closeTimerRef.current !== null) {

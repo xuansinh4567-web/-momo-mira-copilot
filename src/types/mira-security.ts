@@ -225,7 +225,12 @@ export type MiraPermission =
   | 'trace:read_sensitive'
   | 'eval:run'
   | 'feature_flag:write'
-  | 'kill_switch:trigger';
+  | 'kill_switch:trigger'
+  | 'intel:read_sensitive'
+  | 'intel:write'
+  | 'wallet:read'
+  | 'wallet:write'
+  | 'audit:read';
 
 export type McpToolName =
   | 'lookup_recipient_intel'
@@ -378,7 +383,13 @@ export interface AuditEvent {
     | 'BLACKLIST_UPDATED'
     | 'DEBUG_SCENARIO_LOADED'
     | 'DEBUG_SCENARIO_SAVED'
-    | 'DEBUG_SIMULATION_EXECUTED';
+    | 'DEBUG_SIMULATION_EXECUTED'
+    | 'ADMIN_AUTH_LOGIN'
+    | 'ADMIN_ROLE_SWITCHED'
+    | 'ADMIN_INTEL_UPDATED'
+    | 'ADMIN_WALLET_UPDATED'
+    | 'ADMIN_WHITELIST_UPDATED'
+    | 'ADMIN_SCAM_REPORT_RESOLVED';
   actorRole: MiraRole;
   userScopedActorId: string;
   recipientKey?: string;
