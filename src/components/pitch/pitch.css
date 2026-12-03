@@ -1003,33 +1003,129 @@
   color: var(--onDark);
 }
 
-/* ---------- 11 · Team ---------- */
+/* ---------- 11 · Đội ngũ (style Judging Panel MoMo TechDay) ---------- */
+.pp-teamSection {
+  background: #ffffff;
+}
+.pp-teamHead h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--mag), var(--magHi));
+}
+.pp-peopleGrid {
+  margin-top: clamp(36px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 260px));
+  justify-content: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+.pp-person {
+  text-align: center;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+.pp-personStage {
+  position: relative;
+  height: 230px;
+  margin: 0 auto 16px;
+  max-width: 230px;
+  perspective: 800px;
+}
+.pp-personStage::before,
+.pp-personStage::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  aspect-ratio: 1 / 1;
+  height: auto;
+}
+.pp-personStage::before {
+  width: 56%;
+  right: 8%;
+  bottom: 0;
+  border-radius: 26.1%;
+  background: linear-gradient(150deg, #fa74a9 0%, #d82d8b 55%, #471027 100%);
+  box-shadow: 0 22px 38px -20px rgba(165, 0, 100, 0.55);
+}
+.pp-personStage::after {
+  width: 66%;
+  right: 8%;
+  bottom: 0;
+  border-radius: 22%;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(209, 88, 142, 0.35);
+}
+.pp-personCutout {
+  position: relative;
+  z-index: 1;
+  width: 84%;
+  height: 100%;
+  margin: 0 auto 0 4%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pp-personPhoto {
+  width: 100%;
+  height: auto;
+  max-height: 226px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 12px 20px rgba(71, 16, 39, 0.16));
+}
+.pp-personName {
+  font: 700 20px/1.25 var(--body);
+  color: var(--ink);
+  transition: color 0.3s ease;
+}
+.pp-personRole {
+  margin-top: 6px !important;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pp-person:hover .pp-personCutout {
+    transform: translateZ(40px) scale(1.09);
+  }
+  .pp-person:hover .pp-personName {
+    color: var(--mag);
+  }
+  .pp-peopleGrid:has(.pp-person:hover) .pp-person:not(:hover) {
+    opacity: 0.42;
+    filter: grayscale(1);
+  }
+}
+@media (max-width: 760px) {
+  .pp-peopleGrid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
+/* ---------- 12 · Footer ---------- */
 .pp-footer {
-  padding: 48px 0 32px;
+  padding: 28px 0;
   border-top: 1px solid var(--ruleD);
 }
-.pp-team {
-  display: grid;
-  grid-template-columns: auto repeat(3, minmax(0, 1fr));
-  gap: 24px 48px;
+.pp-footBarClean {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
   align-items: center;
 }
 .pp-teamLogo {
   display: flex;
   align-items: center;
-  gap: 14px;
-  font: 800 28px/1 var(--display);
+  gap: 12px;
+  font: 400 22px/1 var(--display);
   text-transform: uppercase;
-}
-.pp-member b {
-  display: block;
-  font-size: 18px;
-}
-.pp-member span {
-  display: block;
-  font-size: 14px;
-  color: var(--muteD);
-  margin-top: 4px;
 }
 .pp-footBar {
   margin-top: 36px;

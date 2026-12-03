@@ -74,6 +74,24 @@ const TIERS: Array<{ range: string; name: string; desc: string; tone: Tone; grow
   { range: "100", name: "Chặn", desc: "Danh sách đen", tone: "block", grow: 8 },
 ];
 
+const TEAM_MEMBERS = [
+  {
+    name: "Mai Xuân Sinh",
+    role: "Sản phẩm & Risk Engine",
+    photo: "/pitch/team/member-1.png",
+  },
+  {
+    name: "Nguyễn Duy Hoàng",
+    role: "Trải nghiệm cảnh báo & tích hợp",
+    photo: "/pitch/team/member-2.png",
+  },
+  {
+    name: "Trần Bùi Đạt Thành",
+    role: "AI chatbot & bảo mật AI",
+    photo: "/pitch/team/member-3.png",
+  },
+] as const;
+
 function Phone({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
   return (
     <div className={s.phone}>
@@ -756,28 +774,46 @@ export function PitchPage() {
           </div>
         </section>
 
-        {/* 11 · Team */}
-        <footer className={`${s.section} ${s.dark} ${s.footer}`}>
-          <div className={`${s.wrap} ${s.team}`} data-stagger="">
-            <div className={s.teamLogo}>
-              <Image src="/pitch/momo-logo.svg" alt="MoMo" width={44} height={44} unoptimized />
-              <span>VeryHuman</span>
+        {/* 11 · Đội ngũ thực hiện (style Judging Panel MoMo TechDay) */}
+        <section id="doi-ngu" className={`${s.section} ${s.teamSection}`} aria-labelledby="team-h">
+          <div className={s.wrap}>
+            <div className={s.teamHead} data-reveal="">
+              <Kicker>VeryHuman · MoMo Tech Contest 2026</Kicker>
+              <h2 id="team-h" className={s.h2}>
+                Đội ngũ thực hiện
+              </h2>
             </div>
-            <div className={s.member}>
-              <b>Mai Xuân Sinh</b>
-              <span>Sản phẩm & Risk Engine</span>
-            </div>
-            <div className={s.member}>
-              <b>Nguyễn Duy Hoàng</b>
-              <span>Trải nghiệm cảnh báo & tích hợp</span>
-            </div>
-            <div className={s.member}>
-              <b>Trần Bùi Đạt Thành</b>
-              <span>AI chatbot & bảo mật AI</span>
+
+            <div className={s.peopleGrid} data-stagger="">
+              {TEAM_MEMBERS.map((m) => (
+                <article key={m.name} className={s.person}>
+                  <div className={s.personStage}>
+                    <div className={s.personCutout}>
+                      <Image
+                        src={m.photo}
+                        alt={m.name}
+                        width={400}
+                        height={400}
+                        unoptimized
+                        className={s.personPhoto}
+                      />
+                    </div>
+                  </div>
+                  <h3 className={s.personName}>{m.name}</h3>
+                  <p className={s.personRole}>{m.role}</p>
+                </article>
+              ))}
             </div>
           </div>
-          <div className={`${s.wrap} ${s.footBar}`}>
-            <span>MoMo MIRA · MoMo Tech Contest 2026</span>
+        </section>
+
+        {/* 12 · Footer */}
+        <footer className={`${s.dark} ${s.footer}`}>
+          <div className={`${s.wrap} ${s.footBar} ${s.footBarClean}`}>
+            <div className={s.teamLogo}>
+              <Image src="/pitch/momo-logo.svg" alt="MoMo" width={36} height={36} unoptimized />
+              <span>MoMo MIRA · VeryHuman</span>
+            </div>
             <Link href={APP_HREF}>Dùng thử sản phẩm →</Link>
           </div>
         </footer>

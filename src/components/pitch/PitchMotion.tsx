@@ -16,6 +16,7 @@ export const PITCH_SECTIONS = [
   { id: "kiem-thu", label: "Kiểm thử" },
   { id: "lo-trinh", label: "Lộ trình" },
   { id: "dung-thu", label: "Dùng thử" },
+  { id: "doi-ngu", label: "Đội ngũ" },
 ] as const;
 
 const NAV_OFFSET = 60; // chiều cao thanh trên cùng
