@@ -605,7 +605,7 @@ export function PitchPage() {
                 </div>
                 <p className={s.limit} data-reveal="">
                   <b>Giới hạn</b>
-                  300 kịch bản do nhóm tự xây dựng, dữ liệu giả lập, chạy tự động cùng 95 bài kiểm thử trong{" "}
+                  300 kịch bản do nhóm tự xây dựng, dữ liệu giả lập, chạy tự động cùng 99 bài kiểm thử trong{" "}
                   <code>npm test</code>. Kết quả cho thấy engine làm đúng thiết kế, chưa phải độ chính xác trên giao dịch
                   thật. Thời gian đo trên laptop (Node 24, Intel i5-13420H).
                 </p>
@@ -631,7 +631,7 @@ export function PitchPage() {
                   <li>Nhận ra số lạ ngoài Danh bạ điện thoại</li>
                   <li>AI giải thích, chat, ra lệnh bằng giọng nói</li>
                   <li>Báo cáo lừa đảo từ cộng đồng</li>
-                  <li>95 bài kiểm thử tự động</li>
+                  <li>99 bài kiểm thử tự động</li>
                 </ul>
               </li>
               <li>

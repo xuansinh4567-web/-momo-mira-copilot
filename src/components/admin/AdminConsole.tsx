@@ -444,7 +444,7 @@ export function AdminConsole() {
               </div>
             </div>
             <Link
-              href="/"
+              href="/app"
               className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
             >
               <ArrowLeft className="size-3.5" />
@@ -519,7 +519,7 @@ export function AdminConsole() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
+              href="/app"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
             >
               <ArrowLeft className="size-3.5" />
