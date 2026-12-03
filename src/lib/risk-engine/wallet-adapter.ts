@@ -38,12 +38,48 @@ export function resolveWalletRecipientIntel(
   const recipientKey = buildRecipientKey(bankCode, cleanAcct);
   const extraCommunityReports = wallet.community_scam_reports?.[recipientKey] ?? 0;
 
+  const overrides = wallet.admin_intel_overrides ?? {};
+  const exactAdminOverride = overrides[recipientKey];
+  const fallbackAdminOverride =
+    exactAdminOverride ??
+    Object.entries(overrides).find(([overrideKey, overrideVal]) => {
+      const keyAcct = overrideKey.includes(':') ? overrideKey.split(':')[1] : '';
+      const valAcct = overrideVal.account_number
+        ? normalizeAccountNumber(overrideVal.account_number)
+        : '';
+      const sameAccount = (valAcct || keyAcct) === cleanAcct && cleanAcct.length >= 4;
+      if (!sameAccount) return false;
+      return (
+        overrideVal.external_intel_status === 'SIMO_BLACKLIST' ||
+        overrideVal.external_intel_status === 'SIMO_WATCHLIST' ||
+        (overrideVal.active_scam_reports ?? 0) > 0
+      );
+    })?.[1];
+
+  const applyOverride = (base: RecipientIntelProfile): RecipientIntelProfile => {
+    const ov = exactAdminOverride ?? fallbackAdminOverride;
+    if (!ov) {
+      return {
+        ...base,
+        active_scam_reports: base.active_scam_reports + extraCommunityReports,
+      };
+    }
+    const baseReports =
+      typeof ov.active_scam_reports === 'number'
+        ? ov.active_scam_reports
+        : base.active_scam_reports;
+    return {
+      ...base,
+      ...ov,
+      bank_or_wallet_code: bankCode,
+      account_number: cleanAcct,
+      active_scam_reports: baseReports + extraCommunityReports,
+    };
+  };
+
   const exactMatch = findRecipientIntel(bankCode, cleanAcct, intelPool);
   if (exactMatch) {
-    return {
-      ...exactMatch,
-      active_scam_reports: exactMatch.active_scam_reports + extraCommunityReports,
-    };
+    return applyOverride(exactMatch);
   }
 
   // Nếu người dùng nhập 1 STK nằm trong danh sách cảnh báo SIMO/Mule mà chọn nhầm ngân hàng trên form demo
@@ -53,15 +89,14 @@ export function resolveWalletRecipientIntel(
     (fallbackAlertMatch.external_intel_status !== 'CLEAN' ||
       fallbackAlertMatch.active_scam_reports > 0)
   ) {
-    return {
+    return applyOverride({
       ...fallbackAlertMatch,
       bank_or_wallet_code: bankCode,
       on_us_cashout_ratio_15m:
         params.channel === 'momo' ? (fallbackAlertMatch.on_us_cashout_ratio_15m ?? 0.92) : null,
       off_us_60m_volume_vnd:
         params.channel === 'bank' ? (fallbackAlertMatch.off_us_60m_volume_vnd ?? 25_000_000) : null,
-      active_scam_reports: fallbackAlertMatch.active_scam_reports + extraCommunityReports,
-    };
+    });
   }
 
   // Mặc định cho tài khoản lạ hoàn toàn người dùng tự gõ thử trên Simulator:
@@ -78,7 +113,7 @@ export function resolveWalletRecipientIntel(
       ? normalizeNoAccent(matchedPhoneContact.name).toUpperCase()
       : 'NGUYEN VAN LA';
 
-  return {
+  return applyOverride({
     bank_or_wallet_code: bankCode,
     account_number: cleanAcct,
     official_holder_name: fallbackHolderName,
@@ -89,12 +124,13 @@ export function resolveWalletRecipientIntel(
     momo_fan_in_60m: extraCommunityReports > 0 ? 2 : 0,
     on_us_cashout_ratio_15m: params.channel === 'momo' ? 0.0 : null,
     off_us_60m_volume_vnd: params.channel === 'bank' ? 0 : null,
-    active_scam_reports: extraCommunityReports,
+    active_scam_reports: 0,
     scam_archetype_hint: null,
-  };
+  });
 }
 
 export function resolveWalletTrustedKeys(wallet: WalletState): string[] {
+  const removed = new Set(wallet.removed_trusted_keys ?? []);
   const fromPhoneContacts = isContactsPermissionGranted(wallet)
     ? (wallet.phone_contacts ?? [])
         .map((contact) => normalizePhoneNumber(contact.phone))
@@ -103,7 +139,9 @@ export function resolveWalletTrustedKeys(wallet: WalletState): string[] {
     : [];
 
   if (wallet.trusted_keys) {
-    return Array.from(new Set([...wallet.trusted_keys, ...fromPhoneContacts]));
+    return Array.from(new Set([...wallet.trusted_keys, ...fromPhoneContacts])).filter(
+      (k) => !removed.has(k)
+    );
   }
 
   const fromContacts = wallet.recent_contacts.slice(0, 4).map((c) => {
@@ -111,7 +149,9 @@ export function resolveWalletTrustedKeys(wallet: WalletState): string[] {
     return buildRecipientKey(code, c.phone_or_account);
   });
 
-  return Array.from(new Set([...DEFAULT_USER_TRUSTED_KEYS, ...fromContacts, ...fromPhoneContacts]));
+  return Array.from(
+    new Set([...DEFAULT_USER_TRUSTED_KEYS, ...fromContacts, ...fromPhoneContacts])
+  ).filter((k) => !removed.has(k));
 }
 
 export function evaluateWalletTransfer(

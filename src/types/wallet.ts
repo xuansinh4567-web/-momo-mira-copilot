@@ -1,4 +1,9 @@
-import { V2ActionTier } from './mira';
+import { RecipientIntelProfile, V2ActionTier } from './mira';
+
+export type AdminIntelOverride = Partial<RecipientIntelProfile> & {
+  updated_at?: string;
+  blacklist_reason?: string;
+};
 
 export type AppLang = 'vi' | 'en';
 export type PhoneAppId = 'home' | 'momo' | 'contacts';
@@ -126,8 +131,12 @@ export interface WalletState {
   contacts_permission_status?: ContactsPermissionStatus;
   /** Danh sách khóa tin cậy `<BANK_OR_MOMO>:<ACCOUNT_NUMBER>` của người dùng */
   trusted_keys?: string[];
+  /** Các khóa tin cậy đã bị Admin gỡ bỏ khỏi Whitelist */
+  removed_trusted_keys?: string[];
   /** Bộ đếm báo cáo lừa đảo từ cộng đồng (Automated AI Crowd-Immunity) */
   community_scam_reports?: Record<string, number>;
+  /** Ghi đè hồ sơ rủi ro / Danh sách đen đồng bộ 2 chiều từ cổng Quản trị /admin */
+  admin_intel_overrides?: Record<string, AdminIntelOverride>;
   transactions: WalletTransaction[];
   pending_bills: ServiceBill[];
   vouchers: VoucherItem[];

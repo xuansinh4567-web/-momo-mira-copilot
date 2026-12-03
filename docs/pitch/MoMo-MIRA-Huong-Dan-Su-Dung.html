@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn sử dụng — MoMo MIRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    @font-face {
+      font-family: "Momo Trust Sans";
+      font-style: normal;
+      font-weight: 200 800;
+      font-display: swap;
+      src: url("../../public/pitch/fonts/momo-trust-sans-vietnamese.woff2") format("woff2");
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+    @font-face {
+      font-family: "Momo Trust Sans";
+      font-style: normal;
+      font-weight: 200 800;
+      font-display: swap;
+      src: url("../../public/pitch/fonts/momo-trust-sans-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+    }
+    @font-face {
+      font-family: "Momo Trust Display";
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("../../public/pitch/fonts/momo-trust-display-vietnamese.woff2") format("woff2");
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+    @font-face {
+      font-family: "Momo Trust Display";
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("../../public/pitch/fonts/momo-trust-display-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+    }
+
+    :root {
+      --plum: #210718;
+      --momo: #a50064;
+      --magenta: #d82d8b;
+      --rose-bg: #fff5fa;
+      --rose-border: #f8c8e2;
+      --ink: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --desk: #e9eef5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Momo Trust Sans", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--desk);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Thanh công cụ xem trước (tự ẩn khi In / Lưu PDF) */
+    .preview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+      font-size: 12.5px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-label {
+      font-weight: 700;
+      color: #f9a8d4;
+    }
+
+    .url-input {
+      width: 300px;
+      max-width: 72vw;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.28);
+    }
+
+    .fit-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .fit-pill.is-warn {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .print-tip {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .btn-print {
+      border: 0;
+      border-radius: 9px;
+      padding: 7px 14px;
+      background: linear-gradient(135deg, #a50064 0%, #d82d8b 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      filter: brightness(1.06);
+    }
+
+    .desk-stage {
+      display: flex;
+      justify-content: center;
+      padding: 18px 12px 32px;
+    }
+
+    /* Tờ A4 210mm x 297mm — thoáng, chữ lớn, dễ đọc */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm 11.5mm 9mm;
+      background:
+        radial-gradient(circle at 96% 2%, rgba(216, 45, 139, 0.07) 0%, transparent 28%),
+        #ffffff;
+      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 5.5mm;
+      overflow: hidden;
+    }
+
+    /* 1. HEADER */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: center;
+      border-radius: 16px;
+      padding: 15px 17px;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(236, 72, 153, 0.4) 0%, transparent 50%),
+        linear-gradient(130deg, #28081c 0%, #7d004c 55%, #c51678 100%);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 6px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffe8f5;
+    }
+
+    .hero h1 {
+      margin: 0 0 5px;
+      font-family: "Momo Trust Display", "Be Vietnam Pro", system-ui, sans-serif;
+      font-size: 20px;
+      line-height: 1.16;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 10.6px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .access-box {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .access-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .access-title {
+      font-size: 8.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--momo);
+    }
+
+    .access-pill {
+      font-size: 8.2px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .main-url {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      text-decoration: none;
+      word-break: break-all;
+      line-height: 1.25;
+      margin-bottom: 7px;
+    }
+
+    .main-url:hover {
+      color: var(--momo);
+      text-decoration: underline;
+    }
+
+    .quick-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .qlink-primary,
+    .qlink-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5.5px 8px;
+      border-radius: 8px;
+      font-size: 9.2px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .qlink-primary {
+      background: linear-gradient(135deg, #a50064 0%, #d82d8b 100%);
+      color: #ffffff;
+    }
+
+    .qlink-secondary {
+      background: var(--rose-bg);
+      color: var(--momo);
+      border: 1px solid var(--rose-border);
+    }
+
+    /* Section Header */
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-family: "Momo Trust Display", "Be Vietnam Pro", system-ui, sans-serif;
+      font-size: 12.2px;
+      font-weight: 800;
+      color: var(--momo);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .sec-title::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--rose-border), transparent);
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--momo);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* 2. CORE FEATURES + 2 CLEAR VISUAL PREVIEWS */
+    .core-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .feature-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .feature-card {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .feature-card.is-main {
+      border-color: var(--rose-border);
+      background: linear-gradient(180deg, #fff8fc 0%, #ffffff 100%);
+    }
+
+    .f-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+      color: var(--momo);
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 3px;
+      font-size: 11.4px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 10px;
+      line-height: 1.48;
+      color: var(--body);
+    }
+
+    .visual-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      padding: 9px;
+      border-radius: 13px;
+      border: 1px solid var(--rose-border);
+      background: linear-gradient(180deg, #fff6fb 0%, #ffffff 100%);
+    }
+
+    .shot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shot-frame {
+      width: 100%;
+      height: 244px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+      background: #0f172a;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shot-frame.confirm img {
+      object-position: center 48%;
+    }
+
+    .shot-frame.cooling img {
+      object-position: center 78%;
+    }
+
+    .shot-caption {
+      font-size: 9.2px;
+      line-height: 1.32;
+      color: var(--body);
+      text-align: center;
+    }
+
+    .shot-caption strong {
+      display: block;
+      color: var(--momo);
+      font-size: 9.5px;
+    }
+
+    /* 3. SCENARIO TABLE (CLEAN & SCANNABLE) */
+    .table-lead {
+      margin: 0 0 7px;
+      font-size: 10.2px;
+      color: var(--body);
+      line-height: 1.4;
+    }
+
+    table.sc-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 10px;
+    }
+
+    table.sc-table th {
+      background: var(--rose-bg);
+      color: var(--momo);
+      font-weight: 800;
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--rose-border);
+      font-size: 9.6px;
+    }
+
+    table.sc-table td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: middle;
+      line-height: 1.38;
+      color: var(--body);
+    }
+
+    table.sc-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 9.2px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .p-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+    .p-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .p-orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .p-fuchsia { background: #fdf4ff; color: #a21caf; border: 1px solid #f5d0fe; }
+    .p-dark { background: #0f172a; color: #ffffff; }
+    .p-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+    .result-strong {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .result-danger { color: #be123c; font-weight: 800; }
+    .result-warn { color: #b45309; font-weight: 800; }
+    .result-ok { color: #047857; font-weight: 800; }
+
+    /* 4. ACCOUNTS & ACCESS CARDS */
+    .account-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .info-card {
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .info-card h4 {
+      margin: 0 0 4px;
+      font-size: 10.6px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 9.8px;
+      line-height: 1.48;
+      color: var(--body);
+    }
+
+    code.inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.4px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    /* 5. FOOTER */
+    .footer-bar {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      background: var(--plum);
+      color: #f8d8ea;
+      font-size: 9.2px;
+      line-height: 1.4;
+    }
+
+    .footer-team {
+      text-align: right;
+      white-space: nowrap;
+      color: #ffffff;
+    }
+
+    .footer-team strong {
+      color: #f472b6;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .preview-toolbar {
+        display: none !important;
+      }
+
+      .desk-stage {
+        padding: 0;
+        display: block;
+      }
+
+      .a4-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Thanh công cụ xem trước — tự ẩn khi In / Lưu PDF -->
+  <div class="preview-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-label">Link Vercel sản phẩm:</span>
+      <input
+        id="vercelUrlInput"
+        class="url-input"
+        type="url"
+        placeholder="https://ten-web-cua-ban.vercel.app"
+        value="https://momo-mira-copilot.vercel.app"
+      />
+      <span id="fitStatus" class="fit-pill">Đang kiểm tra khung A4...</span>
+    </div>
+    <div class="toolbar-right">
+      <span class="print-tip">Dán link Vercel của bạn vào ô bên trái rồi bấm In (A4 · Lề None · Bật Background graphics)</span>
+      <button type="button" class="btn-print" onclick="window.print()">
+        In / Lưu PDF (1 trang A4)
+      </button>
+    </div>
+  </div>
+
+  <div class="desk-stage">
+    <main id="a4Sheet" class="a4-sheet">
+      <!-- HEADER -->
+      <header class="hero">
+        <div>
+          <div class="brand-row">
+            <svg class="brand-logo" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MoMo">
+              <path d="M0 12A12 12 0 0 1 12 0h48a12 12 0 0 1 12 12v48a12 12 0 0 1-12 12H12A12 12 0 0 1 0 60V12Z" fill="#A50064" />
+              <path d="M51.859 10c-6.22 0-11.353 5.035-11.353 11.353 0 6.22 5.035 11.353 11.353 11.353 6.22 0 11.353-5.034 11.353-11.353C63.212 15.133 58.177 10 51.86 10Zm0 16.19a4.845 4.845 0 0 1-4.837-4.837 4.845 4.845 0 0 1 4.837-4.837 4.845 4.845 0 0 1 4.837 4.837 4.845 4.845 0 0 1-4.837 4.838ZM28.758 10a8.636 8.636 0 0 0-5.134 1.678C22.242 10.592 20.464 10 18.49 10 13.752 10 10 13.85 10 18.49v14.216h6.516V18.49c0-1.086.888-1.875 1.876-1.875 1.085 0 1.875.888 1.875 1.875v14.216h6.516V18.49c0-1.086.889-1.875 1.876-1.875 1.086 0 1.876.888 1.876 1.875v14.216h6.515V18.59C37.248 13.85 33.496 10 28.758 10ZM51.859 37.643c-6.22 0-11.353 5.035-11.353 11.353 0 6.22 5.035 11.353 11.353 11.353 6.22 0 11.353-5.035 11.353-11.353A11.292 11.292 0 0 0 51.86 37.643Zm0 16.092a4.845 4.845 0 0 1-4.837-4.838 4.845 4.845 0 0 1 4.837-4.837 4.845 4.845 0 0 1 4.837 4.837c0 2.764-2.171 4.838-4.837 4.838ZM28.758 37.643a8.636 8.636 0 0 0-5.134 1.678c-1.382-1.086-3.16-1.678-5.134-1.678-4.738 0-8.49 3.85-8.49 8.49v14.216h6.516V46.034c0-1.086.888-1.876 1.876-1.876 1.085 0 1.875.889 1.875 1.876v14.217h6.516V46.034c0-1.086.889-1.876 1.876-1.876 1.086 0 1.876.889 1.876 1.876v14.217h6.515V46.133c.198-4.739-3.554-8.49-8.292-8.49Z" fill="#fff" />
+            </svg>
+            <span class="brand-badge">MoMo Tech Contest 2026 · Team VeryHuman</span>
+          </div>
+          <h1>Hướng dẫn sử dụng — MoMo MIRA</h1>
+          <p>
+            Trợ lý thanh toán AI &amp; Lá chắn chống lừa đảo trên Ví MoMo — cảnh báo rủi ro ngay trước khi người dùng xác nhận chuyển tiền.
+          </p>
+        </div>
+
+        <div class="access-box">
+          <div class="access-top">
+            <span class="access-title">Truy cập trực tuyến</span>
+            <span class="access-pill">Không cần đăng nhập ở Ví</span>
+          </div>
+          <a
+            id="mainProductLink"
+            class="main-url"
+            href="https://momo-mira-copilot.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            https://momo-mira-copilot.vercel.app
+          </a>
+          <div class="quick-links">
+            <a id="appSubLink" class="qlink-primary" href="https://momo-mira-copilot.vercel.app/app" target="_blank" rel="noopener noreferrer">
+              Mở Ví MoMo (/app)
+            </a>
+            <a id="adminSubLink" class="qlink-secondary" href="https://momo-mira-copilot.vercel.app/admin?f1=1" target="_blank" rel="noopener noreferrer">
+              Mở Quản trị (/admin)
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- MỤC 1: 3 CHỨC NĂNG CỐT LÕI + 2 ẢNH MINH HỌA RÕ NÉT -->
+      <section>
+        <h2 class="sec-title"><span class="sec-num">1</span> 3 Chức năng chính cần trải nghiệm</h2>
+        <div class="core-grid">
+          <div class="feature-stack">
+            <article class="feature-card is-main">
+              <span class="f-num">01</span>
+              <div>
+                <h3>Chống lừa đảo trước khi chuyển tiền (<code class="inline">/app</code>)</h3>
+                <p>
+                  Mở <strong>Chuyển tiền</strong>, chọn một tình huống mẫu hoặc tự nhập thông tin rồi bấm <strong>Tiếp tục</strong>. MIRA tự động kiểm tra tài khoản nhận, chỉ ra dấu hiệu giả mạo và khóa chờ 15 giây nếu rủi ro cao.
+                </p>
+              </div>
+            </article>
+
+            <article class="feature-card">
+              <span class="f-num">02</span>
+              <div>
+                <h3>Trợ lý AI thanh toán &amp; Quét tin nhắn lừa đảo (<code class="inline">/app</code>)</h3>
+                <p>
+                  Mở trợ lý <strong>MIRA</strong> để ra lệnh chuyển tiền tự nhiên (ví dụ: <em>"Chuyển 200k cho Đạt Thành"</em>), hỏi số dư, hoặc <strong>dán tin nhắn / đường link lạ</strong> để AI phân tích dấu hiệu lừa đảo.
+                </p>
+              </div>
+            </article>
+
+            <article class="feature-card">
+              <span class="f-num">03</span>
+              <div>
+                <h3>Báo cáo cộng đồng &amp; Quản trị rủi ro (<code class="inline">/admin</code>)</h3>
+                <p>
+                  Bấm <strong>Hủy &amp; báo cáo</strong> ở màn cảnh báo để ghi nhận tài khoản xấu. Bấm nút <strong>Quản trị Admin ↗</strong> ở góc trên bên phải để mở tab quản trị (tự động đăng nhập), xem báo cáo và thử thêm STK vào <strong>Danh sách đen</strong> — Ví sẽ chặn ngay.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="visual-pair">
+            <div class="shot">
+              <div class="shot-frame confirm">
+                <img src="../../public/pitch/confirm-police.jpg" alt="MIRA cảnh báo tài khoản cá nhân giả mạo cơ quan" />
+              </div>
+              <div class="shot-caption">
+                <strong>Cảnh báo trước khi bấm</strong>
+                Phát hiện tài khoản cá nhân giả cơ quan
+              </div>
+            </div>
+            <div class="shot">
+              <div class="shot-frame cooling">
+                <img src="../../public/pitch/cooling-police.jpg" alt="Khóa chờ 15 giây và nút Hủy báo cáo lừa đảo" />
+              </div>
+              <div class="shot-caption">
+                <strong>Khóa chờ 15s &amp; Báo cáo</strong>
+                Ngăn chuyển nhầm và cảnh báo cộng đồng
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MỤC 2: BẢNG 6 KỊCH BẢN THỬ NHANH -->
+      <section>
+        <h2 class="sec-title"><span class="sec-num">2</span> Thử nhanh 6 tình huống thực tế tại màn hình Chuyển tiền</h2>
+        <p class="table-lead">
+          Trong ứng dụng <strong>MoMo</strong> (<code class="inline">/app</code>) → vào <strong>Chuyển tiền</strong> → bấm sẵn 1 trong 6 nút mẫu để xem phản ứng của MIRA:
+        </p>
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <th style="width: 26%;">Nút thử nhanh</th>
+              <th style="width: 39%;">Tình huống giả lập</th>
+              <th style="width: 35%;">Kết quả MIRA xử lý</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill p-rose">Giả Công an (Không dấu)</span></td>
+              <td>Ghi tên cán bộ Công an nhưng chuyển vào tài khoản cá nhân</td>
+              <td><span class="result-danger">Cảnh báo Nguy hiểm</span> + hỏi xác minh lại</td>
+            </tr>
+            <tr>
+              <td><span class="pill p-amber">Giả Shipper GHTK</span></td>
+              <td>Giả tổng đài giao hàng yêu cầu chuyển phí hủy gói hội viên</td>
+              <td><span class="result-warn">Cảnh báo</span> tài khoản cá nhân giả tổ chức</td>
+            </tr>
+            <tr>
+              <td><span class="pill p-orange">Hack Zalo lệch CoP</span></td>
+              <td>Trùng số quen nhưng tên chủ tài khoản ngân hàng lại khác</td>
+              <td><span class="result-warn">Cảnh báo lệch tên</span> chủ tài khoản thật</td>
+            </tr>
+            <tr>
+              <td><span class="pill p-fuchsia">Ví Mule nhiệm vụ</span></td>
+              <td>Ví trung gian gom tiền làm nhiệm vụ TikTok nhận hoa hồng</td>
+              <td><span class="result-danger">Khóa chờ 15 giây</span> + Hủy &amp; báo cáo</td>
+            </tr>
+            <tr>
+              <td><span class="pill p-dark">Blacklist SIMO</span></td>
+              <td>Tài khoản đã nằm trong danh sách đen lừa đảo liên ngân hàng</td>
+              <td><span class="result-strong">Chặn cứng</span>, không cho phép chuyển</td>
+            </tr>
+            <tr>
+              <td><span class="pill p-green">Tên thật "Hải Quân" (Sạch)</span></td>
+              <td>Giao dịch thật có tên khai sinh trùng từ khóa quân đội</td>
+              <td><span class="result-ok">An toàn đi thẳng</span> (không báo nhầm)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- MỤC 3: TÀI KHOẢN DÙNG THỬ & KHÔI PHỤC -->
+      <section>
+        <h2 class="sec-title"><span class="sec-num">3</span> Tài khoản dùng thử &amp; Ghi chú</h2>
+        <div class="account-grid">
+          <div class="info-card">
+            <h4>Ứng dụng Ví MoMo (<code class="inline">/app</code>)</h4>
+            <p>
+              Không cần đăng nhập. Tài khoản mẫu <strong>Nguyễn Nhật Minh</strong> (<code class="inline">0903 886 789</code>) có sẵn <strong>5.250.000đ</strong>. Khi muốn đặt lại số dư ban đầu, vào mục <strong>Tôi → Khôi phục số dư &amp; dữ liệu Ví mẫu</strong>.
+            </p>
+          </div>
+          <div class="info-card">
+            <h4>Trang Quản trị Rủi ro (<code class="inline">/admin</code>)</h4>
+            <p>
+              Bấm nút <strong>Quản trị Admin ↗</strong> có sẵn trên trang chủ hoặc góc phải màn hình Ví để mở sang tab mới và tự động đăng nhập (hoặc nhập mã thủ công <code class="inline">MIRA-ADMIN-2026</code> cho 3 vai trò: <em>Security Admin, Risk Analyst, Support Agent</em>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer-bar">
+        <div>
+          Toàn bộ số dư, tài khoản và danh sách cảnh báo trong sản phẩm là <strong>dữ liệu giả lập</strong> phục vụ Ban Giám Khảo dùng thử trực tuyến (không phát sinh giao dịch thật).
+        </div>
+        <div class="footer-team">
+          <strong>Team VeryHuman</strong><br />
+          Mai Xuân Sinh · Nguyễn Duy Hoàng · Trần Bùi Đạt Thành
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('vercelUrlInput');
+      var mainLink = document.getElementById('mainProductLink');
+      var appLink = document.getElementById('appSubLink');
+      var adminLink = document.getElementById('adminSubLink');
+      var sheet = document.getElementById('a4Sheet');
+      var fitBadge = document.getElementById('fitStatus');
+
+      function normalizeBaseUrl(raw) {
+        var trimmed = (raw || '').trim().replace(/\/+$/, '');
+        if (!trimmed) return 'https://momo-mira-copilot.vercel.app';
+        if (!/^https?:\/\//i.test(trimmed)) return 'https://' + trimmed;
+        return trimmed;
+      }
+
+      function syncLinks() {
+        var base = normalizeBaseUrl(input.value);
+        mainLink.href = base;
+        mainLink.textContent = base;
+        appLink.href = base + '/app';
+        adminLink.href = base + '/admin?f1=1';
+      }
+
+      function checkA4Fit() {
+        if (!sheet || !fitBadge) return;
+        var diff = sheet.scrollHeight - sheet.clientHeight;
+        if (diff <= 2) {
+          fitBadge.textContent = 'Vừa khít 1 trang A4 (210×297mm)';
+          fitBadge.classList.remove('is-warn');
+        } else {
+          fitBadge.textContent = 'Đang dư ' + diff + 'px — cần thu gọn trước khi in';
+          fitBadge.classList.add('is-warn');
+        }
+      }
+
+      var savedUrl = '';
+      try {
+        savedUrl = localStorage.getItem('mira_hdsd_vercel_url') || '';
+      } catch (e) {}
+
+      if (savedUrl) {
+        input.value = savedUrl;
+      }
+
+      input.addEventListener('input', function () {
+        try {
+          localStorage.setItem('mira_hdsd_vercel_url', input.value);
+        } catch (e) {}
+        syncLinks();
+        checkA4Fit();
+      });
+
+      syncLinks();
+      window.addEventListener('load', checkA4Fit);
+      window.addEventListener('resize', checkA4Fit);
+      checkA4Fit();
+    })();
+  </script>
+</body>
+</html>

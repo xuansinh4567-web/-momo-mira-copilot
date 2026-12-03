@@ -145,9 +145,20 @@ export function PitchPage() {
               </a>
             ))}
           </nav>
-          <Link href={APP_HREF} className={s.navCta} data-magnet="">
-            Dùng thử
-          </Link>
+          <div className={s.navActions}>
+            <a
+              href="/admin?f1=1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={s.navAdmin}
+              title="Mở trang Quản trị Rủi ro (/admin) ở tab mới — tự động đăng nhập"
+            >
+              Quản trị Admin <span aria-hidden>↗</span>
+            </a>
+            <Link href={APP_HREF} className={s.navCta} data-magnet="">
+              Dùng thử
+            </Link>
+          </div>
         </div>
       </header>
 

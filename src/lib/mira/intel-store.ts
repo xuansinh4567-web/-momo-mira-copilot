@@ -400,8 +400,7 @@ class InMemoryIntelStore {
     const bankCode = normalizeBankOrWalletCode(bankOrWalletCode);
     const cleanAcct = normalizeAccountNumber(accountNumber);
     const key = buildRecipientKey(bankCode, cleanAcct);
-    const current = this.intelMap.get(key);
-    if (!current) return null;
+    const current = this.intelMap.get(key) ?? this.lookupRecipient(bankCode, cleanAcct);
 
     const now = new Date().toISOString();
     if (resolution === 'ESCALATE_BLACKLIST') {

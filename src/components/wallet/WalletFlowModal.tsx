@@ -858,10 +858,33 @@ function TransferFlow({
     return finalEval;
   };
 
-  const effectiveRiskEval = useMemo(
-    () => (riskEval ? applyDebugOverrideToEvaluation(riskEval, debugForm) : null),
-    [riskEval, debugForm]
-  );
+  const effectiveRiskEval = useMemo(() => {
+    if (!riskEval) return null;
+    const bankCode = channel === 'bank' ? bankName : 'MOMO';
+    const liveEval =
+      step === 'confirm' && recipientAccount.trim().length >= 6
+        ? evaluateWalletTransfer(wallet, {
+            channel,
+            bank_name: bankCode,
+            recipient_account: recipientAccount.trim(),
+            recipient_name: recipientName.trim(),
+            amount,
+            message: note.trim() || 'Chuyển tiền qua MoMo',
+          })
+        : riskEval;
+    return applyDebugOverrideToEvaluation(liveEval, debugForm);
+  }, [
+    riskEval,
+    step,
+    wallet,
+    channel,
+    bankName,
+    recipientAccount,
+    recipientName,
+    amount,
+    note,
+    debugForm,
+  ]);
 
   const didSyncInitialEvalRef = useRef(false);
   useEffect(() => {
@@ -1173,7 +1196,9 @@ function TransferFlow({
   const handleCancelAndReportScam = () => {
     setPopup(null);
     const code = channel === 'momo' ? 'MOMO' : normalizeBankOrWalletCode(bankName);
-    const key = buildRecipientKey(code, recipientAccount.trim());
+    const cleanAcct = recipientAccount.trim();
+    const key = buildRecipientKey(code, cleanAcct);
+    const nextCount = ((wallet.community_scam_reports ?? {})[key] ?? 0) + 1;
     onUpdateWallet((prev) => ({
       ...prev,
       community_scam_reports: {
@@ -1181,6 +1206,19 @@ function TransferFlow({
         [key]: ((prev.community_scam_reports ?? {})[key] ?? 0) + 1,
       },
     }));
+    void fetch('/api/mira/report-scam', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        actorRole: 'wallet_user',
+        userScopedActorId: wallet.profile.id,
+        bankOrWalletCode: code,
+        accountNumber: cleanAcct,
+        reasonHint:
+          note.trim() || recipientName.trim() || 'Báo cáo lừa đảo từ màn hình cảnh báo Ví MoMo',
+        idempotencyKey: `wallet_report:${key}:${nextCount}`,
+      }),
+    }).catch(() => {});
     setStep('input');
     setReportedBanner(
       `Đã hủy giao dịch an toàn & ghi nhận báo cáo lừa đảo cho mã ${key} để bảo vệ cộng đồng MoMo!`

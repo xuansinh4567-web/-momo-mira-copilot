@@ -180,6 +180,31 @@
 .pp-navLinks a:hover {
   color: var(--onDark);
 }
+.pp-navActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp-navAdmin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 229, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe8f5 !important;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.pp-navAdmin:hover {
+  background: rgba(216, 45, 139, 0.28);
+  border-color: rgba(255, 198, 229, 0.65);
+  color: #ffffff !important;
+}
 .pp-navCta {
   background: linear-gradient(135deg, var(--mag), var(--magDeep));
   color: #fff !important;
@@ -1159,7 +1184,7 @@
   .pp-navLinks {
     display: none;
   }
-  .pp-navCta {
+  .pp-navActions {
     margin-left: auto;
   }
   .pp-road {
@@ -1268,6 +1293,20 @@
 
 /* Bảng kịch bản: xếp dọc trên điện thoại */
 @media (max-width: 560px) {
+  .pp-navInner {
+    gap: 10px;
+  }
+  .pp-navActions {
+    gap: 6px;
+  }
+  .pp-navAdmin {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .pp-navCta {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
   .pp-tableDark thead {
     display: none;
   }
@@ -1434,7 +1473,7 @@ html:has(.pp-root) {
   .pp-navLinks {
     display: none;
   }
-  .pp-navCta {
+  .pp-navActions {
     margin-left: auto;
   }
 }

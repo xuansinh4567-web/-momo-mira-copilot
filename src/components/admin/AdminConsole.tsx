@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -25,6 +25,14 @@ import {
 } from 'lucide-react';
 import type { AdminIntelView, AdminWalletView } from '@/lib/admin/auth';
 import {
+  type AdminIntelPatchPayload,
+  type AdminIntelViewsBundle,
+  type AdminListActionPayload,
+  applyAdminIntelPatchToWallet,
+  applyAdminListActionToWallet,
+  mergeWalletSyncIntoAdminViews,
+} from '@/lib/admin/intel-sync';
+import {
   broadcastWalletState,
   loadWalletState,
   saveWalletState,
@@ -32,6 +40,7 @@ import {
 } from '@/lib/wallet-storage';
 import { cn } from '@/lib/utils';
 import type { AccountHolderType, ExternalIntelStatus } from '@/types/mira';
+import type { WalletState } from '@/types/wallet';
 import type {
   AuditEvent,
   BlacklistEntry,
@@ -154,9 +163,29 @@ export function AdminConsole() {
     window.setTimeout(() => setToast(null), 4000);
   };
 
+  const serverViewsRef = useRef<AdminIntelViewsBundle>({
+    intel: [],
+    blacklist: [],
+    whitelist: [],
+    scamReports: [],
+  });
+
+  const applyMergedIntelViews = useCallback(
+    (serverViews: AdminIntelViewsBundle, walletState: WalletState) => {
+      serverViewsRef.current = serverViews;
+      const merged = mergeWalletSyncIntoAdminViews(serverViews, walletState);
+      setIntelList(merged.intel);
+      setBlacklist(merged.blacklist);
+      setWhitelist(merged.whitelist);
+      setScamReports(merged.scamReports);
+    },
+    []
+  );
+
   const fetchAllData = useCallback(async (caps: Record<string, boolean>) => {
     setLoadingData(true);
     try {
+      const localWallet = loadWalletState();
       const [intelRes, walletRes] = await Promise.all([
         fetch('/api/admin/intel', { cache: 'no-store' }),
         fetch('/api/admin/wallet', { cache: 'no-store' }),
@@ -164,13 +193,17 @@ export function AdminConsole() {
 
       if (intelRes.ok) {
         const data = await intelRes.json();
-        setIntelList(data.intel ?? []);
-        setBlacklist(data.blacklist ?? []);
-        setWhitelist(data.whitelist ?? []);
-        setScamReports(data.scamReports ?? []);
+        applyMergedIntelViews(
+          {
+            intel: data.intel ?? [],
+            blacklist: data.blacklist ?? [],
+            whitelist: data.whitelist ?? [],
+            scamReports: data.scamReports ?? [],
+          },
+          localWallet
+        );
       }
 
-      const localWallet = loadWalletState();
       const syncRes = await fetch('/api/admin/wallet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -218,7 +251,7 @@ export function AdminConsole() {
     } finally {
       setLoadingData(false);
     }
-  }, []);
+  }, [applyMergedIntelViews]);
 
   const checkSession = useCallback(async () => {
     try {
@@ -278,6 +311,7 @@ export function AdminConsole() {
   useEffect(() => {
     if (!session) return;
     return subscribeWalletSync((nextWallet) => {
+      applyMergedIntelViews(serverViewsRef.current, nextWallet);
       void fetch('/api/admin/wallet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -307,7 +341,7 @@ export function AdminConsole() {
         })
         .catch(() => {});
     });
-  }, [session]);
+  }, [session, applyMergedIntelViews]);
 
   useEffect(() => {
     if (!editingIntel) return;
@@ -389,28 +423,30 @@ export function AdminConsole() {
     e.preventDefault();
     if (!editingIntel || !session) return;
 
+    const patchPayload: AdminIntelPatchPayload = {
+      bank_or_wallet_code: editingIntel.bank_or_wallet_code,
+      account_number: editingIntel.account_number,
+      official_holder_name: editingIntel.official_holder_name,
+      account_holder_type: editingIntel.account_holder_type,
+      is_verified_merchant: editingIntel.is_verified_merchant,
+      external_intel_status: editingIntel.external_intel_status,
+      momo_tenure_or_first_seen_days: Number(editingIntel.momo_tenure_or_first_seen_days),
+      momo_fan_in_60m: Number(editingIntel.momo_fan_in_60m),
+      on_us_cashout_ratio_15m:
+        editingIntel.on_us_cashout_ratio_15m === ''
+          ? null
+          : Number(editingIntel.on_us_cashout_ratio_15m),
+      off_us_60m_volume_vnd:
+        editingIntel.off_us_60m_volume_vnd === ''
+          ? null
+          : Number(editingIntel.off_us_60m_volume_vnd),
+      scam_archetype_hint: editingIntel.scam_archetype_hint.trim() || null,
+    };
+
     const res = await fetch('/api/admin/intel', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        bank_or_wallet_code: editingIntel.bank_or_wallet_code,
-        account_number: editingIntel.account_number,
-        official_holder_name: editingIntel.official_holder_name,
-        account_holder_type: editingIntel.account_holder_type,
-        is_verified_merchant: editingIntel.is_verified_merchant,
-        external_intel_status: editingIntel.external_intel_status,
-        momo_tenure_or_first_seen_days: Number(editingIntel.momo_tenure_or_first_seen_days),
-        momo_fan_in_60m: Number(editingIntel.momo_fan_in_60m),
-        on_us_cashout_ratio_15m:
-          editingIntel.on_us_cashout_ratio_15m === ''
-            ? null
-            : Number(editingIntel.on_us_cashout_ratio_15m),
-        off_us_60m_volume_vnd:
-          editingIntel.off_us_60m_volume_vnd === ''
-            ? null
-            : Number(editingIntel.off_us_60m_volume_vnd),
-        scam_archetype_hint: editingIntel.scam_archetype_hint.trim() || null,
-      }),
+      body: JSON.stringify(patchPayload),
     });
 
     const data = await res.json();
@@ -419,8 +455,12 @@ export function AdminConsole() {
       return;
     }
 
+    const synced = applyAdminIntelPatchToWallet(loadWalletState(), patchPayload);
+    saveWalletState(synced);
+    broadcastWalletState(synced);
+
     setEditingIntel(null);
-    showToast('ok', `Đã lưu hồ sơ ${data.item.recipient_key}`);
+    showToast('ok', `Đã lưu hồ sơ ${data.item.recipient_key} & đồng bộ sang App Ví.`);
     await fetchAllData(session.capabilities);
   };
 
@@ -469,7 +509,21 @@ export function AdminConsole() {
       showToast('err', data.error ?? 'Thao tác thất bại.');
       return;
     }
-    showToast('ok', successMsg);
+
+    const synced = applyAdminListActionToWallet(
+      loadWalletState(),
+      payload as AdminListActionPayload
+    );
+    saveWalletState(synced);
+    broadcastWalletState(synced);
+
+    if (payload.action === 'add_blacklist') {
+      setNewBlacklist((prev) => ({ ...prev, account: '', reason: '' }));
+    } else if (payload.action === 'add_whitelist') {
+      setNewWhitelist((prev) => ({ ...prev, account: '' }));
+    }
+
+    showToast('ok', `${successMsg} (đã đồng bộ sang App Ví)`);
     await fetchAllData(session.capabilities);
   };
 
