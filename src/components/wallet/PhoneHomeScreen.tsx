@@ -9,16 +9,19 @@ import { IosHomeIndicator } from './IosHomeIndicator';
 interface PhoneHomeScreenProps {
   lang: AppLang;
   wallet: WalletState;
-  onOpenApp: (app: Exclude<PhoneAppId, 'home'>) => void;
+  onOpenApp: (app: Exclude<PhoneAppId, 'home'>, originEl?: HTMLElement | null) => void;
 }
 
-function ContactsAppIcon() {
+export function ContactsAppIcon({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 64 64"
-      className="size-[62px] overflow-hidden rounded-[14px] shadow-[0_3px_8px_rgba(0,0,0,0.2)]"
+      className={cn(
+        'size-[62px] overflow-hidden rounded-[14px] shadow-[0_3px_8px_rgba(0,0,0,0.2)]',
+        className
+      )}
     >
       <path fill="#E8E5DF" d="M0 0h64v64H0z" />
       <path fill="#D4D1CB" d="M5 0h1v64H5zM54 0h2v64h-2z" />
@@ -32,13 +35,16 @@ function ContactsAppIcon() {
   );
 }
 
-function MoMoAppIcon() {
+export function MoMoAppIcon({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 64 64"
-      className="size-[62px] overflow-hidden rounded-[14px] shadow-[0_3px_8px_rgba(0,0,0,0.2)]"
+      className={cn(
+        'size-[62px] overflow-hidden rounded-[14px] shadow-[0_3px_8px_rgba(0,0,0,0.2)]',
+        className
+      )}
     >
       <path fill="#A50064" d="M0 0h64v64H0z" />
       <g fill="white">
@@ -140,10 +146,16 @@ export function PhoneHomeScreen({ lang, wallet, onOpenApp }: PhoneHomeScreenProp
         <div className="grid grid-cols-4 gap-x-3 gap-y-4 px-1 pt-2">
           <button
             type="button"
-            onClick={() => onOpenApp('contacts')}
-            className="group flex cursor-pointer flex-col items-center gap-1.5 transition active:scale-95"
+            onClick={(e) =>
+              onOpenApp('contacts', e.currentTarget.querySelector<HTMLElement>('[data-phone-app-icon]'))
+            }
+            className="group flex cursor-pointer flex-col items-center gap-1.5 transition duration-150 ease-out active:scale-[0.88] active:brightness-75"
           >
-            <div className="relative transition-transform group-hover:-translate-y-0.5">
+            <div
+              data-phone-app-icon="contacts"
+              data-phone-icon-slot="grid"
+              className="relative transition-transform duration-150 group-hover:-translate-y-0.5"
+            >
               <ContactsAppIcon />
               <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900/90 px-1 text-[10px] font-extrabold text-white ring-2 ring-white/40">
                 {contactCount}
@@ -156,10 +168,16 @@ export function PhoneHomeScreen({ lang, wallet, onOpenApp }: PhoneHomeScreenProp
 
           <button
             type="button"
-            onClick={() => onOpenApp('momo')}
-            className="group flex cursor-pointer flex-col items-center gap-1.5 transition active:scale-95"
+            onClick={(e) =>
+              onOpenApp('momo', e.currentTarget.querySelector<HTMLElement>('[data-phone-app-icon]'))
+            }
+            className="group flex cursor-pointer flex-col items-center gap-1.5 transition duration-150 ease-out active:scale-[0.88] active:brightness-75"
           >
-            <div className="relative transition-transform group-hover:-translate-y-0.5">
+            <div
+              data-phone-app-icon="momo"
+              data-phone-icon-slot="grid"
+              className="relative transition-transform duration-150 group-hover:-translate-y-0.5"
+            >
               <MoMoAppIcon />
             </div>
             <span className="text-[11.5px] font-semibold tracking-tight text-white drop-shadow-xs">
@@ -179,19 +197,27 @@ export function PhoneHomeScreen({ lang, wallet, onOpenApp }: PhoneHomeScreenProp
         <div className="flex w-full items-center justify-center gap-6 rounded-[28px] border border-white/20 bg-white/15 px-5 py-3 shadow-lg backdrop-blur-xl">
           <button
             type="button"
-            onClick={() => onOpenApp('contacts')}
+            onClick={(e) =>
+              onOpenApp('contacts', e.currentTarget.querySelector<HTMLElement>('[data-phone-app-icon]'))
+            }
             aria-label={isEn ? 'Open Contacts app' : 'Mở ứng dụng Danh Bạ'}
-            className="cursor-pointer transition hover:scale-105 active:scale-95"
+            className="cursor-pointer transition duration-150 ease-out hover:scale-105 active:scale-[0.88] active:brightness-75"
           >
-            <ContactsAppIcon />
+            <span data-phone-app-icon="contacts" data-phone-icon-slot="dock" className="block">
+              <ContactsAppIcon />
+            </span>
           </button>
           <button
             type="button"
-            onClick={() => onOpenApp('momo')}
+            onClick={(e) =>
+              onOpenApp('momo', e.currentTarget.querySelector<HTMLElement>('[data-phone-app-icon]'))
+            }
             aria-label={isEn ? 'Open MoMo app' : 'Mở ứng dụng MoMo'}
-            className="cursor-pointer transition hover:scale-105 active:scale-95"
+            className="cursor-pointer transition duration-150 ease-out hover:scale-105 active:scale-[0.88] active:brightness-75"
           >
-            <MoMoAppIcon />
+            <span data-phone-app-icon="momo" data-phone-icon-slot="dock" className="block">
+              <MoMoAppIcon />
+            </span>
           </button>
         </div>
 

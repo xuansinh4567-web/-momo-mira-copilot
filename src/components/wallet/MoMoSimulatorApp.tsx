@@ -36,7 +36,7 @@ import { OffersTab } from './OffersTab';
 import { HistoryTab } from './HistoryTab';
 import { ProfileTab } from './ProfileTab';
 import { WalletFlowModal } from './WalletFlowModal';
-import { PhoneHomeScreen } from './PhoneHomeScreen';
+import { ContactsAppIcon, MoMoAppIcon, PhoneHomeScreen } from './PhoneHomeScreen';
 import { PhoneContactsApp } from './PhoneContactsApp';
 import { IosHomeIndicator } from './IosHomeIndicator';
 import {
@@ -66,6 +66,35 @@ const DEFAULT_ORB_POS: OrbPoint = {
   x: PHONE_SCREEN_W - ORB_SIZE - 14,
   y: PHONE_BODY_H - ORB_HEIGHT - MIRA_ORB_NAV_CLEARANCE,
 };
+
+const IOS_APP_OPEN_MS = 380;
+const IOS_APP_CLOSE_MS = 350;
+const IOS_APP_SWITCH_MS = 340;
+
+const DEFAULT_APP_ICON_ORIGINS: Record<Exclude<PhoneAppId, 'home'>, OrbPoint> = {
+  contacts: { x: 64, y: 316 },
+  momo: { x: 158, y: 316 },
+};
+
+type PhoneTransitionPhase =
+  | { kind: 'idle' }
+  | {
+      kind: 'opening';
+      app: Exclude<PhoneAppId, 'home'>;
+      originX: number;
+      originY: number;
+    }
+  | {
+      kind: 'closing';
+      app: Exclude<PhoneAppId, 'home'>;
+      originX: number;
+      originY: number;
+    }
+  | {
+      kind: 'switching';
+      fromApp: Exclude<PhoneAppId, 'home'>;
+      toApp: Exclude<PhoneAppId, 'home'>;
+    };
 
 function formatGreetingName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -99,6 +128,7 @@ function setNativeInputValue(input: HTMLInputElement | HTMLTextAreaElement, next
 export function MoMoSimulatorApp() {
   const [wallet, setWallet] = useState<WalletState>(() => createDefaultWalletState());
   const [activePhoneApp, setActivePhoneApp] = useState<PhoneAppId>('home');
+  const [phoneTransition, setPhoneTransition] = useState<PhoneTransitionPhase>({ kind: 'idle' });
   const [activeTab, setActiveTab] = useState<WalletTab>('home');
   const [lang, setLang] = useState<AppLang>('vi');
   const [hideBalance, setHideBalance] = useState(false);
@@ -147,6 +177,11 @@ export function MoMoSimulatorApp() {
   const orbHoldReadyTimerRef = useRef<number | null>(null);
   const orbDropTimerRef = useRef<number | null>(null);
   const orbSnapTimerRef = useRef<number | null>(null);
+  const phoneTransitionTimerRef = useRef<number | null>(null);
+  const appIconCentersRef = useRef<Record<Exclude<PhoneAppId, 'home'>, OrbPoint>>({
+    ...DEFAULT_APP_ICON_ORIGINS,
+  });
+  const lastLaunchOriginRef = useRef<Partial<Record<Exclude<PhoneAppId, 'home'>, OrbPoint>>>({});
   const pendingSnapFromRef = useRef<OrbPoint | null>(null);
   const carryTiltRafRef = useRef<number | null>(null);
   const dragStateRef = useRef<{
@@ -233,6 +268,9 @@ export function MoMoSimulatorApp() {
       }
       if (orbSnapTimerRef.current !== null) {
         window.clearTimeout(orbSnapTimerRef.current);
+      }
+      if (phoneTransitionTimerRef.current !== null) {
+        window.clearTimeout(phoneTransitionTimerRef.current);
       }
       if (carryTiltRafRef.current !== null) {
         window.cancelAnimationFrame(carryTiltRafRef.current);
@@ -511,14 +549,119 @@ export function MoMoSimulatorApp() {
     }));
   };
 
+  const clearPhoneTransitionTimer = () => {
+    if (phoneTransitionTimerRef.current !== null) {
+      window.clearTimeout(phoneTransitionTimerRef.current);
+      phoneTransitionTimerRef.current = null;
+    }
+  };
+
+  const getLocalCenterInBody = (el: HTMLElement | null): OrbPoint | null => {
+    const bodyEl = appBodyRef.current;
+    if (!bodyEl || !el) return null;
+    const bodyRect = bodyEl.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (bodyRect.width <= 0 || elRect.width <= 0) return null;
+    const scaleRatio = bodyEl.offsetWidth > 0 ? bodyRect.width / bodyEl.offsetWidth : 1;
+    return {
+      x: Math.round((elRect.left - bodyRect.left + elRect.width / 2) / scaleRatio),
+      y: Math.round((elRect.top - bodyRect.top + elRect.height / 2) / scaleRatio),
+    };
+  };
+
+  useLayoutEffect(() => {
+    if (activePhoneApp !== 'home' || !appBodyRef.current) return;
+    (['contacts', 'momo'] as const).forEach((appId) => {
+      const iconEl = appBodyRef.current?.querySelector<HTMLElement>(
+        `[data-phone-app-icon="${appId}"][data-phone-icon-slot="grid"]`
+      );
+      const pt = getLocalCenterInBody(iconEl ?? null);
+      if (pt) {
+        appIconCentersRef.current[appId] = pt;
+      }
+    });
+  }, [activePhoneApp, viewport]);
+
+  const openPhoneApp = (
+    targetApp: Exclude<PhoneAppId, 'home'>,
+    originEl?: HTMLElement | null
+  ) => {
+    handleDismissKeyboard();
+    clearPhoneTransitionTimer();
+
+    if (activePhoneApp === targetApp && phoneTransition.kind !== 'closing') {
+      return;
+    }
+
+    if (activePhoneApp !== 'home' && activePhoneApp !== targetApp) {
+      const fromApp = activePhoneApp;
+      setPhoneTransition({ kind: 'switching', fromApp, toApp: targetApp });
+      setActivePhoneApp(targetApp);
+      phoneTransitionTimerRef.current = window.setTimeout(() => {
+        setPhoneTransition({ kind: 'idle' });
+        phoneTransitionTimerRef.current = null;
+      }, IOS_APP_SWITCH_MS);
+      return;
+    }
+
+    const origin =
+      getLocalCenterInBody(originEl ?? null) ??
+      appIconCentersRef.current[targetApp] ??
+      DEFAULT_APP_ICON_ORIGINS[targetApp];
+    lastLaunchOriginRef.current[targetApp] = origin;
+
+    setPhoneTransition({
+      kind: 'opening',
+      app: targetApp,
+      originX: origin.x,
+      originY: origin.y,
+    });
+    setActivePhoneApp(targetApp);
+    phoneTransitionTimerRef.current = window.setTimeout(() => {
+      setPhoneTransition({ kind: 'idle' });
+      phoneTransitionTimerRef.current = null;
+    }, IOS_APP_OPEN_MS);
+  };
+
   const goToPhoneHome = () => {
-    closeFlow({ immediate: true });
-    closeMira({ immediate: true });
-    setActivePhoneApp('home');
+    if (phoneTransition.kind === 'closing') return;
+    handleDismissKeyboard();
+    resolveFaceIdAuth(false);
+    setFaceIdActive(false);
+
+    if (activePhoneApp === 'home') {
+      clearPhoneTransitionTimer();
+      setPhoneTransition({ kind: 'idle' });
+      return;
+    }
+
+    clearPhoneTransitionTimer();
+    const closingApp = activePhoneApp;
+    const origin =
+      lastLaunchOriginRef.current[closingApp] ??
+      appIconCentersRef.current[closingApp] ??
+      DEFAULT_APP_ICON_ORIGINS[closingApp];
+
+    setPhoneTransition({
+      kind: 'closing',
+      app: closingApp,
+      originX: origin.x,
+      originY: origin.y,
+    });
+
+    phoneTransitionTimerRef.current = window.setTimeout(() => {
+      closeFlow({ immediate: true });
+      closeMira({ immediate: true });
+      setActivePhoneApp('home');
+      setPhoneTransition({ kind: 'idle' });
+      phoneTransitionTimerRef.current = null;
+    }, IOS_APP_CLOSE_MS);
   };
 
   const handleResetWallet = () => {
     clearOrbHoldTimers();
+    clearPhoneTransitionTimer();
+    setPhoneTransition({ kind: 'idle' });
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -823,11 +966,61 @@ export function MoMoSimulatorApp() {
       ? '368px 20px'
       : `${Math.round(orbPos.x + ORB_SIZE / 2)}px ${Math.round(orbPos.y + ORB_SIZE / 2)}px`;
 
-  const isPhoneHome = activePhoneApp === 'home';
+  const visualPhoneApp: PhoneAppId =
+    phoneTransition.kind === 'opening'
+      ? phoneTransition.app
+      : phoneTransition.kind === 'closing'
+        ? 'home'
+        : phoneTransition.kind === 'switching'
+          ? phoneTransition.toApp
+          : activePhoneApp;
+  const isPhoneHome = visualPhoneApp === 'home';
+  const showHomeLayer =
+    activePhoneApp === 'home' ||
+    phoneTransition.kind === 'opening' ||
+    phoneTransition.kind === 'closing';
+  const showContactsLayer =
+    activePhoneApp === 'contacts' ||
+    (phoneTransition.kind === 'switching' && phoneTransition.fromApp === 'contacts');
+  const contactsSwitchingOut =
+    phoneTransition.kind === 'switching' && phoneTransition.fromApp === 'contacts';
+  const contactsAnimClass =
+    phoneTransition.kind === 'opening' && phoneTransition.app === 'contacts'
+      ? 'pointer-events-none ios-app-open-spring'
+      : phoneTransition.kind === 'closing' && phoneTransition.app === 'contacts'
+        ? 'pointer-events-none ios-app-close-spring'
+        : contactsSwitchingOut
+          ? 'pointer-events-none ios-app-switch-out'
+          : '';
+  const contactsOriginStyle =
+    (phoneTransition.kind === 'opening' || phoneTransition.kind === 'closing') &&
+    phoneTransition.app === 'contacts'
+      ? ({
+          '--ios-origin-x': `${phoneTransition.originX}px`,
+          '--ios-origin-y': `${phoneTransition.originY}px`,
+        } as React.CSSProperties)
+      : undefined;
+  const momoAnimClass =
+    phoneTransition.kind === 'opening' && phoneTransition.app === 'momo'
+      ? 'pointer-events-none ios-app-open-spring'
+      : phoneTransition.kind === 'closing' && phoneTransition.app === 'momo'
+        ? 'pointer-events-none ios-app-close-spring'
+        : phoneTransition.kind === 'switching' && phoneTransition.toApp === 'momo'
+          ? 'pointer-events-none ios-app-switch-in'
+          : '';
+  const momoOriginStyle =
+    (phoneTransition.kind === 'opening' || phoneTransition.kind === 'closing') &&
+    phoneTransition.app === 'momo'
+      ? ({
+          '--ios-origin-x': `${phoneTransition.originX}px`,
+          '--ios-origin-y': `${phoneTransition.originY}px`,
+        } as React.CSSProperties)
+      : undefined;
+
   const statusBarBg =
-    activePhoneApp === 'home'
+    visualPhoneApp === 'home'
       ? 'bg-transparent text-white'
-      : activePhoneApp === 'contacts'
+      : visualPhoneApp === 'contacts'
         ? 'bg-[#F2F2F7] text-slate-950'
         : miraOpen && !miraClosing
           ? 'bg-[#FDF5FB] text-slate-950'
@@ -897,7 +1090,7 @@ export function MoMoSimulatorApp() {
           {/* Màn hình chính bên trong khung iPhone */}
           <div
             className={cn(
-              'relative flex flex-1 flex-col overflow-hidden',
+              'relative flex flex-1 flex-col overflow-hidden transition-colors duration-300',
               isPhoneHome ? 'bg-[#171E3E]' : 'bg-[#F5F6FA]',
               viewport.isMobile ? 'h-full w-full' : 'rounded-[46px]'
             )}
@@ -915,7 +1108,7 @@ export function MoMoSimulatorApp() {
             {/* iOS Status Bar + Dynamic Island giống iPhone 17 Pro Max */}
             <header
               className={cn(
-                'relative z-20 flex shrink-0 items-center justify-between px-6 pb-2 pt-2.5 text-[12px] font-bold',
+                'relative z-20 flex shrink-0 items-center justify-between px-6 pb-2 pt-2.5 text-[12px] font-bold transition-colors duration-300',
                 statusBarBg
               )}
             >
@@ -954,45 +1147,107 @@ export function MoMoSimulatorApp() {
 
             {/* Vùng nội dung ứng dụng + Modal + MIRA Chat (tự co lên khi bàn phím iOS bật) */}
             <div ref={appBodyRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-              {activePhoneApp === 'home' && (
-                <PhoneHomeScreen
-                  lang={lang}
-                  wallet={wallet}
-                  onOpenApp={(app) => {
-                    handleDismissKeyboard();
-                    setActivePhoneApp(app);
-                  }}
-                />
+              {showHomeLayer && (
+                <div
+                  key="phone-layer-home"
+                  aria-hidden={activePhoneApp !== 'home' ? true : undefined}
+                  className={cn(
+                    'flex min-h-0 flex-col',
+                    activePhoneApp === 'home' && phoneTransition.kind === 'idle'
+                      ? 'relative flex-1'
+                      : 'pointer-events-none absolute inset-0 z-0',
+                    phoneTransition.kind === 'opening' && 'ios-home-background-open',
+                    phoneTransition.kind === 'closing' && 'ios-home-background-close'
+                  )}
+                >
+                  <PhoneHomeScreen
+                    lang={lang}
+                    wallet={wallet}
+                    onOpenApp={(app, originEl) => openPhoneApp(app, originEl)}
+                  />
+                </div>
               )}
 
-              {activePhoneApp === 'contacts' && (
-                <PhoneContactsApp
-                  lang={lang}
-                  wallet={wallet}
-                  onUpdateWallet={handleUpdateWallet}
-                  onGoHome={goToPhoneHome}
-                  onTransferViaMoMo={(contact) => {
-                    handleDismissKeyboard();
-                    setActivePhoneApp('momo');
-                    setActiveTab('home');
-                    openFlow({
-                      type: 'transfer',
-                      mode: 'momo',
-                      prefillRecipient: {
-                        id: contact.id,
-                        name: contact.name,
-                        phone_or_account: contact.phone,
-                        channel: 'Ví MoMo',
-                        avatar_bg: contact.avatar_color ?? 'bg-sky-500 text-white',
-                        initials: contact.name.slice(0, 2).toUpperCase(),
-                      },
-                    });
-                  }}
-                />
+              {showContactsLayer && (
+                <div
+                  key="phone-layer-contacts"
+                  aria-hidden={contactsSwitchingOut ? true : undefined}
+                  className={cn(
+                    'flex min-h-0 flex-col overflow-hidden bg-[#F2F2F7]',
+                    contactsSwitchingOut
+                      ? 'absolute inset-0 z-0'
+                      : phoneTransition.kind !== 'idle'
+                        ? 'absolute inset-0 z-10'
+                        : 'relative flex-1',
+                    contactsAnimClass
+                  )}
+                  style={contactsOriginStyle}
+                >
+                  {((phoneTransition.kind === 'opening' && phoneTransition.app === 'contacts') ||
+                    (phoneTransition.kind === 'closing' && phoneTransition.app === 'contacts')) && (
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        'pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-[#E8E5DF]',
+                        phoneTransition.kind === 'opening'
+                          ? 'ios-app-splash-out'
+                          : 'ios-app-splash-in'
+                      )}
+                    >
+                      <ContactsAppIcon className="size-40 rounded-none shadow-none" />
+                    </div>
+                  )}
+                  <PhoneContactsApp
+                    lang={lang}
+                    wallet={wallet}
+                    onUpdateWallet={handleUpdateWallet}
+                    onGoHome={goToPhoneHome}
+                    onTransferViaMoMo={(contact) => {
+                      openPhoneApp('momo');
+                      setActiveTab('home');
+                      openFlow({
+                        type: 'transfer',
+                        mode: 'momo',
+                        prefillRecipient: {
+                          id: contact.id,
+                          name: contact.name,
+                          phone_or_account: contact.phone,
+                          channel: 'Ví MoMo',
+                          avatar_bg: contact.avatar_color ?? 'bg-sky-500 text-white',
+                          initials: contact.name.slice(0, 2).toUpperCase(),
+                        },
+                      });
+                    }}
+                  />
+                </div>
               )}
 
               {activePhoneApp === 'momo' && (
-                <>
+                <div
+                  key="phone-layer-momo"
+                  className={cn(
+                    'flex min-h-0 flex-col overflow-hidden bg-[#F5F6FA]',
+                    phoneTransition.kind !== 'idle'
+                      ? 'absolute inset-0 z-10'
+                      : 'relative flex-1',
+                    momoAnimClass
+                  )}
+                  style={momoOriginStyle}
+                >
+                  {((phoneTransition.kind === 'opening' && phoneTransition.app === 'momo') ||
+                    (phoneTransition.kind === 'closing' && phoneTransition.app === 'momo')) && (
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        'pointer-events-none absolute inset-0 z-[60] flex items-center justify-center bg-[#A50064]',
+                        phoneTransition.kind === 'opening'
+                          ? 'ios-app-splash-out'
+                          : 'ios-app-splash-in'
+                      )}
+                    >
+                      <MoMoAppIcon className="size-40 rounded-none shadow-none" />
+                    </div>
+                  )}
                   {/* Nội dung 4 Tab chính */}
               <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
                 <div key={activeTab} className="mira-step-in min-h-full">
@@ -1375,7 +1630,7 @@ export function MoMoSimulatorApp() {
                   />
                 </div>
               )}
-                </>
+                </div>
               )}
             </div>
 
@@ -1436,7 +1691,7 @@ export function MoMoSimulatorApp() {
           onFormChange={setDebugForm}
           externalResult={liveDebugResult}
           onFillToPhone={(f) => {
-            setActivePhoneApp('momo');
+            openPhoneApp('momo');
             closeMira({ immediate: true });
             openFlow({
               type: 'transfer',

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { shouldSkipPitchIntro } from "@/lib/pitch-transition-state";
 
 /** Các section chính, theo thứ tự trên trang (id phải khớp với PitchPage). */
 export const PITCH_SECTIONS = [
@@ -41,9 +42,9 @@ export function PitchMotion() {
   const [progress, setProgress] = useState(0);
   const [railProgress, setRailProgress] = useState(0);
   const [introState, setIntroState] = useState<"in" | "out" | "gone">(() =>
-    prefersReducedMotion() ? "gone" : "in",
+    prefersReducedMotion() || shouldSkipPitchIntro() ? "gone" : "in",
   );
-  const [curtainReady, setCurtainReady] = useState(() => prefersReducedMotion());
+  const [curtainReady, setCurtainReady] = useState(() => prefersReducedMotion() || shouldSkipPitchIntro());
 
   // Phím tắt ẩn F1 để mở cổng Admin Risk Ops (/admin) và tự động đăng nhập.
   useEffect(() => {
@@ -57,9 +58,9 @@ export function PitchMotion() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [router]);
 
-  // Rèm mở đầu lướt lên mỗi lần tải trang; chỉ kích hoạt animation sau khi rèm kéo hết.
+  // Rèm mở đầu lướt lên mỗi lần tải trang; bỏ qua nếu vừa chuyển cảnh mượt từ /app quay về.
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (curtainReady) return;
     const outTimer = window.setTimeout(() => setIntroState("out"), 820);
     const readyTimer = window.setTimeout(() => setCurtainReady(true), 1520);
     const goneTimer = window.setTimeout(() => setIntroState("gone"), 1780);
@@ -68,7 +69,7 @@ export function PitchMotion() {
       window.clearTimeout(readyTimer);
       window.clearTimeout(goneTimer);
     };
-  }, []);
+  }, [curtainReady]);
 
   // Cuộn mượt cho mọi link nội trang trong trang pitch.
   useEffect(() => {

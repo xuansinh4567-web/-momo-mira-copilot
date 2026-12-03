@@ -102,19 +102,19 @@ const FAILURE_LABELS: Array<{ key: keyof MiraDebugFailureSimulation; label: stri
 const DECISION_LABEL_VI: Record<string, { title: string; cls: string }> = {
   block: {
     title: 'CHẶN CỨNG (HARD-BLOCK)',
-    cls: 'border-rose-500/70 bg-rose-950/60 text-rose-100',
+    cls: 'border-rose-200 bg-rose-50 text-rose-900',
   },
   delay: {
     title: 'TẠM HOÃN 15 GIÂY XÁC MINH',
-    cls: 'border-amber-500/70 bg-amber-950/50 text-amber-100',
+    cls: 'border-amber-200 bg-amber-50 text-amber-900',
   },
   warn: {
     title: 'CẢNH BÁO NGƯỜI DÙNG',
-    cls: 'border-yellow-500/60 bg-yellow-950/40 text-yellow-100',
+    cls: 'border-yellow-200 bg-yellow-50 text-yellow-900',
   },
   allow: {
     title: 'CHO PHÉP GIAO DỊCH',
-    cls: 'border-emerald-500/60 bg-emerald-950/45 text-emerald-100',
+    cls: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   },
 };
 
@@ -379,21 +379,30 @@ export function MiraDebugPanel({
       aria-label="Bảng giả lập kiểm thử MIRA"
       className="pointer-events-none fixed inset-0 z-[9999] flex flex-col justify-between gap-3 p-3 xl:flex-row xl:items-stretch"
     >
-      {/* CÁNH TRÁI: Cấu hình kịch bản & thông số giả lập */}
-      <div className="mira-wing-left-in pointer-events-auto flex max-h-[46vh] w-full flex-col overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
+      {/* CÁNH TRÁI: Cấu hình kịch bản & thông số giả lập (Pastel MoMo Pink Wave) */}
+      <div className="mira-wing-left-in pointer-events-auto relative flex max-h-[46vh] w-full flex-col overflow-hidden rounded-[24px] border border-[#F0C6DF] bg-gradient-to-b from-[#FCE9F3] via-[#FBF1F7] to-[#F3EDF3] text-slate-900 shadow-[0_24px_60px_-15px_rgba(165,0,100,0.14)] backdrop-blur-xl xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
+        <MoMoPinkWaveBackdrop />
         {/* Header Cánh Trái */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-slate-950/90 px-3.5 py-2.5">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#F3D0E4]/85 bg-white/55 px-4 py-2.5 backdrop-blur-sm">
           <div className="flex items-center gap-2">
-            <Bug className="size-4 text-amber-400" />
-            <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] font-extrabold tracking-wide text-amber-300 ring-1 ring-amber-400/50">
-              DEBUG MODE
+            <span className="flex size-7 items-center justify-center rounded-xl bg-white text-[#A50064] ring-1 ring-[#F3C6DF] shadow-2xs">
+              <Bug className="size-3.5" />
             </span>
-            <h2 className="text-xs font-bold text-white">Giả lập tình huống</h2>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-xs font-extrabold tracking-tight text-slate-900">
+                  Giả lập tình huống
+                </h2>
+                <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide text-amber-700 ring-1 ring-amber-200">
+                  DEBUG
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 rounded-lg border border-pink-500/40 bg-pink-500/15 px-2.5 py-1 text-[11px] font-bold text-pink-300 transition hover:bg-pink-500/25"
+              href="/admin?f1=1"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#ECC2DA] bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-[#A50064] shadow-2xs transition hover:bg-pink-50"
               title="Mở cổng quản trị nội bộ /admin"
             >
               <ShieldCheck className="size-3.5" />
@@ -401,7 +410,7 @@ export function MiraDebugPanel({
             </Link>
             {onFillToPhone && (
               <ActionBtn
-                label="Điền vào Điện thoại"
+                label="Điền vào ĐT"
                 icon={Smartphone}
                 onClick={() => onFillToPhone(form)}
                 tone="pink"
@@ -419,8 +428,8 @@ export function MiraDebugPanel({
         </div>
 
         {/* Chọn nhanh kịch bản mẫu */}
-        <div className="border-b border-slate-800 bg-slate-900 px-3.5 py-2">
-          <label className="mb-1 block text-[11px] font-semibold text-slate-400">
+        <div className="relative z-10 border-b border-[#F3D0E4]/75 bg-white/45 px-4 py-2.5 backdrop-blur-xs">
+          <label className="mb-1 block text-[11px] font-bold text-slate-600">
             Chọn nhanh kịch bản mẫu (21 tình huống)
           </label>
           <select
@@ -430,7 +439,7 @@ export function MiraDebugPanel({
               const val = e.target.value;
               if (val !== 'custom') handleSelectPreset(val as MiraDebugPresetId);
             }}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs font-semibold text-amber-300 focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-[#EBC2DA] bg-white/95 px-3 py-2 text-xs font-bold text-[#A50064] shadow-2xs transition focus:border-[#D82D8B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-100"
           >
             {MIRA_DEBUG_PRESET_LIST.map((p) => (
               <option key={p.id} value={p.id}>
@@ -441,27 +450,29 @@ export function MiraDebugPanel({
           </select>
         </div>
 
-        {/* Thanh Tab điều hướng gọn gàng */}
-        <div className="grid grid-cols-3 gap-1 border-b border-slate-800 bg-slate-950/60 p-1.5">
-          <TabBtn
-            active={leftTab === 'scenarios'}
-            onClick={() => setLeftTab('scenarios')}
-            label={`Tấn công & Lỗi${activeAttackCount + activeFailureCount > 0 ? ` (${activeAttackCount + activeFailureCount})` : ''}`}
-          />
-          <TabBtn
-            active={leftTab === 'parties'}
-            onClick={() => setLeftTab('parties')}
-            label="Người gửi & Nhận"
-          />
-          <TabBtn
-            active={leftTab === 'transfer'}
-            onClick={() => setLeftTab('transfer')}
-            label="Giao dịch & Tin nhắn"
-          />
+        {/* Thanh Tab Segmented Control kiểu Apple */}
+        <div className="relative z-10 border-b border-[#F3D0E4]/70 bg-white/40 px-3.5 py-2 backdrop-blur-xs">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F4DFEC]/80 p-1">
+            <TabBtn
+              active={leftTab === 'scenarios'}
+              onClick={() => setLeftTab('scenarios')}
+              label={`Tấn công & Lỗi${activeAttackCount + activeFailureCount > 0 ? ` (${activeAttackCount + activeFailureCount})` : ''}`}
+            />
+            <TabBtn
+              active={leftTab === 'parties'}
+              onClick={() => setLeftTab('parties')}
+              label="Người gửi & Nhận"
+            />
+            <TabBtn
+              active={leftTab === 'transfer'}
+              onClick={() => setLeftTab('transfer')}
+              label="Giao dịch & Tin nhắn"
+            />
+          </div>
         </div>
 
         {/* Nội dung Tab Cánh Trái */}
-        <div className="flex-1 space-y-3 overflow-y-auto p-3.5">
+        <div className="no-scrollbar relative z-10 flex-1 space-y-3 overflow-y-auto p-3.5">
           {leftTab === 'scenarios' && (
             <>
               <SectionCard title="Mô phỏng lỗi hệ thống" badge="TỰ ĐỘNG CHẶN / DỰ PHÒNG">
@@ -818,28 +829,33 @@ export function MiraDebugPanel({
       {/* KHOẢNG TRỐNG Ở GIỮA: Dành trọn cho iPhone Simulator */}
       <div aria-hidden="true" className="pointer-events-none hidden shrink-0 xl:block xl:w-[446px]" />
 
-      {/* CÁNH PHẢI: Nút chạy kiểm tra & Kết quả trực quan Tiếng Việt */}
-      <div className="mira-wing-right-in pointer-events-auto flex max-h-[46vh] w-full flex-col overflow-hidden rounded-2xl border border-sky-500/40 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
+      {/* CÁNH PHẢI: Nút chạy kiểm tra & Kết quả trực quan (Pastel MoMo Pink Wave) */}
+      <div className="mira-wing-right-in pointer-events-auto relative flex max-h-[46vh] w-full flex-col overflow-hidden rounded-[24px] border border-[#F0C6DF] bg-gradient-to-b from-[#FCE9F3] via-[#FBF1F7] to-[#F3EDF3] text-slate-900 shadow-[0_24px_60px_-15px_rgba(165,0,100,0.14)] backdrop-blur-xl xl:max-h-none xl:w-[calc((100vw-470px)/2)] xl:min-w-[350px] xl:max-w-[550px]">
+        <MoMoPinkWaveBackdrop />
         {/* Header Cánh Phải */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-slate-950/90 px-3.5 py-2.5">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#F3D0E4]/85 bg-white/55 px-4 py-2.5 backdrop-blur-sm">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-4 text-sky-400" />
-            <h2 className="text-xs font-bold text-white">Kết quả kiểm tra &amp; Thao tác</h2>
-            <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
-              Phím F1 / Esc
+            <span className="flex size-7 items-center justify-center rounded-xl bg-white text-[#A50064] ring-1 ring-[#F3C6DF] shadow-2xs">
+              <ShieldAlert className="size-3.5" />
+            </span>
+            <h2 className="text-xs font-extrabold tracking-tight text-slate-900">
+              Kết quả kiểm tra &amp; Thao tác
+            </h2>
+            <span className="rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-[#F3D0E4]">
+              F1 / Esc
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#ECC2DA] bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-white hover:text-[#A50064] cursor-pointer"
           >
             <X className="size-3.5" /> Đóng
           </button>
         </div>
 
         {/* Thanh nút thao tác Tiếng Việt */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 bg-slate-900 px-3.5 py-2">
+        <div className="relative z-10 flex flex-wrap items-center gap-1.5 border-b border-[#F3D0E4]/75 bg-white/45 px-4 py-2.5 backdrop-blur-xs">
           <ActionBtn
             label="Kiểm tra chuyển tiền"
             icon={ShieldAlert}
@@ -886,18 +902,19 @@ export function MiraDebugPanel({
 
         {/* Thanh trạng thái / Xác nhận ghi đè */}
         {(statusMsg.text || overwritePrompt) && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/70 px-3.5 py-1.5 text-xs">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#F3D0E4]/75 bg-white/70 px-4 py-2 text-xs backdrop-blur-xs">
             <div className="flex items-center gap-2">
-              {statusMsg.type === 'loading' && <Loader2 className="size-3.5 animate-spin text-sky-400" />}
-              {statusMsg.type === 'success' && <CheckCircle2 className="size-3.5 text-emerald-400" />}
-              {statusMsg.type === 'error' && <AlertTriangle className="size-3.5 text-rose-400" />}
+              {statusMsg.type === 'loading' && <Loader2 className="size-3.5 animate-spin text-sky-600" />}
+              {statusMsg.type === 'success' && <CheckCircle2 className="size-3.5 text-emerald-600" />}
+              {statusMsg.type === 'error' && <AlertTriangle className="size-3.5 text-rose-600" />}
               <span
                 className={cn(
+                  'font-medium',
                   statusMsg.type === 'error'
-                    ? 'text-rose-300'
+                    ? 'text-rose-700'
                     : statusMsg.type === 'success'
-                      ? 'text-emerald-300'
-                      : 'text-slate-300'
+                      ? 'text-emerald-700'
+                      : 'text-slate-600'
                 )}
               >
                 {statusMsg.text}
@@ -908,14 +925,14 @@ export function MiraDebugPanel({
                 <button
                   type="button"
                   onClick={() => handleSaveParameters(true)}
-                  className="inline-flex items-center gap-1 rounded bg-amber-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-amber-500 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs hover:bg-amber-600 cursor-pointer"
                 >
                   <Download className="size-3" /> Xác nhận ghi đè
                 </button>
                 <button
                   type="button"
                   onClick={() => setOverwritePrompt(false)}
-                  className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300 cursor-pointer"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -925,14 +942,17 @@ export function MiraDebugPanel({
         )}
 
         {/* Nội dung kết quả Cánh Phải */}
-        <div className="flex-1 space-y-3 overflow-y-auto p-3.5">
+        <div className="no-scrollbar relative z-10 flex-1 space-y-3 overflow-y-auto p-3.5">
           {!result ? (
-            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-6 text-center text-xs text-slate-400">
-              <p className="font-semibold text-slate-200">Chưa có kết quả kiểm tra</p>
+            <div className="rounded-2xl border border-dashed border-[#E6B8D3] bg-white/90 p-6 text-center text-xs text-slate-600 shadow-2xs">
+              <div className="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-2xl bg-pink-50 text-[#D82D8B] ring-1 ring-pink-200/80">
+                <ShieldCheck className="size-5" />
+              </div>
+              <p className="text-[13px] font-extrabold text-slate-800">Chưa có kết quả kiểm tra</p>
               <p className="mt-1.5 leading-relaxed">
                 Hãy chọn kịch bản hoặc bật cờ lỗi ở bên trái, sau đó bấm{' '}
-                <strong className="text-pink-400">Điền vào Điện thoại</strong> hoặc{' '}
-                <strong className="text-pink-400">Kiểm tra chuyển tiền</strong>.
+                <strong className="text-[#A50064]">Điền vào ĐT</strong> hoặc{' '}
+                <strong className="text-[#A50064]">Kiểm tra chuyển tiền</strong>.
               </p>
             </div>
           ) : (
@@ -940,31 +960,31 @@ export function MiraDebugPanel({
               {/* 1. Thẻ quyết định chính */}
               <div
                 className={cn(
-                  'rounded-xl border p-3',
-                  DECISION_LABEL_VI[result.finalDecision]?.cls ?? 'border-slate-700 bg-slate-950'
+                  'rounded-2xl border p-3.5 shadow-2xs',
+                  DECISION_LABEL_VI[result.finalDecision]?.cls ?? 'border-slate-200 bg-white text-slate-900'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold tracking-wide">
                     {DECISION_LABEL_VI[result.finalDecision]?.title ?? result.finalDecision}
                   </span>
-                  <span className="rounded-full bg-black/30 px-2 py-0.5 text-[11px] font-bold">
+                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-800 ring-1 ring-black/5">
                     Điểm rủi ro: {result.riskScoreAfter}/100
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] opacity-95">{result.decisionReason}</p>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed opacity-90">{result.decisionReason}</p>
                 {/* Thanh tiến trình điểm rủi ro */}
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/40">
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
                   <div
                     className={cn(
                       'h-full rounded-full transition-all',
                       result.riskScoreAfter >= 85
-                        ? 'bg-rose-400'
+                        ? 'bg-rose-500'
                         : result.riskScoreAfter >= 60
-                          ? 'bg-amber-400'
+                          ? 'bg-amber-500'
                           : result.riskScoreAfter >= 30
-                            ? 'bg-yellow-300'
-                            : 'bg-emerald-400'
+                            ? 'bg-yellow-500'
+                            : 'bg-emerald-500'
                     )}
                     style={{ width: `${Math.max(4, Math.min(100, result.riskScoreAfter))}%` }}
                   />
@@ -972,7 +992,7 @@ export function MiraDebugPanel({
               </div>
 
               {/* 2. Thông số xử lý trực quan */}
-              <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-950 p-3 text-[11px]">
+              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/90 bg-white p-3.5 text-[11px] shadow-2xs">
                 <MetaRow label="Mã truy vết" value={result.traceId} />
                 <MetaRow label="Tốc độ xử lý" value={`${result.deterministicLatencyMs} ms`} />
                 <MetaRow label="Mô hình AI" value={result.modelSelected === 'none' ? 'Không dùng AI' : result.modelSelected} />
@@ -982,18 +1002,18 @@ export function MiraDebugPanel({
               </div>
 
               {/* 3. Luật đã kích hoạt & Dự phòng */}
-              <div className="rounded-xl border border-sky-500/30 bg-sky-950/20 p-3">
-                <div className="mb-1.5 text-[11px] font-bold text-sky-300">
+              <div className="rounded-2xl border border-sky-200 bg-sky-50/75 p-3.5">
+                <div className="mb-1.5 text-[11px] font-extrabold text-sky-800">
                   Luật đã kích hoạt ({result.triggeredRules.length})
                 </div>
                 {result.triggeredRules.length === 0 ? (
-                  <p className="text-[11px] text-slate-400">Không có luật rủi ro nào bị kích hoạt.</p>
+                  <p className="text-[11px] text-slate-600">Không có luật rủi ro nào bị kích hoạt.</p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {result.triggeredRules.map((rule) => (
                       <span
                         key={rule}
-                        className="rounded-md bg-sky-900/50 px-2 py-0.5 font-mono text-[10px] text-sky-200 ring-1 ring-sky-500/30"
+                        className="rounded-lg bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-800 ring-1 ring-sky-200"
                       >
                         {rule}
                       </span>
@@ -1003,15 +1023,15 @@ export function MiraDebugPanel({
               </div>
 
               {result.fallbackUsed && (
-                <div className="rounded-xl border border-orange-500/40 bg-orange-950/30 p-3 text-[11px] text-orange-200">
-                  <div className="font-bold text-orange-300">Chế độ dự phòng đang kích hoạt</div>
+                <div className="rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-[11px] text-orange-900">
+                  <div className="font-extrabold text-orange-800">Chế độ dự phòng đang kích hoạt</div>
                   <p className="mt-1">{result.trustBuckets.fallbackResult.output ?? result.fallbackUsed}</p>
                 </div>
               )}
 
               {result.trustBuckets.llmGeneratedContent && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-950/25 p-3 text-[11px] text-amber-100">
-                  <div className="font-bold text-amber-300">
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-[11px] text-amber-950">
+                  <div className="font-extrabold text-amber-800">
                     Giải thích từ AI ({result.trustBuckets.llmGeneratedContent.model})
                   </div>
                   <p className="mt-1 leading-relaxed">{result.trustBuckets.llmGeneratedContent.text}</p>
@@ -1019,17 +1039,17 @@ export function MiraDebugPanel({
               )}
 
               {/* 4. Nút mở rộng xem JSON chi tiết cho Dev/QA */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950">
+              <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setShowRawJson((prev) => !prev)}
-                  className="flex w-full items-center justify-between px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white cursor-pointer"
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-[11px] font-bold text-slate-700 hover:text-slate-950 cursor-pointer"
                 >
                   <span>Xem dữ liệu kỹ thuật chi tiết (JSON)</span>
                   {showRawJson ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
                 </button>
                 {showRawJson && (
-                  <div className="space-y-2 border-t border-slate-800 p-3">
+                  <div className="space-y-2 border-t border-slate-200 p-3.5">
                     <BucketBox
                       title="Dữ liệu mô phỏng"
                       tone="purple"
@@ -1056,6 +1076,31 @@ export function MiraDebugPanel({
   );
 }
 
+function MoMoPinkWaveBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#FAD9EA] via-[#FCEBF4] to-transparent"
+    >
+      <svg
+        viewBox="0 0 260 150"
+        className="absolute right-0 top-0 h-40 w-64 opacity-85"
+        fill="none"
+      >
+        {[0, 12, 24, 36, 48, 60, 72].map((offset) => (
+          <path
+            key={offset}
+            d={`M${75 + offset * 1.4} -14 Q${160 + offset} ${46 + offset * 0.6} 276 ${22 + offset * 1.35}`}
+            stroke="#F4B2D7"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 function TabBtn({
   active,
   onClick,
@@ -1072,8 +1117,8 @@ function TabBtn({
       className={cn(
         'rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer',
         active
-          ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/50'
-          : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+          ? 'bg-white text-[#A50064] shadow-xs ring-1 ring-[#ECC3DB]'
+          : 'text-slate-600 hover:text-slate-900'
       )}
     >
       {label}
@@ -1093,27 +1138,27 @@ function TogglePill({
   onClick: () => void;
 }) {
   const activeMap: Record<string, string> = {
-    rose: 'border-rose-500/70 bg-rose-500/20 text-rose-200',
-    amber: 'border-amber-500/70 bg-amber-500/20 text-amber-200',
-    emerald: 'border-emerald-500/70 bg-emerald-500/20 text-emerald-200',
-    orange: 'border-orange-500/70 bg-orange-500/20 text-orange-200',
+    rose: 'border-rose-300 bg-rose-50 text-rose-800 shadow-2xs',
+    amber: 'border-amber-300 bg-amber-50 text-amber-900 shadow-2xs',
+    emerald: 'border-emerald-300 bg-emerald-50 text-emerald-800 shadow-2xs',
+    orange: 'border-orange-300 bg-orange-50 text-orange-800 shadow-2xs',
   };
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-[11px] font-semibold transition cursor-pointer',
+        'flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-[11px] font-semibold transition cursor-pointer',
         active
           ? activeMap[tone]
-          : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+          : 'border-[#EFE0EA] bg-[#FDF9FC] text-slate-700 hover:border-[#E5B8D2] hover:bg-white hover:text-slate-900'
       )}
     >
       <span>{label}</span>
       <span
         className={cn(
           'size-2.5 shrink-0 rounded-full',
-          active ? 'bg-current shadow-[0_0_6px_currentColor]' : 'bg-slate-700'
+          active ? 'bg-current shadow-[0_0_6px_currentColor]' : 'bg-[#DFC9D7]'
         )}
       />
     </button>
@@ -1134,11 +1179,12 @@ function ActionBtn({
   tone?: 'slate' | 'pink' | 'blue' | 'amber' | 'emerald';
 }) {
   const toneCls: Record<string, string> = {
-    slate: 'bg-slate-800 hover:bg-slate-700 text-slate-200',
-    pink: 'bg-[#D82D8B] hover:bg-[#b82274] text-white',
-    blue: 'bg-sky-600 hover:bg-sky-500 text-white',
-    amber: 'bg-amber-600 hover:bg-amber-500 text-white',
-    emerald: 'bg-emerald-600 hover:bg-emerald-500 text-white',
+    slate:
+      'border border-[#E9D1E0] bg-white/95 hover:bg-pink-50/70 text-slate-700 shadow-2xs',
+    pink: 'bg-[#D82D8B] hover:bg-[#b82274] text-white shadow-xs',
+    blue: 'bg-sky-600 hover:bg-sky-500 text-white shadow-xs',
+    amber: 'bg-amber-500 hover:bg-amber-600 text-white shadow-xs',
+    emerald: 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs',
   };
   return (
     <button
@@ -1146,7 +1192,7 @@ function ActionBtn({
       disabled={loading}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-50 cursor-pointer',
+        'inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-50 cursor-pointer',
         toneCls[tone]
       )}
     >
@@ -1166,10 +1212,10 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="text-xs font-bold text-slate-200">{title}</h3>
-        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
+    <div className="rounded-2xl border border-[#F0D3E4] bg-white/95 p-3.5 shadow-[0_3px_12px_rgba(165,0,100,0.04)]">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-extrabold text-slate-800">{title}</h3>
+        <span className="rounded-full bg-[#FDF2F8] px-2 py-0.5 text-[9.5px] font-bold text-[#A50064]/80 ring-1 ring-[#F6D5E8]">
           {badge}
         </span>
       </div>
@@ -1189,12 +1235,12 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-medium text-slate-400">{label}</span>
+      <span className="mb-1 block text-[11px] font-semibold text-slate-600">{label}</span>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs text-slate-900 transition focus:border-[#D82D8B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-100"
       />
     </label>
   );
@@ -1211,12 +1257,12 @@ function NumberField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-medium text-slate-400">{label}</span>
+      <span className="mb-1 block text-[11px] font-semibold text-slate-600">{label}</span>
       <input
         type="number"
         value={Number.isFinite(value) ? value : 0}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs text-slate-900 transition focus:border-[#D82D8B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-100"
       />
     </label>
   );
@@ -1235,11 +1281,11 @@ function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-medium text-slate-400">{label}</span>
+      <span className="mb-1 block text-[11px] font-semibold text-slate-600">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs text-slate-900 transition focus:border-[#D82D8B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-100"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -1254,8 +1300,8 @@ function SelectField({
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="truncate">
-      <span className="text-slate-400">{label}: </span>
-      <span className="font-mono text-slate-100">{value}</span>
+      <span className="text-slate-500">{label}: </span>
+      <span className="font-mono font-semibold text-slate-900">{value}</span>
     </div>
   );
 }
@@ -1270,13 +1316,13 @@ function BucketBox({
   content: string;
 }) {
   const toneMap: Record<string, string> = {
-    purple: 'border-purple-500/40 bg-purple-950/20 text-purple-200',
-    emerald: 'border-emerald-500/40 bg-emerald-950/20 text-emerald-200',
-    blue: 'border-sky-500/40 bg-sky-950/20 text-sky-200',
+    purple: 'border-purple-200 bg-purple-50 text-purple-950',
+    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-950',
+    blue: 'border-sky-200 bg-sky-50 text-sky-950',
   };
   return (
-    <div className={cn('rounded-lg border p-2', toneMap[tone])}>
-      <div className="mb-1 text-[10px] font-bold uppercase tracking-wide">{title}</div>
+    <div className={cn('rounded-xl border p-2.5', toneMap[tone])}>
+      <div className="mb-1 text-[10px] font-extrabold uppercase tracking-wide">{title}</div>
       <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px]">
         {content}
       </pre>

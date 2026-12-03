@@ -3,25 +3,33 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowDownLeft,
   ArrowDownToLine,
+  ArrowLeft,
   ArrowUpFromLine,
-  ArrowUpRight,
-  BadgeCheck,
   BookUser,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  CircleDollarSign,
   CreditCard,
   Droplets,
+  Eye,
+  EyeOff,
+  Headphones,
+  Home,
   Landmark,
+  Lock,
   PiggyBank,
   QrCode,
-  Receipt,
   ScanFace,
   ScanLine,
+  Share2,
   ShieldBan,
   Smartphone,
   Sparkles,
   Tag,
+  Ticket,
   Wallet,
   X,
   Zap,
@@ -190,7 +198,10 @@ export function WalletFlowModal({
       />
       <div
         className={cn(
-          'flex max-h-[90%] flex-col overflow-hidden rounded-t-[28px] bg-[#F5F6FA] shadow-2xl',
+          'flex flex-col overflow-hidden rounded-t-[28px] bg-[#F5F6FA] shadow-2xl',
+          activeFlow.type === 'transfer' || activeFlow.type === 'receipt'
+            ? 'max-h-[94%]'
+            : 'max-h-[90%]',
           isClosing ? 'mira-sheet-out' : 'mira-sheet-in'
         )}
       >
@@ -300,7 +311,7 @@ function WalletFlowContent({
       return <LuckyBagFlow wallet={wallet} onClose={onClose} onCommit={commitTransaction} />;
     case 'receipt': {
       const tx = wallet.transactions.find((item) => item.id === activeFlow.txId);
-      return <ReceiptView tx={tx} onClose={onClose} />;
+      return <ReceiptView tx={tx} wallet={wallet} onClose={onClose} />;
     }
   }
 }
@@ -678,6 +689,14 @@ function BankFundFlow({
 /* Flow 3: Transfer (MoMo / Bank + Confirm step)                              */
 /* -------------------------------------------------------------------------- */
 
+function computeReferenceCode(seed: string): string {
+  let hash = 59862547;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) % 900_000_000;
+  }
+  return `159${String(hash + 100_000_000).slice(0, 9)}`;
+}
+
 function TransferFlow({
   initialMode,
   initialStep,
@@ -736,6 +755,10 @@ function TransferFlow({
   );
   const [reportedBanner, setReportedBanner] = useState('');
   const [isVerifyingFaceId, setIsVerifyingFaceId] = useState(false);
+  const [hideSourceBalance, setHideSourceBalance] = useState(false);
+  const [showVoucherDrawer, setShowVoucherDrawer] = useState(false);
+  const [selectedVoucherId, setSelectedVoucherId] = useState<string | null>(null);
+  const [showAllSources, setShowAllSources] = useState(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -896,6 +919,31 @@ function TransferFlow({
     // resolveIntel đọc trực tiếp các state liệt kê bên dưới
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveRiskEval, recipientAccount, recipientName, amount, wallet, channel, bankName, note]);
+
+  const referenceCode = useMemo(
+    () => computeReferenceCode(`${channel}|${bankName}|${recipientAccount.trim()}|${amount}`),
+    [channel, bankName, recipientAccount, amount]
+  );
+
+  const availableTransferVouchers = wallet.vouchers.filter(
+    (v) => !v.used && v.applicable_for === 'all'
+  );
+  const selectedVoucher =
+    availableTransferVouchers.find((v) => v.id === selectedVoucherId) ?? null;
+  const visibleLinkedBanks = showAllSources
+    ? wallet.linked_banks
+    : wallet.linked_banks.slice(0, 1);
+
+  const phoneBoundaryTag: RowTag | null =
+    channel === 'momo'
+      ? effectiveRiskEval?.reason_codes.includes('UNKNOWN_PHONE_NUMBER')
+        ? { label: 'Số lạ · Ngoài danh bạ', tone: 'warn' }
+        : phoneBoundary.status === 'IN_PHONE_CONTACTS'
+          ? { label: 'Trong danh bạ ĐT', tone: 'good' }
+          : phoneBoundary.status === 'IN_RECENT_OR_TRUSTED'
+            ? { label: 'Đã từng chuyển', tone: 'good' }
+            : null
+      : null;
 
   const handlePickContact = (contact: RecentContact) => {
     setChannel(contact.channel === 'Ngân hàng' ? 'bank' : 'momo');
@@ -1139,22 +1187,20 @@ function TransferFlow({
     );
   };
 
-  const headerTitle = step === 'input' ? 'Chuyển tiền' : 'Xác nhận chuyển tiền';
-
   return (
     <>
-      <FlowHeader
-        title={headerTitle}
-        subtitle={`Khả dụng: ${formatVnd(wallet.wallet_balance)}`}
-        onClose={onClose}
-      />
-
       {step === 'input' ? (
-        <form
-          key="step-input"
-          onSubmit={handleNextStep}
-          className="no-scrollbar mira-step-in min-h-0 flex-1 overflow-y-auto p-3.5"
-        >
+        <>
+          <FlowHeader
+            title="Chuyển tiền"
+            subtitle={`Khả dụng: ${formatVnd(wallet.wallet_balance)}`}
+            onClose={onClose}
+          />
+          <form
+            key="step-input"
+            onSubmit={handleNextStep}
+            className="no-scrollbar mira-step-in min-h-0 flex-1 overflow-y-auto p-3.5"
+          >
           <div className="flex flex-col gap-3">
             {reportedBanner && (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] font-bold text-emerald-800">
@@ -1505,121 +1551,349 @@ function TransferFlow({
             Tiếp tục
           </button>
         </form>
+        </>
       ) : (
         <div
           key="step-confirm"
-          className="no-scrollbar mira-step-in min-h-0 flex-1 overflow-y-auto p-3.5"
+          className="mira-step-in relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#F5F6FA]"
         >
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-center text-xs font-semibold text-slate-500">Số tiền chuyển</p>
-            <p className="mt-1 text-center text-2xl font-extrabold text-[#A50064]">
-              {formatVnd(amount)}
-            </p>
+          {/* Nền hồng pastel + gợn sóng chéo góc phải kiểu màn Thanh toán an toàn của MoMo thật */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#FCE4F1] via-[#FDF2F8] to-[#F5F6FA]"
+          >
+            <svg
+              viewBox="0 0 220 140"
+              className="absolute right-0 top-0 h-36 w-56 opacity-75"
+              fill="none"
+            >
+              {[0, 10, 20, 30, 40, 50, 60].map((offset) => (
+                <path
+                  key={offset}
+                  d={`M${65 + offset * 1.4} -12 Q${140 + offset} ${42 + offset * 0.6} 236 ${20 + offset * 1.35}`}
+                  stroke="#F7C2DE"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              ))}
+            </svg>
+          </div>
 
-            {/* Kết quả phân tích tự động MIRA V2.2 & Đối chiếu tên thật NAPAS/MoMo (CoP) */}
-            {riskEval && (
-              <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                    Xác thực Thụ hưởng tự động (MIRA AI)
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-400">
-                    {riskEval.latency_ms}ms
-                  </span>
-                </div>
-
-                <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="shrink-0 whitespace-nowrap text-slate-500">Chủ TK chính thức:</span>
-                    <span className="flex min-w-0 flex-col items-end gap-0.5">
-                      <span className="text-right font-extrabold text-slate-900">
-                        {riskEval.official_holder_name}
-                      </span>
-                      {riskExplanation?.rowFlags.officialHolder && (
-                        <RowTagChip tag={riskExplanation.rowFlags.officialHolder} />
-                      )}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-500">Phân loại pháp lý:</span>
-                    <span
-                      className={cn(
-                        'rounded-full px-2 py-0.5 text-[10px] font-bold',
-                        riskEval.account_holder_type === 'CORPORATE_MERCHANT'
-                          ? 'bg-sky-50 text-sky-700'
-                          : 'bg-slate-100 text-slate-700'
-                      )}
-                    >
-                      {riskEval.account_holder_type === 'CORPORATE_MERCHANT'
-                        ? 'Pháp nhân / Tổ chức'
-                        : 'Tài khoản Cá nhân'}
-                    </span>
-                  </div>
-                </div>
-
-                {riskExplanation && (
-                  <div className="mt-2">
-                    <RiskSummaryCard
-                      key={`${riskExplanation.light}-${riskExplanation.score}`}
-                      explanation={riskExplanation}
-                      onOpenDetail={() => setShowRiskDetail(true)}
-                    />
-                  </div>
-                )}
+          {/* Thanh tiêu đề MoMo: ( ← ) Thanh toán an toàn */}
+          <div className="relative z-10 shrink-0 px-3.5 pb-2 pt-2">
+            <div className="mb-1.5 flex justify-center" aria-hidden="true">
+              <span className="h-1 w-9 rounded-full bg-[#E8B4D2]/70" />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={isVerifyingFaceId}
+                  onClick={() => setStep('input')}
+                  aria-label="Chỉnh sửa"
+                  className="flex size-8 items-center justify-center rounded-full bg-white text-slate-800 shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
+                >
+                  <ArrowLeft className="size-4" />
+                </button>
+                <h3 className="text-[15.5px] font-extrabold tracking-tight text-slate-900">
+                  Thanh toán an toàn
+                </h3>
               </div>
-            )}
-
-            <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-3 text-xs">
-              <DetailRow label="Kênh chuyển" value={channel === 'bank' ? bankName : 'Ví MoMo'} />
-              <DetailRow
-                label="Tên bạn nhập"
-                value={recipientName.trim()}
-                bold
-                tag={riskExplanation?.rowFlags.claimedLabel}
-              />
-              <DetailRow
-                label={channel === 'bank' ? 'Số tài khoản' : 'Số điện thoại'}
-                value={recipientAccount.trim()}
-                tag={
-                  channel === 'momo'
-                    ? effectiveRiskEval?.reason_codes.includes('UNKNOWN_PHONE_NUMBER')
-                      ? { label: 'Số lạ · Ngoài danh bạ', tone: 'warn' }
-                      : phoneBoundary.status === 'IN_PHONE_CONTACTS'
-                        ? { label: 'Trong danh bạ ĐT', tone: 'good' }
-                        : phoneBoundary.status === 'IN_RECENT_OR_TRUSTED'
-                          ? { label: 'Đã từng chuyển', tone: 'good' }
-                          : null
-                    : null
-                }
-              />
-              <DetailRow label="Nguồn tiền" value="Ví MoMo" />
-              <DetailRow label="Phí giao dịch" value="Miễn phí" highlight />
-              <DetailRow
-                label="Lời nhắn"
-                value={note.trim() || 'Chuyển tiền qua MoMo'}
-                tag={riskExplanation?.rowFlags.message}
-              />
+              <button
+                type="button"
+                disabled={isVerifyingFaceId}
+                onClick={onClose}
+                aria-label="Đóng"
+                className="flex size-7 items-center justify-center rounded-full bg-white/85 text-slate-500 shadow-xs transition hover:bg-white hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              disabled={isVerifyingFaceId}
-              onClick={() => setStep('input')}
-              className="rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
-            >
-              Chỉnh sửa
-            </button>
+          {/* Vùng nội dung cuộn: Phiếu Chuyển tiền viền răng cưa + Lá chắn MIRA + Ưu đãi + Trả ngay */}
+          <div className="no-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto px-3.5 pb-2.5 pt-0.5">
+            <div className="flex flex-col gap-2">
+              {/* 1. Phiếu Chuyển tiền kiểu MoMo thật */}
+              <div className="drop-shadow-[0_3px_12px_rgba(15,23,42,0.05)]">
+                <div className="h-[6px] w-full overflow-hidden" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 360 6"
+                    preserveAspectRatio="none"
+                    className="h-full w-full fill-white"
+                  >
+                    <path d="M0,6 L0,4 Q6,0 12,4 Q18,0 24,4 Q30,0 36,4 Q42,0 48,4 Q54,0 60,4 Q66,0 72,4 Q78,0 84,4 Q90,0 96,4 Q102,0 108,4 Q114,0 120,4 Q126,0 132,4 Q138,0 144,4 Q150,0 156,4 Q162,0 168,4 Q174,0 180,4 Q186,0 192,4 Q198,0 204,4 Q210,0 216,4 Q222,0 228,4 Q234,0 240,4 Q246,0 252,4 Q258,0 264,4 Q270,0 276,4 Q282,0 288,4 Q294,0 300,4 Q306,0 312,4 Q318,0 324,4 Q330,0 336,4 Q342,0 348,4 Q354,0 360,4 L360,6 Z" />
+                  </svg>
+                </div>
+
+                <div className="rounded-b-2xl bg-white px-4 pb-3 pt-1.5">
+                  <div className="flex items-center justify-between gap-2 pb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-[#E11D48]">
+                        <CircleDollarSign className="size-3.5" />
+                      </span>
+                      <span className="text-[14px] font-extrabold text-slate-900">
+                        Chuyển tiền
+                      </span>
+                    </div>
+                    {effectiveRiskEval && (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                        MIRA {effectiveRiskEval.latency_ms}ms
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="border-t border-dashed border-slate-200 pt-2.5">
+                    <div className="flex flex-col gap-2 text-[13px]">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="text-slate-500">Số tiền</span>
+                        <span className="text-right font-bold text-[#1B74E4] tabular-nums">
+                          {formatVnd(amount)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="shrink-0 text-slate-500">Người nhận</span>
+                        <span className="flex min-w-0 flex-col items-end gap-0.5">
+                          <span className="text-right font-bold text-[#1B74E4] break-words">
+                            {effectiveRiskEval?.official_holder_name || recipientName.trim()}
+                          </span>
+                          {riskExplanation?.rowFlags.officialHolder && (
+                            <RowTagChip tag={riskExplanation.rowFlags.officialHolder} />
+                          )}
+                          {(riskExplanation?.rowFlags.claimedLabel ||
+                            (effectiveRiskEval?.official_holder_name &&
+                              recipientName.trim() &&
+                              effectiveRiskEval.official_holder_name.toUpperCase() !==
+                                recipientName.trim().toUpperCase())) && (
+                            <span className="flex flex-wrap items-center justify-end gap-1 text-[11px] text-slate-500">
+                              <span>Bạn nhập: {recipientName.trim()}</span>
+                              {riskExplanation?.rowFlags.claimedLabel && (
+                                <RowTagChip tag={riskExplanation.rowFlags.claimedLabel} />
+                              )}
+                            </span>
+                          )}
+                          {effectiveRiskEval?.account_holder_type === 'CORPORATE_MERCHANT' && (
+                            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[9.5px] font-bold text-sky-700">
+                              Pháp nhân / Tổ chức
+                            </span>
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="shrink-0 text-slate-500">
+                          {channel === 'bank' ? 'Số tài khoản' : 'Số điện thoại'}
+                        </span>
+                        <span className="flex min-w-0 flex-col items-end gap-0.5">
+                          <span className="text-right font-medium text-slate-900 tabular-nums">
+                            {recipientAccount.trim()}
+                          </span>
+                          {phoneBoundaryTag && <RowTagChip tag={phoneBoundaryTag} />}
+                        </span>
+                      </div>
+
+                      {channel === 'bank' && (
+                        <div className="flex items-baseline justify-between gap-4">
+                          <span className="text-slate-500">Ngân hàng</span>
+                          <span className="text-right font-medium text-slate-900">{bankName}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="text-slate-500">Mã tham chiếu</span>
+                        <span className="text-right font-medium text-slate-900 tabular-nums">
+                          {referenceCode}
+                        </span>
+                      </div>
+
+                      {(note.trim() || riskExplanation?.rowFlags.message) && (
+                        <div className="flex items-start justify-between gap-4 border-t border-slate-100 pt-2 text-[12px]">
+                          <span className="shrink-0 text-slate-500">Lời nhắn</span>
+                          <span className="flex min-w-0 flex-col items-end gap-0.5">
+                            <span className="text-right font-medium text-slate-700 break-words">
+                              {note.trim() || 'Chuyển tiền qua MoMo'}
+                            </span>
+                            {riskExplanation?.rowFlags.message && (
+                              <RowTagChip tag={riskExplanation.rowFlags.message} />
+                            )}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Lá chắn MIRA AI + Hồ sơ tài khoản nhận */}
+              {riskExplanation && (
+                <RiskSummaryCard
+                  key={`${riskExplanation.light}-${riskExplanation.score}`}
+                  explanation={riskExplanation}
+                  onOpenDetail={() => setShowRiskDetail(true)}
+                />
+              )}
+
+              {/* 2. Thẻ Ưu đãi giống MoMo thật */}
+              <div className="rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                <button
+                  type="button"
+                  onClick={() => setShowVoucherDrawer((prev) => !prev)}
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-left transition hover:bg-slate-50/70 cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-6 items-center justify-center rounded-lg bg-amber-100 text-amber-500">
+                      <Ticket className="size-4" />
+                    </span>
+                    <span className="text-[13px] font-bold text-slate-900">Ưu đãi</span>
+                  </div>
+                  <span className="flex items-center gap-1 text-[12.5px] font-medium text-slate-500">
+                    <span className={selectedVoucher ? 'font-bold text-[#A50064]' : undefined}>
+                      {selectedVoucher ? selectedVoucher.title : 'Chọn hoặc nhập mã'}
+                    </span>
+                    <ChevronRight
+                      className={cn(
+                        'size-4 text-slate-400 transition-transform',
+                        showVoucherDrawer && 'rotate-90'
+                      )}
+                    />
+                  </span>
+                </button>
+                {showVoucherDrawer && (
+                  <div className="border-t border-slate-100 px-4 py-2.5 text-[11.5px]">
+                    {availableTransferVouchers.length > 0 ? (
+                      <div className="flex flex-col gap-1.5">
+                        {availableTransferVouchers.slice(0, 2).map((v) => {
+                          const picked = selectedVoucherId === v.id;
+                          return (
+                            <button
+                              key={v.id}
+                              type="button"
+                              onClick={() => setSelectedVoucherId(picked ? null : v.id)}
+                              className={cn(
+                                'flex items-center justify-between rounded-xl border px-3 py-2 text-left transition cursor-pointer',
+                                picked
+                                  ? 'border-[#D82D8B] bg-pink-50/70 text-[#A50064]'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700'
+                              )}
+                            >
+                              <span className="font-semibold">{v.title}</span>
+                              <span className="text-[10.5px] font-bold">
+                                {picked ? 'Đã chọn' : 'Áp dụng'}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-slate-500">
+                        Chưa có thẻ quà áp dụng cho giao dịch này · Phí chuyển tiền: Miễn phí (0đ).
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Thẻ Trả ngay: Ví MoMo + Ngân hàng + Xem tất cả ⌄ */}
+              <div className="flex flex-col items-center">
+                <div className="w-full rounded-2xl bg-white p-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <span className="text-[13.5px] font-extrabold text-slate-900">Trả ngay</span>
+                    <button
+                      type="button"
+                      onClick={() => setHideSourceBalance((prev) => !prev)}
+                      aria-label={hideSourceBalance ? 'Hiện số dư' : 'Ẩn số dư'}
+                      className="flex size-6 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+                    >
+                      {hideSourceBalance ? (
+                        <EyeOff className="size-4" />
+                      ) : (
+                        <Eye className="size-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border-[1.5px] border-[#D82D8B] bg-white px-3 py-2">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="flex size-7 flex-col items-center justify-center rounded-full bg-[#A50064] text-[7.5px] font-black leading-[1.02] text-white"
+                        >
+                          <span>mo</span>
+                          <span>mo</span>
+                        </span>
+                        <div>
+                          <p className="text-[11.5px] font-medium text-slate-500">Ví MoMo</p>
+                          <p className="text-[13px] font-extrabold text-slate-900 tabular-nums">
+                            {hideSourceBalance ? '••••••đ' : formatVnd(wallet.wallet_balance)}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="size-5 rounded-full border-[5.5px] border-[#D82D8B] bg-white"
+                      />
+                    </div>
+
+                    {visibleLinkedBanks.map((bank) => (
+                      <div
+                        key={bank.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/85 bg-white px-3 py-2"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[9.5px] font-black text-violet-700">
+                            {bank.short_name.slice(0, 3)}
+                          </span>
+                          <div>
+                            <p className="text-[11.5px] font-medium text-slate-500">
+                              {bank.short_name}
+                            </p>
+                            <p className="text-[12.5px] font-bold text-slate-800">
+                              GD từ 10k · {bank.masked_account}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="size-5 rounded-full border-[1.75px] border-slate-300 bg-white"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAllSources((prev) => !prev)}
+                  className="flex w-[90%] items-center justify-center gap-1 rounded-b-2xl bg-[#FDF2F8] py-1.5 text-[11.5px] font-bold text-[#B81D72] shadow-xs transition hover:bg-pink-100/75 cursor-pointer"
+                >
+                  <span>{showAllSources ? 'Thu gọn' : 'Xem tất cả'}</span>
+                  <ChevronDown
+                    className={cn('size-3.5 transition-transform', showAllSources && 'rotate-180')}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Chân trang ghim cố định: Tổng tiền + Nút Xác nhận kèm ổ khóa kiểu MoMo thật */}
+          <div className="relative z-10 shrink-0 border-t border-slate-100 bg-white px-4 pb-3.5 pt-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.06)]">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[13px] font-medium text-slate-600">Tổng tiền</span>
+              <span className="text-[21px] font-black tracking-tight text-slate-900 tabular-nums">
+                {formatVnd(amount)}
+              </span>
+            </div>
             <button
               type="button"
               disabled={isVerifyingFaceId}
               onClick={handleConfirmTransfer}
               className={cn(
-                'flex items-center justify-center gap-1.5 rounded-2xl py-3 text-xs font-extrabold text-white shadow-sm transition',
+                'mt-2.5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3 text-[14.5px] font-extrabold text-white shadow-sm transition cursor-pointer disabled:cursor-not-allowed',
                 isVerifyingFaceId
                   ? 'bg-slate-900 cursor-wait'
-                  : 'bg-[#A50064] hover:bg-[#8c0055] cursor-pointer'
+                  : 'bg-[#EA2D8A] hover:bg-[#d6247c] active:scale-[0.99]'
               )}
             >
               {isVerifyingFaceId ? (
@@ -1628,7 +1902,10 @@ function TransferFlow({
                   <span>Đang quét Face ID...</span>
                 </>
               ) : (
-                'Xác nhận chuyển'
+                <>
+                  <Lock className="size-4" />
+                  <span>Xác nhận</span>
+                </>
               )}
             </button>
           </div>
@@ -2540,13 +2817,40 @@ function LuckyBagFlow({
 /* Flow 7: Transaction Receipt Detail                                         */
 /* -------------------------------------------------------------------------- */
 
+function formatMoMoReceiptDate(iso: string): string {
+  try {
+    const date = new Date(iso);
+    const time = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(date);
+    const day = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(date);
+    return `${time} - ${day}`;
+  } catch {
+    return formatDateTimeVn(iso);
+  }
+}
+
 function ReceiptView({
   tx,
+  wallet,
   onClose,
 }: {
   tx?: WalletTransaction;
+  wallet: WalletState;
   onClose: () => void;
 }) {
+  const [showDetails, setShowDetails] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [activeQuickTip, setActiveQuickTip] = useState<null | 'support' | 'card' | 'split'>(null);
+
   if (!tx) {
     return (
       <>
@@ -2560,97 +2864,372 @@ function ReceiptView({
 
   const isIncoming = tx.direction === 'in';
   const isBlocked = tx.status === 'Bị chặn';
+  const amountNumberStr = formatVnd(tx.amount).replace(/đ$/u, '');
+  const receiptDateTime = formatMoMoReceiptDate(tx.created_at);
+
+  const ownerName = wallet.profile.full_name;
+  const ownerSub = `Ví MoMo - ${wallet.profile.phone}`;
+  const counterpartyTitle = tx.official_holder_name || tx.counterparty;
+  const counterpartySub = `${tx.category === 'Chuyển tiền' ? 'MoMo' : tx.category} - ${tx.counterparty_account}`;
+
+  const fromParty = isIncoming
+    ? { name: counterpartyTitle, sub: tx.source_label || counterpartySub, avatarTone: 'bg-sky-50 text-sky-700' }
+    : { name: ownerName, sub: tx.source_label || ownerSub, avatarTone: 'bg-pink-50 text-[#A50064]' };
+  const toParty = isIncoming
+    ? { name: ownerName, sub: ownerSub, avatarTone: 'bg-pink-50 text-[#A50064]' }
+    : { name: counterpartyTitle, sub: counterpartySub, avatarTone: 'bg-amber-50 text-amber-800' };
+
+  const handleShareReceipt = () => {
+    const shareText = `${isBlocked ? 'Giao dịch bị chặn' : 'Giao dịch thành công'} · ${formatVnd(tx.amount)} · #${tx.id} · ${toParty.name}`;
+    try {
+      void navigator.clipboard?.writeText(shareText);
+    } catch {
+      // Clipboard API có thể không khả dụng ở một số trình duyệt nhúng
+    }
+    setCopiedShare(true);
+  };
 
   return (
-    <>
-      <FlowHeader title="Kết quả & Biên lai" subtitle={tx.id} onClose={onClose} />
+    <div
+      key="receipt-momo"
+      className="mira-step-in relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#F5F6FA]"
+    >
+      {/* Dải nền hồng pastel + sóng chéo đồng bộ với màn Thanh toán an toàn */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#FCE4F1] via-[#FDF2F8] to-white"
+      >
+        <svg
+          viewBox="0 0 220 120"
+          className="absolute right-0 top-0 h-32 w-52 opacity-75"
+          fill="none"
+        >
+          {[0, 10, 20, 30, 40, 50].map((offset) => (
+            <path
+              key={offset}
+              d={`M${70 + offset * 1.4} -10 Q${142 + offset} ${38 + offset * 0.55} 236 ${18 + offset * 1.25}`}
+              stroke="#F7C2DE"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+            />
+          ))}
+        </svg>
+      </div>
 
-      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex flex-col items-center text-center">
-            <span
-              className={cn(
-                'flex size-12 items-center justify-center rounded-full',
-                isBlocked
-                  ? 'bg-rose-50 text-rose-600'
-                  : isIncoming
-                    ? 'bg-emerald-50 text-emerald-600'
-                    : 'bg-pink-50 text-[#A50064]'
-              )}
-            >
-              {isBlocked ? (
-                <ShieldBan className="size-6" />
-              ) : isIncoming ? (
-                <ArrowDownLeft className="size-6" />
-              ) : (
-                <ArrowUpRight className="size-6" />
-              )}
-            </span>
+      <div className="no-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto pb-4">
+        {/* Tờ biên lai trắng liền mạch từ đỉnh xuống mép răng cưa đáy */}
+        <div className="drop-shadow-[0_4px_14px_rgba(15,23,42,0.06)]">
+          <div className="bg-gradient-to-b from-transparent via-white/90 to-white px-4 pb-4 pt-2.5">
+            {/* Thanh nắm kéo */}
+            <div className="mb-2 flex justify-center" aria-hidden="true">
+              <span className="h-1 w-9 rounded-full bg-[#E8B4D2]/75" />
+            </div>
 
-            <span
-              className={cn(
-                'mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold',
-                isBlocked ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
-              )}
-            >
-              {isBlocked ? (
-                <ShieldBan className="size-3.5" />
-              ) : (
-                <BadgeCheck className="size-3.5" />
-              )}{' '}
-              {tx.status}
-              {typeof tx.risk_score === 'number' && ` · MIRA ${tx.risk_score}/100`}
-            </span>
+            {/* Hàng icon dấu tích xanh lá (trái) + pill Hỗ trợ | Home (phải) */}
+            <div className="flex items-center justify-between">
+              <span
+                className={cn(
+                  'flex size-10 items-center justify-center rounded-full border-[2.5px] bg-white shadow-2xs',
+                  isBlocked
+                    ? 'border-rose-400 text-rose-600'
+                    : 'border-[#84CC16] text-[#65A30D]'
+                )}
+              >
+                {isBlocked ? (
+                  <ShieldBan className="size-5" />
+                ) : (
+                  <Check className="size-5 stroke-[2.75]" />
+                )}
+              </span>
 
-            <p className="mt-2 text-2xl font-extrabold text-slate-900">
-              {isIncoming ? '+' : '-'}
-              {formatVnd(tx.amount)}
+              <div className="inline-flex items-center divide-x divide-slate-200 rounded-full border border-slate-200/80 bg-white/95 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveQuickTip((prev) => (prev === 'support' ? null : 'support'))
+                  }
+                  aria-label="Hỗ trợ giao dịch"
+                  className="flex items-center justify-center px-2.5 py-1.5 text-slate-700 transition hover:text-[#A50064] cursor-pointer"
+                >
+                  <Headphones className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Về trang chủ MoMo"
+                  className="flex items-center justify-center px-2.5 py-1.5 text-slate-700 transition hover:text-[#A50064] cursor-pointer"
+                >
+                  <Home className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Giao dịch thành công + nút Chia sẻ */}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <h3 className="text-[18px] font-extrabold tracking-tight text-slate-900">
+                {isBlocked ? 'Giao dịch bị chặn' : 'Giao dịch thành công'}
+              </h3>
+              <button
+                type="button"
+                onClick={handleShareReceipt}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-bold text-slate-800 shadow-2xs transition hover:border-pink-200 hover:bg-pink-50/50 cursor-pointer"
+              >
+                <span>{copiedShare ? 'Đã sao chép' : 'Chia sẻ'}</span>
+                <Share2 className="size-3.5 text-slate-600" />
+              </button>
+            </div>
+
+            {/* Số tiền hồng đậm kiểu MoMo */}
+            <p className="mt-1 flex items-baseline">
+              <span
+                className={cn(
+                  'text-[29px] font-black leading-none tracking-tight tabular-nums',
+                  isBlocked ? 'text-rose-600' : 'text-[#D82D8B]'
+                )}
+              >
+                {isIncoming ? `+${amountNumberStr}` : amountNumberStr}
+              </span>
+              <span className="ml-1 text-[22px] font-bold leading-none text-slate-400">đ</span>
             </p>
-            <p className="mt-0.5 text-xs font-semibold text-slate-600">{tx.title}</p>
+
+            {/* Nhãn danh mục + dòng thời gian & Mã giao dịch mở rộng chi tiết */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowDetails((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-200/75 cursor-pointer"
+              >
+                <span className="flex size-3.5 items-center justify-center rounded-xs bg-rose-100 text-[#D82D8B]">
+                  <Tag className="size-2.5" />
+                </span>
+                <span>{tx.category}</span>
+                <ChevronDown
+                  className={cn('size-3 text-slate-500 transition-transform', showDetails && 'rotate-180')}
+                />
+              </button>
+
+              {typeof tx.risk_score === 'number' && (
+                <span
+                  className={cn(
+                    'inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold',
+                    isBlocked
+                      ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                      : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                  )}
+                >
+                  {tx.status} · MIRA {tx.risk_score}/100
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowDetails((prev) => !prev)}
+              className="mt-2 flex w-full items-center gap-1 text-left text-[11.5px] text-slate-500 transition hover:text-slate-700 cursor-pointer"
+            >
+              <span className="truncate">
+                {receiptDateTime} - Mã giao dịch: <strong className="font-semibold text-slate-700">#{tx.id}</strong>
+              </span>
+              <ChevronRight
+                className={cn('size-3.5 shrink-0 text-slate-400 transition-transform', showDetails && 'rotate-90')}
+              />
+            </button>
+
+            {/* Khung Từ -> Tới có hoa văn chìm bảo mật + dải xanh hoàn thành */}
+            <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
+              <div className="relative px-3.5 py-3">
+                {/* Hoa văn đồng tâm chìm kiểu biên lai MoMo thật */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 200 200"
+                  className="pointer-events-none absolute inset-0 m-auto size-44 text-[#D82D8B] opacity-[0.055]"
+                  fill="none"
+                >
+                  {[24, 38, 52, 66, 80, 92].map((r) => (
+                    <circle
+                      key={r}
+                      cx="100"
+                      cy="100"
+                      r={r}
+                      stroke="currentColor"
+                      strokeWidth="0.9"
+                      strokeDasharray={r % 16 === 0 ? '2 2' : undefined}
+                    />
+                  ))}
+                  {[0, 30, 60, 90, 120, 150].map((deg) => (
+                    <ellipse
+                      key={deg}
+                      cx="100"
+                      cy="100"
+                      rx="76"
+                      ry="24"
+                      stroke="currentColor"
+                      strokeWidth="0.7"
+                      transform={`rotate(${deg} 100 100)`}
+                    />
+                  ))}
+                </svg>
+
+                <div className="relative z-10 flex flex-col gap-3">
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-500">Từ</p>
+                    <div className="mt-1 flex items-center gap-2.5">
+                      <div className="relative shrink-0">
+                        <span
+                          className={cn(
+                            'flex size-9 items-center justify-center rounded-full text-[12px] font-extrabold',
+                            fromParty.avatarTone
+                          )}
+                        >
+                          {getInitials(fromParty.name)}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="absolute -bottom-0.5 -right-0.5 flex size-4 flex-col items-center justify-center rounded-full bg-[#A50064] text-[5.5px] font-black leading-[0.9] text-white ring-[1.5px] ring-white"
+                        >
+                          <span>mo</span>
+                          <span>mo</span>
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13.5px] font-extrabold text-slate-900">
+                          {fromParty.name}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">{fromParty.sub}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-500">Tới</p>
+                    <div className="mt-1 flex items-center gap-2.5">
+                      <div className="relative shrink-0">
+                        <span
+                          className={cn(
+                            'flex size-9 items-center justify-center rounded-full text-[12px] font-extrabold',
+                            toParty.avatarTone
+                          )}
+                        >
+                          {getInitials(toParty.name)}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="absolute -bottom-0.5 -right-0.5 flex size-4 flex-col items-center justify-center rounded-full bg-[#A50064] text-[5.5px] font-black leading-[0.9] text-white ring-[1.5px] ring-white"
+                        >
+                          <span>mo</span>
+                          <span>mo</span>
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13.5px] font-extrabold text-slate-900">
+                          {toParty.name}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">{toParty.sub}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {isBlocked ? (
+                <div className="border-t border-rose-100 bg-rose-50 px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-rose-800">
+                  Tài khoản nhận nằm trong danh sách cảnh báo lừa đảo (SIMO / An ninh MoMo). Giao dịch đã bị chặn và số dư được bảo toàn 100%.
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-1 border-t border-emerald-100/70 bg-[#EEFBF3] px-3 py-2 text-[11.5px] font-medium text-slate-600">
+                  <span>Giao dịch hoàn thành chỉ trong:</span>
+                  <span className="inline-flex items-center gap-0.5 font-extrabold text-[#16A34A]">
+                    0,4 giây <Zap className="size-3 fill-[#16A34A] text-[#16A34A]" />
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Chi tiết mở rộng khi bấm Mã giao dịch / Danh mục */}
+            {showDetails && (
+              <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs">
+                <DetailRow label="Nội dung" value={tx.note} />
+                {tx.official_holder_name && (
+                  <DetailRow label="Chủ TK chính thức" value={tx.official_holder_name} bold />
+                )}
+                <DetailRow label="Nguồn tiền" value={tx.source_label} />
+                {typeof tx.discount_applied === 'number' && tx.discount_applied > 0 && (
+                  <DetailRow
+                    label="Ưu đãi đã trừ"
+                    value={`-${formatVnd(tx.discount_applied)}`}
+                    highlight
+                  />
+                )}
+                <DetailRow
+                  label="Phí giao dịch"
+                  value={tx.fee === 0 ? 'Miễn phí' : formatVnd(tx.fee)}
+                  highlight={tx.fee === 0}
+                />
+              </div>
+            )}
+
+            {/* Phản hồi nhanh khi bấm Hỗ trợ / Gửi thiệp / Chia tiền */}
+            {activeQuickTip === 'support' && (
+              <div className="mt-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] font-medium text-sky-900">
+                Trung tâm An toàn MoMo &amp; MIRA AI hoạt động 24/7. Bạn có thể chụp lại mã #{tx.id} để tra soát nếu cần hỗ trợ.
+              </div>
+            )}
+            {activeQuickTip === 'card' && (
+              <div className="mt-2.5 rounded-xl border border-pink-200 bg-pink-50 px-3 py-2 text-[11px] font-semibold text-[#A50064]">
+                💌 Đã chuẩn bị thiệp chúc mừng gửi tới {toParty.name} kèm lời nhắn &ldquo;{tx.note}&rdquo;!
+              </div>
+            )}
+            {activeQuickTip === 'split' && (
+              <div className="mt-2.5 rounded-xl border border-pink-200 bg-pink-50 px-3 py-2 text-[11px] font-semibold text-[#A50064]">
+                🧮 Gợi ý chia tiền: 2 người = {formatVnd(Math.round(tx.amount / 2))}/người · 3 người = {formatVnd(Math.round(tx.amount / 3))}/người.
+              </div>
+            )}
+
+            {/* 2 nút hồng Gửi thiệp | Chia tiền giống MoMo thật */}
+            {!isBlocked && (
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveQuickTip((prev) => (prev === 'card' ? null : 'card'))
+                  }
+                  className="rounded-xl border border-pink-200/80 bg-[#FDEEF6] py-2.5 text-[13px] font-extrabold text-[#C21872] transition hover:bg-pink-100/80 cursor-pointer"
+                >
+                  Gửi thiệp
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveQuickTip((prev) => (prev === 'split' ? null : 'split'))
+                  }
+                  className="rounded-xl border border-pink-200/80 bg-[#FDEEF6] py-2.5 text-[13px] font-extrabold text-[#C21872] transition hover:bg-pink-100/80 cursor-pointer"
+                >
+                  Chia tiền
+                </button>
+              </div>
+            )}
           </div>
 
-          {isBlocked && (
-            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] font-semibold text-rose-800">
-              Tài khoản nhận này nằm trong danh sách đen cảnh báo lừa đảo liên ngân hàng (SIMO / An
-              ninh MoMo). Giao dịch đã bị chặn tự động và số dư ví của bạn được giữ nguyên 100%.
-            </div>
-          )}
-
-          <div className="mt-4 flex flex-col gap-2.5 border-t border-dashed border-slate-200 pt-3.5 text-xs">
-            <DetailRow label="Mã giao dịch" value={tx.id} bold />
-            <DetailRow label="Thời gian" value={formatDateTimeVn(tx.created_at)} />
-            <DetailRow label="Loại giao dịch" value={tx.category} />
-            <DetailRow label="Đối tác / Dịch vụ" value={tx.counterparty} bold />
-            {tx.official_holder_name && (
-              <DetailRow label="Chủ TK chính thức" value={tx.official_holder_name} bold />
-            )}
-            <DetailRow label="Tài khoản / Mã" value={tx.counterparty_account} />
-            <DetailRow label="Nguồn tiền" value={tx.source_label} />
-            {typeof tx.discount_applied === 'number' && tx.discount_applied > 0 && (
-              <DetailRow
-                label="Ưu đãi đã trừ"
-                value={`-${formatVnd(tx.discount_applied)}`}
-                highlight
-              />
-            )}
-            <DetailRow
-              label="Phí giao dịch"
-              value={tx.fee === 0 ? 'Miễn phí' : formatVnd(tx.fee)}
-              highlight={tx.fee === 0}
-            />
-            <DetailRow label="Nội dung" value={tx.note} />
+          {/* Mép răng cưa rũ xuống ở đáy biên lai trắng giống MoMo thật */}
+          <div className="h-[8px] w-full overflow-hidden" aria-hidden="true">
+            <svg viewBox="0 0 360 8" preserveAspectRatio="none" className="h-full w-full fill-white">
+              <path d="M0,0 L360,0 L360,3 Q354,8 348,3 Q342,8 336,3 Q330,8 324,3 Q318,8 312,3 Q306,8 300,3 Q294,8 288,3 Q282,8 276,3 Q270,8 264,3 Q258,8 252,3 Q246,8 240,3 Q234,8 228,3 Q222,8 216,3 Q210,8 204,3 Q198,8 192,3 Q186,8 180,3 Q174,8 168,3 Q162,8 156,3 Q150,8 144,3 Q138,8 132,3 Q126,8 120,3 Q114,8 108,3 Q102,8 96,3 Q90,8 84,3 Q78,8 72,3 Q66,8 60,3 Q54,8 48,3 Q42,8 36,3 Q30,8 24,3 Q18,8 12,3 Q6,8 0,3 Z" />
+            </svg>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#A50064] py-3 text-sm font-extrabold text-white shadow-sm hover:bg-[#8c0055] cursor-pointer"
-        >
-          <Receipt className="size-4" /> Hoàn tất
-        </button>
+        {/* Nút Hoàn tất phụ phía dưới biên lai */}
+        <div className="mt-3.5 px-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full rounded-2xl border border-slate-200/90 bg-white py-2.5 text-[13.5px] font-extrabold text-[#A50064] shadow-2xs transition hover:bg-pink-50 cursor-pointer"
+          >
+            Hoàn tất
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 

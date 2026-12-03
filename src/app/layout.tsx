@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
+import { RouteTransitionPortal } from "@/components/pitch/RouteTransitionPortal";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -30,7 +31,7 @@ export default function RootLayout({
       className={`${beVietnamPro.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F5F6FA] text-slate-900">
-        {children}
+        <RouteTransitionPortal>{children}</RouteTransitionPortal>
       </body>
     </html>
   );
