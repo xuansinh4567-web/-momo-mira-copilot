@@ -670,9 +670,9 @@ export function AdminConsole() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
-      {/* Sidebar Desktop */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="border-b border-slate-200 px-5 py-4">
+      {/* Sidebar Desktop — ghim cố định 100vh để luôn thấy đầy đủ tab & 3 lối tắt mà không cần cuộn */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="shrink-0 border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex size-9 items-center justify-center rounded-xl bg-[#D82D8B] text-white shadow-xs">
               <ShieldCheck className="size-5" />
@@ -694,72 +694,80 @@ export function AdminConsole() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3" aria-label="Điều hướng quản trị">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={cn(
-                  'flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left transition',
-                  isActive
-                    ? 'bg-pink-50 text-[#A50064] ring-1 ring-pink-500/20'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                )}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon
-                    className={cn(
-                      'size-4 shrink-0',
-                      isActive ? 'text-[#D82D8B]' : 'text-slate-400'
-                    )}
-                  />
-                  <span>
-                    <span className="block text-sm font-semibold">{item.label}</span>
-                    <span className="block text-[11px] text-slate-500">{item.desc}</span>
+        <div className="flex-1 overflow-y-auto p-3">
+          <nav className="space-y-1" aria-label="Điều hướng quản trị">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left transition',
+                    isActive
+                      ? 'bg-pink-50 text-[#A50064] ring-1 ring-pink-500/20'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon
+                      className={cn(
+                        'size-4 shrink-0',
+                        isActive ? 'text-[#D82D8B]' : 'text-slate-400'
+                      )}
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold">{item.label}</span>
+                      <span className="block text-[11px] text-slate-500">{item.desc}</span>
+                    </span>
                   </span>
-                </span>
-                {typeof item.badge === 'number' && (
-                  <span
-                    className={cn(
-                      'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-                      isActive ? 'bg-[#D82D8B] text-white' : 'bg-slate-100 text-slate-600'
-                    )}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                  {typeof item.badge === 'number' && (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                        isActive ? 'bg-[#D82D8B] text-white' : 'bg-slate-100 text-slate-600'
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-        <div className="space-y-1.5 border-t border-slate-200 p-3">
-          <Link
-            href="/app"
-            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-          >
-            <ArrowLeft className="size-4 text-slate-400" />
-            Mở Ví MoMo Giả Lập
-          </Link>
-          <Link
-            href="/"
-            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-          >
-            <Sparkles className="size-4 text-[#D82D8B]" />
-            Về trang Pitch MIRA
-          </Link>
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
-          >
-            <LogOut className="size-4" />
-            Đăng xuất phiên
-          </button>
+          {/* 3 lối tắt đặt ngay dưới menu chính, không đẩy xuống tận đáy trang */}
+          <div className="mt-4 border-t border-slate-200 pt-3">
+            <p className="mb-1.5 px-3 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
+              Lối tắt nhanh
+            </p>
+            <div className="space-y-1">
+              <Link
+                href="/app"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-pink-50/70 px-3 py-2 text-xs font-semibold text-[#A50064] ring-1 ring-pink-500/15 transition hover:bg-pink-100/70"
+              >
+                <ArrowLeft className="size-4 text-[#D82D8B]" />
+                Mở Ví MoMo Giả Lập
+              </Link>
+              <Link
+                href="/"
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                <Sparkles className="size-4 text-[#D82D8B]" />
+                Về trang Pitch MIRA
+              </Link>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+              >
+                <LogOut className="size-4" />
+                Đăng xuất phiên
+              </button>
+            </div>
+          </div>
         </div>
       </aside>
 

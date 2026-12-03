@@ -39,4 +39,8 @@ coverage/
 playwright-report/
 test-results/
 
+# Hackathon submission bundles (local zip exports)
+submissions/
+*.zip
+
 
