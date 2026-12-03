@@ -222,7 +222,7 @@ export function PitchPage() {
                   không phải người thật sự nhận tiền.
                 </p>
               </div>
-              <aside className={s.card} data-reveal="" data-spot="" data-tilt="">
+              <aside className={s.card} data-reveal="flip" data-spot="" data-tilt="">
                 <p className={s.cardWho}>Bộ Công an · 29/12/2025</p>
                 <p className={s.cardNum} data-count="40000">
                   40.000
@@ -351,7 +351,7 @@ export function PitchPage() {
                 <p className={s.src}>5 dòng đầu lấy từ ca “Giả Công an”. Dòng cuối áp dụng khi chuyển tới số điện thoại.</p>
               </div>
               <div className={s.stack}>
-                <aside className={s.card} data-reveal="" data-spot="" data-tilt="">
+                <aside className={s.card} data-reveal="flip" data-spot="" data-tilt="">
                   <p className={s.cardWho}>NHNN · Hệ thống SIMO · 10/2026</p>
                   <p className={s.cardNum} data-count="1.9" data-decimals="1" data-suffix=" triệu">
                     1,9 triệu
@@ -391,7 +391,7 @@ export function PitchPage() {
                 người dùng tự quyết.
               </p>
             </div>
-            <div className={s.phones} data-stagger="">
+            <div className={s.phones} data-stagger="flip">
               <figure data-tilt="" data-spot="">
                 <Phone src="/pitch/confirm-safe.jpg" alt="Màn Xác nhận: MIRA báo Giao dịch an toàn cho PHAM HAI QUAN" />
                 <figcaption>
@@ -665,7 +665,7 @@ export function PitchPage() {
             <h2 id="road-h" className={s.h2} data-reveal="">
               Phần còn thiếu là dữ liệu thật, không phải ý tưởng.
             </h2>
-            <ol className={s.road} data-stagger="">
+            <ol className={s.road} data-stagger="flip">
               <li className={s.roadNow} data-spot="" data-tilt="">
                 <p className={s.roadLab}>Đã chạy</p>
                 <h3>Bản demo online</h3>
@@ -784,7 +784,7 @@ export function PitchPage() {
               </h2>
             </div>
 
-            <div className={s.peopleGrid} data-stagger="">
+            <div className={s.peopleGrid} data-stagger="flip">
               {TEAM_MEMBERS.map((m) => (
                 <article key={m.name} className={s.person}>
                   <div className={s.personStage}>
