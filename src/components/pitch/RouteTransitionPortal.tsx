@@ -15,9 +15,9 @@ interface RoutePortalState {
   targetPath: '/app' | '/';
 }
 
-const COVER_WAIT_MS = 1420;
-const REVEAL_FLOW_MS = 1380;
-const FAILSAFE_RESET_MS = 4500;
+const COVER_WAIT_MS = 970;
+const REVEAL_FLOW_MS = 930;
+const FAILSAFE_RESET_MS = 3500;
 
 interface GeometricBlockSpec {
   topPct: number;
@@ -42,7 +42,7 @@ const GEOMETRIC_BLOCKS: GeometricBlockSpec[] = [
   {
     topPct: 20,
     heightPct: 21.5,
-    delayMs: 145,
+    delayMs: 95,
     radiusPx: 36,
     toAppBg: 'bg-gradient-to-r from-[#E83896] via-[#D82D8B] to-[#A50064]',
     toPitchBg: 'bg-gradient-to-r from-[#38081E] via-[#520E2D] to-[#7B1345]',
@@ -51,7 +51,7 @@ const GEOMETRIC_BLOCKS: GeometricBlockSpec[] = [
   {
     topPct: 40,
     heightPct: 21.5,
-    delayMs: 65,
+    delayMs: 45,
     radiusPx: 84,
     toAppBg: 'bg-gradient-to-r from-[#D82D8B] via-[#B81270] to-[#8F0054]',
     toPitchBg: 'bg-gradient-to-r from-[#2A0717] via-[#460B25] to-[#6A1339]',
@@ -60,7 +60,7 @@ const GEOMETRIC_BLOCKS: GeometricBlockSpec[] = [
   {
     topPct: 60,
     heightPct: 21.5,
-    delayMs: 245,
+    delayMs: 160,
     radiusPx: 28,
     toAppBg: 'bg-gradient-to-r from-[#F43F9E] via-[#C21872] to-[#830B4E]',
     toPitchBg: 'bg-gradient-to-r from-[#4B0C29] via-[#681238] to-[#8A1B50]',
@@ -69,7 +69,7 @@ const GEOMETRIC_BLOCKS: GeometricBlockSpec[] = [
   {
     topPct: 80,
     heightPct: 22,
-    delayMs: 110,
+    delayMs: 75,
     radiusPx: 68,
     toAppBg: 'bg-gradient-to-r from-[#C81E78] via-[#A50064] to-[#6B0040]',
     toPitchBg: 'bg-gradient-to-r from-[#16030C] via-[#2A0717] to-[#4E0D2A]',
@@ -85,7 +85,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Điều phối hiệu ứng chuyển cảnh các dải hình khối kiểu Canva (~3 giây)
+ * Điều phối hiệu ứng chuyển cảnh các dải hình khối kiểu Canva (~2 giây)
  * giữa Landing (`/`) và Demo điện thoại (`/app`):
  * - Landing -> Demo: các hình khối bo góc + hình học tràn từ PHẢI sang TRÁI.
  * - Demo -> Landing: các hình khối tràn ngược từ TRÁI sang PHẢI.

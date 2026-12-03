@@ -6,7 +6,7 @@ let skipPitchIntroUntil = 0;
  */
 export function markReturnToPitchTransition(): void {
   if (typeof window === 'undefined') return;
-  skipPitchIntroUntil = Date.now() + 4500;
+  skipPitchIntroUntil = Date.now() + 3500;
 }
 
 export function shouldSkipPitchIntro(): boolean {

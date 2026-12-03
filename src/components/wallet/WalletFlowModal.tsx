@@ -3007,19 +3007,6 @@ function ReceiptView({
                   className={cn('size-3 text-slate-500 transition-transform', showDetails && 'rotate-180')}
                 />
               </button>
-
-              {typeof tx.risk_score === 'number' && (
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold',
-                    isBlocked
-                      ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
-                      : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                  )}
-                >
-                  {tx.status} · MIRA {tx.risk_score}/100
-                </span>
-              )}
             </div>
 
             <button
@@ -3035,7 +3022,7 @@ function ReceiptView({
               />
             </button>
 
-            {/* Khung Từ -> Tới có hoa văn chìm bảo mật + dải xanh hoàn thành */}
+            {/* Khung Từ -> Tới có hoa văn chìm bảo mật */}
             <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
               <div className="relative px-3.5 py-3">
                 {/* Hoa văn đồng tâm chìm kiểu biên lai MoMo thật */}
@@ -3131,16 +3118,9 @@ function ReceiptView({
                 </div>
               </div>
 
-              {isBlocked ? (
+              {isBlocked && (
                 <div className="border-t border-rose-100 bg-rose-50 px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-rose-800">
                   Tài khoản nhận nằm trong danh sách cảnh báo lừa đảo (SIMO / An ninh MoMo). Giao dịch đã bị chặn và số dư được bảo toàn 100%.
-                </div>
-              ) : (
-                <div className="flex items-center justify-center gap-1 border-t border-emerald-100/70 bg-[#EEFBF3] px-3 py-2 text-[11.5px] font-medium text-slate-600">
-                  <span>Giao dịch hoàn thành chỉ trong:</span>
-                  <span className="inline-flex items-center gap-0.5 font-extrabold text-[#16A34A]">
-                    0,4 giây <Zap className="size-3 fill-[#16A34A] text-[#16A34A]" />
-                  </span>
                 </div>
               )}
             </div>
