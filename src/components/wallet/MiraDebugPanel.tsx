@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   AlertTriangle,
   Bug,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
   Save,
   ShieldAlert,
+  ShieldCheck,
   Smartphone,
   Trash2,
   X,
@@ -389,6 +391,14 @@ export function MiraDebugPanel({
             <h2 className="text-xs font-bold text-white">Giả lập tình huống</h2>
           </div>
           <div className="flex items-center gap-1.5">
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 rounded-lg border border-pink-500/40 bg-pink-500/15 px-2.5 py-1 text-[11px] font-bold text-pink-300 transition hover:bg-pink-500/25"
+              title="Mở cổng quản trị nội bộ /admin"
+            >
+              <ShieldCheck className="size-3.5" />
+              Admin
+            </Link>
             {onFillToPhone && (
               <ActionBtn
                 label="Điền vào Điện thoại"

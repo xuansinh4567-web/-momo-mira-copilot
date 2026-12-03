@@ -33,6 +33,8 @@ const ROLE_PERMISSIONS: Record<MiraRole, ReadonlySet<MiraPermission>> = {
     'tool:check_whitelist',
     'tool:get_risk_signals',
     'tool:report_scam',
+    'intel:read_sensitive',
+    'wallet:read',
   ]),
   risk_analyst: new Set<MiraPermission>([
     'tool:scan_url_reputation',
@@ -46,6 +48,10 @@ const ROLE_PERMISSIONS: Record<MiraRole, ReadonlySet<MiraPermission>> = {
     'prompt_log:read',
     'trace:read_sensitive',
     'eval:run',
+    'intel:read_sensitive',
+    'intel:write',
+    'wallet:read',
+    'audit:read',
   ]),
   security_admin: new Set<MiraPermission>([
     'tool:scan_url_reputation',
@@ -62,6 +68,11 @@ const ROLE_PERMISSIONS: Record<MiraRole, ReadonlySet<MiraPermission>> = {
     'eval:run',
     'feature_flag:write',
     'kill_switch:trigger',
+    'intel:read_sensitive',
+    'intel:write',
+    'wallet:read',
+    'wallet:write',
+    'audit:read',
   ]),
   evaluation_runner: new Set<MiraPermission>([
     'tool:scan_url_reputation',
@@ -75,6 +86,7 @@ const ROLE_PERMISSIONS: Record<MiraRole, ReadonlySet<MiraPermission>> = {
   audit_reader: new Set<MiraPermission>([
     'prompt_log:read',
     'trace:read_sensitive',
+    'audit:read',
   ]),
   service_admin: new Set<MiraPermission>([
     'feature_flag:write',

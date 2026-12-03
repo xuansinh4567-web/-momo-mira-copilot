@@ -172,4 +172,9 @@ class MiraObservabilityStore {
   }
 }
 
-export const observability = new MiraObservabilityStore();
+const globalForObs = globalThis as typeof globalThis & {
+  __miraObservability?: MiraObservabilityStore;
+};
+
+export const observability =
+  globalForObs.__miraObservability ?? (globalForObs.__miraObservability = new MiraObservabilityStore());
