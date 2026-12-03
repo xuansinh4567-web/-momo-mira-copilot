@@ -110,4 +110,9 @@ Liệt kê đầy đủ theo `package.json`:
    * Được tích hợp ở tầng server (`src/lib/mira/llm-adapter.ts`, gọi qua `/api/mira/chat` và `/api/mira/debug`) để xử lý hội thoại tự nhiên, phân tích/diễn giải ngữ cảnh lừa đảo và trả lời hỏi đáp cho Trợ lý MIRA (kết hợp lớp RAG nội bộ và Input/Output Guardrails).
 2. **Google Antigravity IDE / AI Coding Agents (Hỗ trợ phát triển):**
    * Hỗ trợ chuẩn hóa tài liệu đặc tả nghiệp vụ/kiến trúc (`docs/`), hỗ trợ sinh và rà soát mã nguồn TypeScript/Next.js, viết bộ test tự động Vitest và tối ưu hóa tài liệu hướng dẫn sử dụng.
-   * Mọi quyết định kiến trúc, quy tắc chấm điểm rủi ro 3 trụ cột và kiểm thử nghiệm thu đều do thành viên đội thi trực tiếp thiết kế, rà soát và chịu trách nhiệm.
+3. **Claude Code — Anthropic (Hỗ trợ phát triển):**
+   * Hỗ trợ lập trình, rà soát mã nguồn, tái cấu trúc giao diện và kiểm thử các luồng nghiệp vụ của ứng dụng.
+4. **ChatGPT / OpenAI GPT (Hỗ trợ nghiên cứu & nội dung):**
+   * Hỗ trợ lên ý tưởng kịch bản chống lừa đảo thực tế tại Việt Nam, rà soát nội dung trình bày và tài liệu mô tả sản phẩm.
+
+> Mọi quyết định kiến trúc, quy tắc chấm điểm rủi ro 3 trụ cột và kiểm thử nghiệm thu cuối cùng đều do thành viên đội thi trực tiếp thiết kế, rà soát và chịu trách nhiệm.
