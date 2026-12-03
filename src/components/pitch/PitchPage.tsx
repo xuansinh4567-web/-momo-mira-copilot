@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Barlow_Condensed } from "next/font/google";
 import "./pitch.css";
+import { PitchMotion } from "./PitchMotion";
 
 /** Class của trang pitch đều có tiền tố `pp-` (xem pitch.css) để không đụng style của ví. */
 const s = new Proxy({} as Record<string, string>, { get: (_t, k) => `pp-${String(k)}` });
@@ -88,7 +89,11 @@ function Phone({ src, alt, priority }: { src: string; alt: string; priority?: bo
 }
 
 function Kicker({ children }: { children: React.ReactNode }) {
-  return <p className={s.kicker}>{children}</p>;
+  return (
+    <p className={s.kicker} data-reveal="">
+      {children}
+    </p>
+  );
 }
 
 function TryButton({ big, children = "Dùng thử MIRA" }: { big?: boolean; children?: React.ReactNode }) {
@@ -102,7 +107,7 @@ function TryButton({ big, children = "Dùng thử MIRA" }: { big?: boolean; chil
 
 export function PitchPage() {
   return (
-    <div className={`${s.root} ${display.variable}`}>
+    <div className={`${s.root} pp-anim ${display.variable}`}>
       {/* 0 · Thanh điều hướng */}
       <header className={s.nav}>
         <div className={s.navInner}>
@@ -126,11 +131,16 @@ export function PitchPage() {
         </div>
       </header>
 
+      <PitchMotion />
+      <noscript>
+        <style>{".pp-anim [data-reveal],.pp-anim [data-stagger]>*{opacity:1!important;transform:none!important}"}</style>
+      </noscript>
+
       <main id="top">
         {/* 1 · Mở đầu */}
-        <section className={`${s.section} ${s.dark} ${s.hero}`} aria-labelledby="hero-h">
+        <section id="mo-dau" className={`${s.section} ${s.dark} ${s.hero}`} aria-labelledby="hero-h">
           <div className={`${s.wrap} ${s.heroGrid}`}>
-            <div>
+            <div data-stagger="">
               <Kicker>Hồ sơ MIRA · MoMo Tech Contest 2026</Kicker>
               <h1 id="hero-h" className={s.heroH}>
                 10 giây trước khi tiền rời ví.
@@ -150,7 +160,7 @@ export function PitchPage() {
               </div>
               <p className={s.heroMeta}>Trợ lý AI · Chống lừa đảo · An ninh mạng · Không cần đăng nhập</p>
             </div>
-            <figure className={s.heroFig}>
+            <figure className={s.heroFig} data-reveal="side">
               <span className={s.tag}>Bằng chứng: tên cơ quan, tài khoản cá nhân</span>
               <Phone
                 src="/pitch/confirm-police.jpg"
@@ -167,15 +177,15 @@ export function PitchPage() {
             <div className={s.split}>
               <div>
                 <Kicker>Vấn đề</Kicker>
-                <h2 id="problem-h" className={s.h2}>
+                <h2 id="problem-h" className={s.h2} data-reveal="">
                   Lừa đảo xảy ra ở nút Xác nhận.
                 </h2>
-                <p className={s.lede}>
+                <p className={s.lede} data-reveal="">
                   Nạn nhân tự tay chuyển tiền. Lúc bấm nút, thứ họ thấy chỉ là cái tên chính kẻ gian bảo họ gõ vào, chứ
                   không phải người thật sự nhận tiền.
                 </p>
               </div>
-              <aside className={s.card}>
+              <aside className={s.card} data-reveal="">
                 <p className={s.cardWho}>Bộ Công an · 29/12/2025</p>
                 <p className={s.cardNum}>40.000</p>
                 <p className={s.cardUnit}>tỷ đồng thiệt hại (gần mức này)</p>
@@ -189,8 +199,8 @@ export function PitchPage() {
               </aside>
             </div>
 
-            <h3 className={s.h3}>Thứ nạn nhân thấy trước khi bấm</h3>
-            <dl className={s.slip}>
+            <h3 className={s.h3} data-reveal="">Thứ nạn nhân thấy trước khi bấm</h3>
+            <dl className={s.slip} data-stagger="">
               <div>
                 <dt>Tên người dùng gõ</dt>
                 <dd>
@@ -221,13 +231,13 @@ export function PitchPage() {
         </section>
 
         {/* 3 · Vì sao cảnh báo hiện nay hụt */}
-        <section className={`${s.section} ${s.alt}`} aria-labelledby="insight-h">
+        <section id="vi-sao" className={`${s.section} ${s.alt}`} aria-labelledby="insight-h">
           <div className={s.wrap}>
             <Kicker>Vì sao cảnh báo hiện nay hụt</Kicker>
-            <h2 id="insight-h" className={s.h2}>
+            <h2 id="insight-h" className={s.h2} data-reveal="">
               Soi người gửi: vừa làm phiền người thật, vừa lọt kẻ gian.
             </h2>
-            <div className={s.twoCol}>
+            <div className={s.twoCol} data-stagger="">
               <div className={s.list}>
                 <h3>
                   Báo nhầm <em>người dùng thật</em>
@@ -253,7 +263,7 @@ export function PitchPage() {
                 </p>
               </div>
             </div>
-            <div className={s.flip}>
+            <div className={s.flip} data-reveal="">
               <strong>
                 MIRA đảo hướng: <span>chấm tài khoản người nhận</span>.
               </strong>
@@ -263,15 +273,15 @@ export function PitchPage() {
         </section>
 
         {/* 4 · MIRA kiểm tra gì */}
-        <section className={`${s.section} ${s.dark}`} aria-labelledby="checks-h">
+        <section id="kiem-tra" className={`${s.section} ${s.dark}`} aria-labelledby="checks-h">
           <div className={s.wrap}>
             <Kicker>MIRA làm gì</Kicker>
             <div className={s.split}>
               <div>
-                <h2 id="checks-h" className={s.h2}>
+                <h2 id="checks-h" className={s.h2} data-reveal="">
                   MIRA kiểm tra gì trước khi bạn bấm Xác nhận.
                 </h2>
-                <div className={s.map} role="table" aria-label="MIRA kiểm tra và người dùng thấy">
+                <div className={s.map} data-stagger="" role="table" aria-label="MIRA kiểm tra và người dùng thấy">
                   <div className={`${s.mapRow} ${s.mapHead}`} role="row">
                     <span role="columnheader">MIRA kiểm tra</span>
                     <span aria-hidden />
@@ -301,7 +311,7 @@ export function PitchPage() {
                 <p className={s.src}>5 dòng đầu lấy từ ca “Giả Công an”. Dòng cuối áp dụng khi chuyển tới số điện thoại.</p>
               </div>
               <div className={s.stack}>
-                <aside className={s.card}>
+                <aside className={s.card} data-reveal="">
                   <p className={s.cardWho}>NHNN · Hệ thống SIMO · 10/2026</p>
                   <p className={s.cardNum}>1,9 triệu</p>
                   <p className={s.cardUnit}>lượt khách dừng hoặc hủy giao dịch sau khi được cảnh báo</p>
@@ -313,7 +323,7 @@ export function PitchPage() {
                     của SIMO, không phải của MIRA.
                   </p>
                 </aside>
-                <p className={s.gap}>
+                <p className={s.gap} data-reveal="">
                   Cảnh báo đúng lúc thì người dùng dừng lại. MIRA thêm lý do cụ thể, kể cả với tài khoản{" "}
                   <b>chưa ai báo cáo</b>, như ca này.
                 </p>
@@ -328,16 +338,16 @@ export function PitchPage() {
             <div className={s.productHead}>
               <div>
                 <Kicker>Sản phẩm</Kicker>
-                <h2 id="product-h" className={s.h2}>
+                <h2 id="product-h" className={s.h2} data-reveal="">
                   Bằng chứng, không phải lời đe dọa.
                 </h2>
               </div>
-              <p className={s.lede}>
+              <p className={s.lede} data-reveal="">
                 MIRA hiện tên thật và loại tài khoản người nhận ngay trên màn Xác nhận, nói rõ vì sao đáng ngờ, rồi để
                 người dùng tự quyết.
               </p>
             </div>
-            <div className={s.phones}>
+            <div className={s.phones} data-stagger="">
               <figure>
                 <Phone src="/pitch/confirm-safe.jpg" alt="Màn Xác nhận: MIRA báo Giao dịch an toàn cho PHAM HAI QUAN" />
                 <figcaption>
@@ -366,7 +376,7 @@ export function PitchPage() {
                 </figcaption>
               </figure>
             </div>
-            <div className={s.scale} aria-label="Thang 5 mức xử lý theo điểm rủi ro">
+            <div className={s.scale} data-stagger="" aria-label="Thang 5 mức xử lý theo điểm rủi ro">
               {TIERS.map((t) => (
                 <div key={t.range} className={s[`tier_${t.tone}`]} style={{ flexGrow: t.grow }}>
                   <b>
@@ -383,11 +393,11 @@ export function PitchPage() {
         <section id="co-che" className={`${s.section} ${s.alt}`} aria-labelledby="mech-h">
           <div className={s.wrap}>
             <Kicker>Cơ chế</Kicker>
-            <h2 id="mech-h" className={s.h2}>
+            <h2 id="mech-h" className={s.h2} data-reveal="">
               Rủi ro nằm ở tài khoản nhận, và đo được.
             </h2>
             <div className={s.mechGrid}>
-              <div className={s.flow}>
+              <div className={s.flow} data-stagger="">
                 <div className={s.step}>
                   <p className={s.stepN}>
                     Cổng 1<small>Danh sách đen</small>
@@ -421,7 +431,7 @@ export function PitchPage() {
                   <p>Bằng chứng nặng thì điểm không được thấp hơn sàn, kể cả khi tổng còn thấp.</p>
                 </div>
               </div>
-              <div className={s.ledger}>
+              <div className={s.ledger} data-stagger="">
                 <div className={`${s.row} ${s.rowHead}`}>
                   <span>Ca “Giả Công an”: chuyển 2.500.000đ qua MB Bank</span>
                   <span className={s.pts}>điểm</span>
@@ -466,13 +476,13 @@ export function PitchPage() {
         </section>
 
         {/* 7 · Luật, AI, người dùng */}
-        <section className={`${s.section} ${s.dark}`} aria-labelledby="ai-h">
+        <section id="ai" className={`${s.section} ${s.dark}`} aria-labelledby="ai-h">
           <div className={s.wrap}>
             <Kicker>Human centered, AI powered</Kicker>
-            <h2 id="ai-h" className={s.h2}>
+            <h2 id="ai-h" className={s.h2} data-reveal="">
               Luật tính điểm. AI giải thích. Người dùng quyết định.
             </h2>
-            <div className={s.lanes}>
+            <div className={s.lanes} data-stagger="">
               <div className={s.lane}>
                 <h3>Luật</h3>
                 <p className={s.laneWhat}>TypeScript, tất định</p>
@@ -501,7 +511,7 @@ export function PitchPage() {
                 </ul>
               </div>
             </div>
-            <div className={s.guards}>
+            <div className={s.guards} data-stagger="">
               <div>
                 <b>AI lỗi hay chậm</b>
                 Quá 3,5 giây thì dùng câu giải thích soạn sẵn. Điểm và mức xử lý giữ nguyên.
@@ -526,11 +536,11 @@ export function PitchPage() {
         <section id="kiem-thu" className={s.section} aria-labelledby="test-h">
           <div className={s.wrap}>
             <Kicker>Kiểm thử nội bộ</Kicker>
-            <h2 id="test-h" className={s.h2}>
+            <h2 id="test-h" className={s.h2} data-reveal="">
               150 giao dịch hợp lệ. Không một lần báo nhầm.
             </h2>
             <div className={s.testGrid}>
-              <div className={s.tableWrap}>
+              <div className={s.tableWrap} data-reveal="">
                 <table className={s.table}>
                   <thead>
                     <tr>
@@ -569,7 +579,7 @@ export function PitchPage() {
                 </table>
               </div>
               <div>
-                <div className={s.ledger}>
+                <div className={s.ledger} data-stagger="">
                   <div className={`${s.row} ${s.rowHead}`}>
                     <span>150 ca lừa đảo được xử lý ra sao</span>
                     <span className={s.pts}>ca</span>
@@ -593,7 +603,7 @@ export function PitchPage() {
                     <span className={s.pts}>0,05 ms</span>
                   </div>
                 </div>
-                <p className={s.limit}>
+                <p className={s.limit} data-reveal="">
                   <b>Giới hạn</b>
                   300 kịch bản do nhóm tự xây dựng, dữ liệu giả lập, chạy tự động cùng 95 bài kiểm thử trong{" "}
                   <code>npm test</code>. Kết quả cho thấy engine làm đúng thiết kế, chưa phải độ chính xác trên giao dịch
@@ -608,10 +618,10 @@ export function PitchPage() {
         <section id="lo-trinh" className={`${s.section} ${s.alt}`} aria-labelledby="road-h">
           <div className={s.wrap}>
             <Kicker>Từ bản demo tới ví thật</Kicker>
-            <h2 id="road-h" className={s.h2}>
+            <h2 id="road-h" className={s.h2} data-reveal="">
               Phần còn thiếu là dữ liệu thật, không phải ý tưởng.
             </h2>
-            <ol className={s.road}>
+            <ol className={s.road} data-stagger="">
               <li className={s.roadNow}>
                 <p className={s.roadLab}>Đã chạy</p>
                 <h3>Bản demo online</h3>
@@ -640,7 +650,7 @@ export function PitchPage() {
                 <p>Hiệu chỉnh ngưỡng 65 / 85 theo số đo, rồi mở dần theo nhóm người dùng.</p>
               </li>
             </ol>
-            <p className={s.ask}>
+            <p className={s.ask} data-reveal="">
               Điều MIRA cần: <b>được chạy ẩn trên dữ liệu giao dịch thật</b> để thay số kiểm thử nội bộ bằng số đo thực
               tế.
             </p>
@@ -653,10 +663,10 @@ export function PitchPage() {
             <div className={s.tryGrid}>
               <div>
                 <Kicker>Dùng thử ngay, không cần đăng nhập</Kicker>
-                <h2 id="try-h" className={s.h2}>
+                <h2 id="try-h" className={s.h2} data-reveal="">
                   Đừng để người dùng một mình ở 10 giây cuối.
                 </h2>
-                <ol className={s.howto}>
+                <ol className={s.howto} data-stagger="">
                   <li>
                     Trên màn hình điện thoại giả lập, mở app <b>MoMo</b>.
                   </li>
@@ -670,15 +680,17 @@ export function PitchPage() {
                     Hoặc chạm nút tròn <b>MIRA</b> để hỏi, dán tin nhắn hay đường link đáng ngờ.
                   </li>
                 </ol>
-                <TryButton big>Mở sản phẩm</TryButton>
+                <div data-reveal="">
+                  <TryButton big>Mở sản phẩm</TryButton>
+                </div>
               </div>
-              <figure className={s.tryFig}>
+              <figure className={s.tryFig} data-reveal="side">
                 <Phone src="/pitch/home.jpg" alt="Màn hình chính điện thoại giả lập với app Danh Bạ và MoMo" />
               </figure>
             </div>
 
-            <h3 className={s.h3}>6 kịch bản có sẵn trong màn Chuyển tiền</h3>
-            <div className={s.tableWrap}>
+            <h3 className={s.h3} data-reveal="">6 kịch bản có sẵn trong màn Chuyển tiền</h3>
+            <div className={s.tableWrap} data-reveal="">
               <table className={`${s.table} ${s.tableDark}`}>
                 <thead>
                   <tr>
@@ -701,7 +713,7 @@ export function PitchPage() {
                 </tbody>
               </table>
             </div>
-            <div className={s.notes}>
+            <div className={s.notes} data-stagger="">
               <p>
                 <b>Dữ liệu giả lập.</b> Ví, tài khoản, NAPAS, SIMO và báo cáo cộng đồng đều là dữ liệu mẫu. Không có
                 tiền thật.
@@ -718,7 +730,7 @@ export function PitchPage() {
 
         {/* 11 · Team */}
         <footer className={`${s.section} ${s.dark} ${s.footer}`}>
-          <div className={`${s.wrap} ${s.team}`}>
+          <div className={`${s.wrap} ${s.team}`} data-stagger="">
             <div className={s.teamLogo}>
               <Image src="/pitch/momo-logo.svg" alt="MoMo" width={44} height={44} unoptimized />
               <span>VeryHuman</span>
